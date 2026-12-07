@@ -1,0 +1,5198 @@
+{
+  "meta": {
+    "sourceApp": "Toán Khai Sáng Academic Platform (toankhaisang.app)",
+    "version": "6.2.0",
+    "exportedAt": "2026-11-25",
+    "description": "Kho dữ liệu học thuật chuẩn hóa Toán Khai Sáng (Ma trận đề 3 phần 2025-2026, Lời giải tư duy 4 bước, Bản đồ Chương/Bài Toán 10-11-12, Kho đề PDF/Word & Lớp học 2 chiều)"
+  },
+  "defaultStudyGoal": {
+    "targetExamName": "Kỳ thi Tốt nghiệp THPT & ĐGNL 2027",
+    "targetExamDate": "2027-06-11",
+    "targetBlock": "B00 (Toán - Hóa - Sinh) / A00 (Toán - Lý - Hóa)",
+    "targetScore": 9,
+    "currentStreakDays": 3,
+    "bestStreakDays": 14
+  },
+  "starRules": {
+    "initialStars": 10,
+    "referralRewardStars": 20,
+    "mockExamRewards": [
+      {
+        "minScore": 9,
+        "maxScore": 10,
+        "stars": 5,
+        "badge": "Xuất sắc"
+      },
+      {
+        "minScore": 8,
+        "maxScore": 8.99,
+        "stars": 3,
+        "badge": "Giỏi"
+      },
+      {
+        "minScore": 6.5,
+        "maxScore": 7.99,
+        "stars": 2,
+        "badge": "Khá"
+      },
+      {
+        "minScore": 5,
+        "maxScore": 6.49,
+        "stars": 1,
+        "badge": "Đạt"
+      }
+    ],
+    "pvpBattleRewards": {
+      "questionCount": 5,
+      "timeLimitSeconds": 300,
+      "winnerStars": 5,
+      "drawStars": 2,
+      "participantStars": 1
+    }
+  },
+  "tracks": [
+    {
+      "id": "track-y-khoa",
+      "slug": "luyen-thi-y-khoa",
+      "title": "Luyện thi Y Khoa (Khối B00)",
+      "subtitle": "Chuyên sâu Toán - Hóa - Sinh chinh phục các trường Đại học Y Dược",
+      "icon": "microscope",
+      "themeColor": "#10b981",
+      "gradeLevel": 12,
+      "subjects": [
+        "math",
+        "chemistry",
+        "biology"
+      ]
+    },
+    {
+      "id": "track-quan-doi-cong-an",
+      "slug": "luyen-thi-quan-doi-cong-an",
+      "title": "Luyện thi Quân Đội Công An & ĐGNL",
+      "subtitle": "Trọng tâm Toán - Lý - Hóa - Anh & Đánh giá năng lực ĐHQG / ĐGTD Bách Khoa",
+      "icon": "shield",
+      "themeColor": "#f59e0b",
+      "gradeLevel": 12,
+      "subjects": [
+        "math",
+        "physics",
+        "chemistry",
+        "english",
+        "dgnl"
+      ]
+    },
+    {
+      "id": "track-lop-12",
+      "slug": "luyen-thi-lop-12",
+      "title": "Tốt nghiệp THPT 2026 (Ma trận 3 Phần)",
+      "subtitle": "Chuẩn cấu trúc mới Bộ GD&ĐT: Trắc nghiệm 4 lựa chọn + Đúng/Sai 4 ý + Trả lời ngắn",
+      "icon": "graduation-cap",
+      "themeColor": "#ef4444",
+      "gradeLevel": 12,
+      "subjects": [
+        "math",
+        "physics",
+        "chemistry",
+        "biology",
+        "english",
+        "literature",
+        "history",
+        "geography",
+        "civics",
+        "informatics",
+        "technology"
+      ]
+    },
+    {
+      "id": "track-lop-9",
+      "slug": "luyen-thi-lop-9",
+      "title": "Luyện thi Lớp 9 & Nền tảng 10 - 11",
+      "subtitle": "Tuyển sinh vào Lớp 10 chuyên/công lập và nắm chắc gốc Toán - KHTN Lớp 10, 11",
+      "icon": "award",
+      "themeColor": "#8b5cf6",
+      "gradeLevel": 9,
+      "subjects": [
+        "math",
+        "english",
+        "physics",
+        "chemistry"
+      ]
+    }
+  ],
+  "subjects": [
+    {
+      "id": "math",
+      "name": "Toán học",
+      "grade": 12,
+      "icon": "calculator",
+      "color": "#3b82f6",
+      "communityAttempts": 329255,
+      "communityMinutes": 5326636,
+      "topics": [
+        {
+          "id": "math-12-c1",
+          "grade": 12,
+          "chapterCode": "C1",
+          "title": "C1: Ứng dụng đạo hàm để khảo sát và vẽ đồ thị hàm số",
+          "subTopics": [
+            "Tính đơn điệu và cực trị của hàm số",
+            "Giá trị lớn nhất và giá trị nhỏ nhất của hàm số",
+            "Đường tiệm cận của đồ thị hàm số (Ngang, Đứng, Xiên)",
+            "Khảo sát sự biến thiên và vẽ đồ thị hàm số",
+            "Ứng dụng đạo hàm giải bài toán tối ưu thực tế"
+          ],
+          "questionCount": 120,
+          "attemptedCount": 24,
+          "accuracyPct": 82
+        },
+        {
+          "id": "math-12-c2",
+          "grade": 12,
+          "chapterCode": "C2",
+          "title": "C2: Vectơ và hệ trục tọa độ trong không gian",
+          "subTopics": [
+            "Vectơ trong không gian & Các phép toán",
+            "Tọa độ của vectơ và biểu thức tọa độ các phép toán"
+          ],
+          "questionCount": 85,
+          "attemptedCount": 12,
+          "accuracyPct": 75
+        },
+        {
+          "id": "math-12-c3",
+          "grade": 12,
+          "chapterCode": "C3",
+          "title": "C3: Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm",
+          "subTopics": [
+            "Khoảng biến thiên và khoảng tứ phân vị",
+            "Phương sai và độ lệch chuẩn của mẫu số liệu ghép nhóm"
+          ],
+          "questionCount": 60,
+          "attemptedCount": 8,
+          "accuracyPct": 88
+        },
+        {
+          "id": "math-12-c4",
+          "grade": 12,
+          "chapterCode": "C4",
+          "title": "C4: Nguyên hàm và Tích phân ứng dụng",
+          "subTopics": [
+            "Nguyên hàm của các hàm số sơ cấp",
+            "Định nghĩa, tính chất và phương pháp tính Tích phân",
+            "Ứng dụng hình học của tích phân tính diện tích & thể tích"
+          ],
+          "questionCount": 110,
+          "attemptedCount": 15,
+          "accuracyPct": 67
+        },
+        {
+          "id": "math-12-c5",
+          "grade": 12,
+          "chapterCode": "C5",
+          "title": "C5: Phương pháp tọa độ trong không gian (Oxyz)",
+          "subTopics": [
+            "Phương trình mặt phẳng",
+            "Phương trình đường thẳng trong không gian",
+            "Công thức tính góc, khoảng cách & Phương trình mặt cầu"
+          ],
+          "questionCount": 130,
+          "attemptedCount": 10,
+          "accuracyPct": 50
+        },
+        {
+          "id": "math-12-c6",
+          "grade": 12,
+          "chapterCode": "C6",
+          "title": "C6: Xác suất có điều kiện, Xác suất toàn phần & Công thức Bayes",
+          "subTopics": [
+            "Xác suất có điều kiện",
+            "Công thức xác suất toàn phần và công thức Bayes"
+          ],
+          "questionCount": 75,
+          "attemptedCount": 5,
+          "accuracyPct": 40
+        }
+      ]
+    },
+    {
+      "id": "chemistry",
+      "name": "Hóa học",
+      "grade": 12,
+      "icon": "flask-conical",
+      "color": "#8b5cf6",
+      "communityAttempts": 184500,
+      "communityMinutes": 2910000,
+      "topics": [
+        {
+          "id": "chem-12-t1",
+          "grade": 12,
+          "chapterCode": "C1",
+          "title": "C1: Ester - Lipid & Xà phòng, Chất giặt rửa",
+          "questionCount": 90,
+          "attemptedCount": 18,
+          "accuracyPct": 78
+        },
+        {
+          "id": "chem-12-t2",
+          "grade": 12,
+          "chapterCode": "C2",
+          "title": "C2: Carbohydrate (Glucose, Fructose, Saccharose, Tinh bột, Cellulose)",
+          "questionCount": 85,
+          "attemptedCount": 10,
+          "accuracyPct": 80
+        },
+        {
+          "id": "chem-12-t3",
+          "grade": 12,
+          "chapterCode": "C3",
+          "title": "C3: Hợp chất chứa Nitrogen (Amine, Amino acid, Peptide, Protein)",
+          "questionCount": 105,
+          "attemptedCount": 14,
+          "accuracyPct": 71
+        },
+        {
+          "id": "chem-12-t4",
+          "grade": 12,
+          "chapterCode": "C4",
+          "title": "C4: Polymer & Pin điện hóa - Điện phân - Đại cương Kim loại",
+          "questionCount": 115,
+          "attemptedCount": 6,
+          "accuracyPct": 55
+        }
+      ]
+    },
+    {
+      "id": "biology",
+      "name": "Sinh học",
+      "grade": 12,
+      "icon": "sprout",
+      "color": "#eab308",
+      "communityAttempts": 142300,
+      "communityMinutes": 2150000,
+      "topics": [
+        {
+          "id": "bio-12-t1",
+          "grade": 12,
+          "chapterCode": "C1",
+          "title": "C1: Di truyền phân tử & Di truyền nhiễm sắc thể",
+          "questionCount": 100,
+          "attemptedCount": 20,
+          "accuracyPct": 85
+        },
+        {
+          "id": "bio-12-t2",
+          "grade": 12,
+          "chapterCode": "C2",
+          "title": "C2: Quy luật di truyền Mendel, Morgan & Tương tác gen",
+          "questionCount": 110,
+          "attemptedCount": 12,
+          "accuracyPct": 75
+        },
+        {
+          "id": "bio-12-t3",
+          "grade": 12,
+          "chapterCode": "C3",
+          "title": "C3: Di truyền học quần thể & Di truyền học người",
+          "questionCount": 75,
+          "attemptedCount": 5,
+          "accuracyPct": 60
+        },
+        {
+          "id": "bio-12-t4",
+          "grade": 12,
+          "chapterCode": "C4",
+          "title": "C4: Bằng chứng, Cơ chế Tiến hóa & Sinh thái học",
+          "questionCount": 90,
+          "attemptedCount": 8,
+          "accuracyPct": 70
+        }
+      ]
+    },
+    {
+      "id": "physics",
+      "name": "Vật lý",
+      "grade": 12,
+      "icon": "atom",
+      "color": "#06b6d4",
+      "communityAttempts": 198400,
+      "communityMinutes": 3120000,
+      "topics": [
+        {
+          "id": "phys-12-t1",
+          "grade": 12,
+          "chapterCode": "C1",
+          "title": "C1: Vật lý nhiệt (Nội năng, Định luật I Nhiệt động lực học)",
+          "questionCount": 95,
+          "attemptedCount": 15,
+          "accuracyPct": 80
+        },
+        {
+          "id": "phys-12-t2",
+          "grade": 12,
+          "chapterCode": "C2",
+          "title": "C2: Khí lý tưởng & Phương trình trạng thái",
+          "questionCount": 110,
+          "attemptedCount": 10,
+          "accuracyPct": 72
+        },
+        {
+          "id": "phys-12-t3",
+          "grade": 12,
+          "chapterCode": "C3",
+          "title": "C3: Từ trường & Cảm ứng điện từ",
+          "questionCount": 125,
+          "attemptedCount": 9,
+          "accuracyPct": 64
+        },
+        {
+          "id": "phys-12-t4",
+          "grade": 12,
+          "chapterCode": "C4",
+          "title": "C4: Vật lý hạt nhân & Phóng xạ",
+          "questionCount": 90,
+          "attemptedCount": 6,
+          "accuracyPct": 58
+        }
+      ]
+    },
+    {
+      "id": "english",
+      "name": "Tiếng Anh",
+      "grade": 12,
+      "icon": "languages",
+      "color": "#ec4899",
+      "communityAttempts": 276900,
+      "communityMinutes": 4180000,
+      "topics": [
+        {
+          "id": "eng-12-t1",
+          "grade": 12,
+          "chapterCode": "P1",
+          "title": "P1: Đọc điền Thông báo & Tờ rơi (Notice & Leaflet Completion)",
+          "questionCount": 120,
+          "attemptedCount": 25,
+          "accuracyPct": 84
+        },
+        {
+          "id": "eng-12-t2",
+          "grade": 12,
+          "chapterCode": "P2",
+          "title": "P2: Sắp xếp Hội thoại, Lá thư & Đoạn văn (Sentence Arrangement)",
+          "questionCount": 110,
+          "attemptedCount": 20,
+          "accuracyPct": 90
+        },
+        {
+          "id": "eng-12-t3",
+          "grade": 12,
+          "chapterCode": "P3",
+          "title": "P3: Đọc hiểu Đoạn văn 8 câu & 10 câu (Reading Comprehension)",
+          "questionCount": 150,
+          "attemptedCount": 18,
+          "accuracyPct": 76
+        }
+      ]
+    },
+    {
+      "id": "dgnl",
+      "name": "ĐGNL & ĐGTD",
+      "grade": 12,
+      "icon": "compass",
+      "color": "#6366f1",
+      "communityAttempts": 184500,
+      "communityMinutes": 2940000,
+      "topics": [
+        {
+          "id": "dgnl-logic",
+          "grade": 12,
+          "chapterCode": "P1",
+          "title": "P1: Tư duy Logic, Suy luận & Phân tích số liệu",
+          "questionCount": 80
+        },
+        {
+          "id": "dgnl-science",
+          "grade": 12,
+          "chapterCode": "P2",
+          "title": "P2: Giải quyết vấn đề Khoa học & Đọc hiểu tổng hợp",
+          "questionCount": 70
+        }
+      ]
+    },
+    {
+      "id": "literature",
+      "name": "Ngữ văn",
+      "grade": 12,
+      "icon": "book-open",
+      "color": "#ec4899",
+      "communityAttempts": 98400,
+      "communityMinutes": 1420000,
+      "topics": [
+        {
+          "id": "lit-12-t1",
+          "grade": 12,
+          "chapterCode": "C1",
+          "title": "C1: Đọc hiểu Văn bản Văn học & Nghị luận xã hội",
+          "questionCount": 60
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "name": "Lịch sử",
+      "grade": 12,
+      "icon": "landmark",
+      "color": "#d97706",
+      "communityAttempts": 86200,
+      "communityMinutes": 1180000,
+      "topics": [
+        {
+          "id": "hist-12-t1",
+          "grade": 12,
+          "chapterCode": "C1",
+          "title": "C1: Thế giới trong và sau Chiến tranh lạnh & Cách mạng Việt Nam 1945–1975",
+          "questionCount": 60
+        }
+      ]
+    },
+    {
+      "id": "geography",
+      "name": "Địa lý",
+      "grade": 12,
+      "icon": "globe",
+      "color": "#0ea5e9",
+      "communityAttempts": 79400,
+      "communityMinutes": 980000,
+      "topics": [
+        {
+          "id": "geo-12-t1",
+          "grade": 12,
+          "chapterCode": "C1",
+          "title": "C1: Địa lý Tự nhiên, Dân cư & Các vùng kinh tế Việt Nam",
+          "questionCount": 55
+        }
+      ]
+    },
+    {
+      "id": "civics",
+      "name": "GD KT&PL",
+      "grade": 12,
+      "icon": "scale",
+      "color": "#14b8a6",
+      "communityAttempts": 52300,
+      "communityMinutes": 640000,
+      "topics": [
+        {
+          "id": "civ-12-t1",
+          "grade": 12,
+          "chapterCode": "C1",
+          "title": "C1: Tăng trưởng kinh tế, Hội nhập & Pháp luật quốc tế",
+          "questionCount": 45
+        }
+      ]
+    },
+    {
+      "id": "informatics",
+      "name": "Tin học",
+      "grade": 12,
+      "icon": "cpu",
+      "color": "#06b6d4",
+      "communityAttempts": 44100,
+      "communityMinutes": 510000,
+      "topics": [
+        {
+          "id": "inf-12-t1",
+          "grade": 12,
+          "chapterCode": "C1",
+          "title": "C1: Trí tuệ nhân tạo, Mạng máy tính, HTML/CSS & Cơ sở dữ liệu",
+          "questionCount": 40
+        }
+      ]
+    },
+    {
+      "id": "technology",
+      "name": "Công nghệ",
+      "grade": 12,
+      "icon": "wrench",
+      "color": "#64748b",
+      "communityAttempts": 38900,
+      "communityMinutes": 420000,
+      "topics": [
+        {
+          "id": "tech-12-t1",
+          "grade": 12,
+          "chapterCode": "C1",
+          "title": "C1: Kỹ thuật điện - Điện tử & Lâm nghiệp - Thủy sản bền vững",
+          "questionCount": 35
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "tks-685fccc9119b1936e45370c2",
+      "subjectId": "math",
+      "topicId": "math-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "phương pháp tọa độ trong không gian",
+      "topic": "phương trình đường thẳng trong không gian",
+      "questionCategory": "phương trình đường thẳng",
+      "content": "Trong không gian với hệ tọa độ $Oxyz$, cho đường thẳng $d: \\dfrac{x - 3}{4} = \\dfrac{y + 2}{-5} = \\dfrac{z - 1}{2}$. Vecto nào sau đây là một vecto chỉ phương của đường thẳng $d$?",
+      "options": [
+        {
+          "id": "A",
+          "text": "$\\vec{{v_4}}=(3;2;1)$"
+        },
+        {
+          "id": "B",
+          "text": "$\\vec{{v_2}}=(4;-5;2)$"
+        },
+        {
+          "id": "C",
+          "text": "$\\vec{{v_1}}=(3;-2;1)$"
+        },
+        {
+          "id": "D",
+          "text": "$\\vec{{v_3}}=(4;5;2)$"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "😎 Cùng DOL xem qua cách giải câu này nhé!\n**📃 Thông tin đề bài cho:**\n• Hệ tọa độ không gian $Oxyz$.\n• Đường thẳng $d$ có phương trình dạng đối xứng:  \n$\\dfrac{x - 3}{4} = \\dfrac{y + 2}{-5} = \\dfrac{z - 1}{2}.$\n\n**❓ Hiểu câu hỏi:**\n• Câu hỏi yêu cầu tìm *vectơ chỉ phương* của đường thẳng $d$.\n• Biết rằng trong phương trình dạng đối xứng  \n$\\dfrac{x - x_0}{a} = \\dfrac{y - y_0}{b} = \\dfrac{z - z_0}{c},$  \nvectơ chỉ phương là $\\vec v = (a;\\,b;\\,c)\\,.$\n\n**🔎 Hướng dẫn cách làm:**\n• Nhận diện dạng đối xứng:  \n$\\dfrac{x - 3}{4} = \\dfrac{y + 2}{-5} = \\dfrac{z - 1}{2}$  \ncho thấy = 4,\\; b = -5,\\; c = 2\\,.$\n• Suy ra vectơ chỉ phương của $d$ là  \n$\\vec v = (4;\\,-5;\\,2)\\,.$\n• Đối chiếu với các đáp án cho sẵn:  \n• Đáp án B: $\\vec{v_2} = (4;\\,-5;\\,2)$ hoàn toàn trùng khớp.\n• Các phương án còn lại không đúng vì không khớp với bộ số $(4,\\,-5,\\,2)$.\n\n**✅ Đáp án:** $\\vec{v_2} = (4;\\,-5;\\,2)$\n**❌ Các đáp án khác:**\n• A: $\\vec{v_4}=(3;\\,2;\\,1)$ sai vì không trùng với $(4,\\,-5,\\,2)\\,.$\n• C: $\\vec{v_1}=(3;\\,-2;\\,1)$ sai vì thành phần không khớp.\n• D: $\\vec{v_3}=(4;\\,5;\\,2)$ sai vì dấu của thành phần thứ hai ngược lại.",
+      "structuredExplanation": {
+        "givenInfo": "• Hệ tọa độ không gian $Oxyz$.\n• Đường thẳng $d$ có phương trình dạng đối xứng:  \n$\\dfrac{x - 3}{4} = \\dfrac{y + 2}{-5} = \\dfrac{z - 1}{2}.$",
+        "conceptHint": "• Câu hỏi yêu cầu tìm *vectơ chỉ phương* của đường thẳng $d$.\n• Biết rằng trong phương trình dạng đối xứng  \n$\\dfrac{x - x_0}{a} = \\dfrac{y - y_0}{b} = \\dfrac{z - z_0}{c},$  \nvectơ chỉ phương là $\\vec v = (a;\\,b;\\,c)\\,.$",
+        "stepByStep": "• Nhận diện dạng đối xứng:  \n$\\dfrac{x - 3}{4} = \\dfrac{y + 2}{-5} = \\dfrac{z - 1}{2}$  \ncho thấy $a = 4,\\; b = -5,\\; c = 2\\,.$\n• Suy ra vectơ chỉ phương của $d$ là  \n$\\vec v = (4;\\,-5;\\,2)\\,.$\n• Đối chiếu với các đáp án cho sẵn:  \n• Đáp án B: $\\vec{v_2} = (4;\\,-5;\\,2)$ hoàn toàn trùng khớp.\n• Các phương án còn lại không đúng vì không khớp với bộ số $(4,\\,-5,\\,2)$.",
+        "commonTrap": "• A: $\\vec{v_4}=(3;\\,2;\\,1)$ sai vì không trùng với $(4,\\,-5,\\,2)\\,.$\n• C: $\\vec{v_1}=(3;\\,-2;\\,1)$ sai vì thành phần không khớp.\n• D: $\\vec{v_3}=(4;\\,5;\\,2)$ sai vì dấu của thành phần thứ hai ngược lại."
+      }
+    },
+    {
+      "id": "tks-685fccc9119b1936e45370c3",
+      "subjectId": "math",
+      "topicId": "math-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_11",
+      "chapter": "quan hệ song song trong không gian",
+      "topic": "đường thẳng và mặt phẳng song song",
+      "questionCategory": "đường thẳng song song với mặt phẳng",
+      "content": "Cho hình hộp $ABCD.A'B'C'D'$ (xem hình dưới). Đường thẳng $AB$ song song với mặt phẳng nào sau đây?",
+      "options": [
+        {
+          "id": "A",
+          "text": "$(A'B'C'D')$"
+        },
+        {
+          "id": "B",
+          "text": "$(CC'A'A)$"
+        },
+        {
+          "id": "C",
+          "text": "$(BB'C'C)$"
+        },
+        {
+          "id": "D",
+          "text": "$(AA'D'D)$"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"đường thẳng và mặt phẳng song song\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-685fccc9119b1936e45370c4",
+      "subjectId": "math",
+      "topicId": "math-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_11",
+      "chapter": "hàm số mũ và hàm số lôgarit",
+      "topic": "phương trình, bất phương trình mũ và lôgarit",
+      "questionCategory": "phương trình lôgarit",
+      "content": "Nghiệm của phương trình $\\log_3(2x - 1) = 2$ là",
+      "options": [
+        {
+          "id": "A",
+          "text": "$x=\\dfrac{5}{2}$"
+        },
+        {
+          "id": "B",
+          "text": "$x=4$"
+        },
+        {
+          "id": "C",
+          "text": "$x=5$"
+        },
+        {
+          "id": "D",
+          "text": "$x=\\frac{7}{2}$"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"phương trình, bất phương trình mũ và lôgarit\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-685fccc9119b1936e45370c5",
+      "subjectId": "math",
+      "topicId": "math-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_11",
+      "chapter": "dãy số. cấp số cộng và cấp số nhân",
+      "topic": "cấp số cộng",
+      "questionCategory": "số hạng tổng quát của cấp số cộng",
+      "content": "Cho cấp số cộng $(u_n)$ có $u_1 = 4$ và công sai $d = -3$. Giá trị của $u_5$ bằng",
+      "options": [
+        {
+          "id": "A",
+          "text": "$-11$"
+        },
+        {
+          "id": "B",
+          "text": "$-8$"
+        },
+        {
+          "id": "C",
+          "text": "$19$"
+        },
+        {
+          "id": "D",
+          "text": "$16$"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"cấp số cộng\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-685fccc9119b1936e45370c6",
+      "subjectId": "math",
+      "topicId": "math-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "calculation",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_11",
+      "chapter": "hàm số lượng giác và phương trình lượng giác",
+      "topic": "phương trình lượng giác cơ bản",
+      "questionCategory": "phương trình sinx=m",
+      "content": "Tập nghiệm của phương trình $\\sin x = 0$ là",
+      "options": [
+        {
+          "id": "A",
+          "text": "$S = \\left\\{\\dfrac{\\pi}{2} + k\\pi | k \\in \\mathbb{Z}\\right\\}$"
+        },
+        {
+          "id": "B",
+          "text": "$S = \\{k\\pi | k \\in \\mathbb{Z}\\}$"
+        },
+        {
+          "id": "C",
+          "text": "$S = \\left\\{\\dfrac{\\pi}{2} + k2\\pi | k \\in \\mathbb{Z}\\right\\}$"
+        },
+        {
+          "id": "D",
+          "text": "$S = \\{k2\\pi | k \\in \\mathbb{Z}\\}$"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"phương trình lượng giác cơ bản\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-685fccc9119b1936e45370c7",
+      "subjectId": "math",
+      "topicId": "math-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "vectơ và hệ trục tọa độ trong không gian",
+      "topic": "vectơ trong không gian",
+      "questionCategory": "tổng và hiệu của hai vectơ trong không gian",
+      "content": "Cho hình lăng trụ $ABC.A'B'C'$ (xem hình dưới). Phát biểu nào sau đây là đúng?",
+      "options": [
+        {
+          "id": "A",
+          "text": "$\\overrightarrow{BA} + \\overrightarrow{A'C'} = \\overrightarrow{BC'}$"
+        },
+        {
+          "id": "B",
+          "text": "$\\overrightarrow{BA} + \\overrightarrow{A'C'} = \\overrightarrow{BC}$"
+        },
+        {
+          "id": "C",
+          "text": "$\\overrightarrow{BA} + \\overrightarrow{A'C'} = \\overrightarrow{A'A}$"
+        },
+        {
+          "id": "D",
+          "text": "$\\overrightarrow{BA} + \\overrightarrow{A'C'} = \\overrightarrow{C'B'}$"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"vectơ trong không gian\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-685fccc9119b1936e45370c8",
+      "subjectId": "math",
+      "topicId": "math-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "các số đặc trưng đo mức độ phân tán cho mẫu số liệu ghép nhóm",
+      "topic": "khoảng biến thiên và khoảng tứ phân vị",
+      "questionCategory": "khoảng tứ phân vị",
+      "content": "Một người chia thời lượng (đơn vị: giây) thực hiện các cuộc gọi điện thoại của mình trong một tuần thành sáu nhóm và lập bảng tần số ghép nhóm như sau. Tứ phân vị thứ ba $Q_3$ của mẫu số liệu ghép nhóm trên bằng",
+      "options": [
+        {
+          "id": "A",
+          "text": "$140$"
+        },
+        {
+          "id": "B",
+          "text": "$135$"
+        },
+        {
+          "id": "C",
+          "text": "$145$"
+        },
+        {
+          "id": "D",
+          "text": "$130$"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"khoảng biến thiên và khoảng tứ phân vị\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-685fccc9119b1936e45370c9",
+      "subjectId": "math",
+      "topicId": "math-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "phương pháp tọa độ trong không gian",
+      "topic": "phương trình mặt phẳng",
+      "questionCategory": "lập phương trình tổng quát của mặt phẳng",
+      "content": "Trong không gian với hệ tọa độ $Oxyz$, mặt phẳng đi qua điểm $A(2;1;2)$ và nhận $(3;2;-1)$ làm một vecto pháp tuyến có phương trình là",
+      "options": [
+        {
+          "id": "A",
+          "text": "$3(x + 2) + 2(y + 1) - (z - 4) = 0$"
+        },
+        {
+          "id": "B",
+          "text": "$2(x + 3) + (y + 2) - 4(z - 1) = 0$"
+        },
+        {
+          "id": "C",
+          "text": "$2(x - 3) + (y - 2) - 4(z + 1) = 0$"
+        },
+        {
+          "id": "D",
+          "text": "$3(x - 2) + 2(y - 1) - (z + 4) = 0$"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"phương trình mặt phẳng\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-685fccc9119b1936e45370cb",
+      "subjectId": "math",
+      "topicId": "math-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "nguyên hàm và tích phân",
+      "topic": "nguyên hàm",
+      "questionCategory": "nguyên hàm của một số hàm số thường gặp",
+      "content": "Họ nguyên hàm của hàm số $f(x) = 3x^2$ là",
+      "options": [
+        {
+          "id": "A",
+          "text": "$3x^3 + C$"
+        },
+        {
+          "id": "B",
+          "text": "$2x^3 + C$"
+        },
+        {
+          "id": "C",
+          "text": "$\\frac{1}{3}x^3 + C$"
+        },
+        {
+          "id": "D",
+          "text": "$\\dfrac{1}{2}x^3 + C$"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"nguyên hàm\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-685fccc9119b1936e45370cc",
+      "subjectId": "math",
+      "topicId": "math-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "ứng dụng đạo hàm để khảo sát hàm số và vẽ đồ thị hàm số",
+      "topic": "đường tiệm cận của đồ thị hàm số",
+      "questionCategory": "đường tiệm cận đứng",
+      "content": "Cho hàm số $y = \\dfrac{ax + b}{cx + d} \\ (ad - bc \\ne 0)$ có đồ thị như hình dưới. Đường tiệm cận đứng của đồ thị hàm số đó có phương trình là",
+      "options": [
+        {
+          "id": "A",
+          "text": "$y = -1$"
+        },
+        {
+          "id": "B",
+          "text": "$y = 2$"
+        },
+        {
+          "id": "C",
+          "text": "$x = 2$"
+        },
+        {
+          "id": "D",
+          "text": "$x = -1$"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"đường tiệm cận của đồ thị hàm số\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-685fccc9119b1936e45370cd",
+      "subjectId": "math",
+      "topicId": "math-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "nguyên hàm và tích phân",
+      "topic": "ứng dụng hình học của tích phân",
+      "questionCategory": "ứng dụng tích phân để tính diện tích hình phẳng",
+      "content": "Trong mặt phẳng với hệ tọa độ $Oxy$, diện tích $S$ của hình phẳng giới hạn bởi đồ thị của hàm số $y = 2x - 3$, trục hoành và hai đường thẳng $x = 1, x = 2$ được xác định bằng công thức",
+      "options": [
+        {
+          "id": "A",
+          "text": "$S = |\\int_1^2 (2x - 3)| dx$"
+        },
+        {
+          "id": "B",
+          "text": "$S = \\int_1^2 |2x - 3| dx$"
+        },
+        {
+          "id": "C",
+          "text": "$S = \\pi \\int_1^2 |2x - 3| dx$"
+        },
+        {
+          "id": "D",
+          "text": "$S = \\pi \\int_1^2 (2x - 3)^2 dx$"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"ứng dụng hình học của tích phân\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-685fccc9119b1936e45370cf",
+      "subjectId": "math",
+      "topicId": "math-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "ứng dụng đạo hàm để khảo sát hàm số và vẽ đồ thị hàm số",
+      "topic": "bài tập cuối chương i",
+      "questionCategory": "bài tập cuối chương 1",
+      "content": "Cho hàm số $f(x) = x^3 - 48x - 8$.",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Hàm số đã cho có đạo hàm là $f'(x) = 3x^2 - 48$",
+          "isTrue": true,
+          "grade": "GRADE_11",
+          "chapter": "đạo hàm",
+          "topic": "các quy tắc tính đạo hàm.",
+          "questionCategory": "đạo hàm của tổng, hiệu, tích, thương",
+          "difficulty": "thong_hieu",
+          "explanation": "$79"
+        },
+        {
+          "id": "b",
+          "text": "Phương trình $f'(x) = 0$ có tập nghiệm là $S = {4}$",
+          "isTrue": false,
+          "grade": "GRADE_11",
+          "chapter": "đạo hàm",
+          "topic": "các quy tắc tính đạo hàm.",
+          "questionCategory": "đạo hàm của một số hàm số thường gặp",
+          "difficulty": "thong_hieu",
+          "explanation": "$7a"
+        },
+        {
+          "id": "c",
+          "text": "$f(4) = 248$",
+          "isTrue": false,
+          "grade": "GRADE_12",
+          "chapter": "ứng dụng đạo hàm để khảo sát hàm số và vẽ đồ thị hàm số",
+          "topic": "bài tập cuối chương i",
+          "questionCategory": "bài tập cuối chương 1",
+          "difficulty": "thong_hieu",
+          "explanation": "$7b"
+        },
+        {
+          "id": "d",
+          "text": "Giá trị lớn nhất của hàm số $f(x)$ trên đoạn $[-4;4]$ bằng 248.",
+          "isTrue": false,
+          "grade": "GRADE_12",
+          "chapter": "ứng dụng đạo hàm để khảo sát hàm số và vẽ đồ thị hàm số",
+          "topic": "giá trị lớn nhất và giá trị nhỏ nhất của hàm số",
+          "questionCategory": "cách tìm giá trị lớn nhất và giá trị nhỏ nhất của hàm số trên một đoạn",
+          "difficulty": "van_dung",
+          "explanation": "$7c"
+        }
+      ],
+      "explanation": "Ý a) [ĐÚNG - các quy tắc tính đạo hàm.]\n\nÝ b) [SAI - các quy tắc tính đạo hàm.]\n\nÝ c) [SAI - bài tập cuối chương i]\n\nÝ d) [SAI - giá trị lớn nhất và giá trị nhỏ nhất của hàm số]"
+    },
+    {
+      "id": "tks-685fccc9119b1936e45370d0",
+      "subjectId": "math",
+      "topicId": "math-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "xác suất có điều kiện",
+      "topic": "bài tập cuối chương vi",
+      "questionCategory": "bài tập cuối chương 6",
+      "content": "Một phần mềm nhận dạng tin nhắn quảng cáo trên điện thoại bằng cách dựa theo từ khóa để đánh dấu một số tin nhắn được gửi đến. Qua một thời gian dài sử dụng, người ta thấy rằng trong số tất cả các tin nhắn gửi đến, có $10\\%$ số tin nhắn bị đánh dấu. Trong số các tin nhắn bị đánh dấu, có $10\\%$ số tin nhắn không phải là quảng cáo. Trong số các tin nhắn không bị đánh dấu, có $10\\%$ tin nhắn là quảng cáo. \nChọn ngẫu nhiên một tin nhắn được gửi đến điện thoại.",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Xác suất để tin nhắn đó không bị đánh dấu bằng $0,9$.",
+          "isTrue": true,
+          "grade": "GRADE_11",
+          "chapter": "các quy tắc tính xác suất",
+          "topic": "công thức cộng xác suất",
+          "questionCategory": "công thức cộng xác suất cho hai biến cố xung khắc",
+          "difficulty": "thong_hieu",
+          "explanation": "$7d"
+        },
+        {
+          "id": "b",
+          "text": "Xác suất để tin nhắn đó không phải là quảng cáo, biết rằng nó không bị đánh dấu, bằng $0,8$.",
+          "isTrue": false,
+          "grade": "GRADE_12",
+          "chapter": "xác suất có điều kiện",
+          "topic": "xác suất có điều kiện",
+          "questionCategory": "xác suất có điều kiện",
+          "difficulty": "van_dung",
+          "explanation": "$7e"
+        },
+        {
+          "id": "c",
+          "text": "Xác suất để tin nhắn đó không phải là quảng cáo bằng $0,82$.",
+          "isTrue": true,
+          "grade": "GRADE_12",
+          "chapter": "xác suất có điều kiện",
+          "topic": "công thức xác suất toàn phần và công thức bayes",
+          "questionCategory": "công thức xác suất toàn phần",
+          "difficulty": "van_dung",
+          "explanation": "$7f"
+        },
+        {
+          "id": "d",
+          "text": "Xác suất để tin nhắn đó không bị đánh dấu, biết rằng nó không phải là quảng cáo, lớn hơn $0,95$.",
+          "isTrue": true,
+          "grade": "GRADE_12",
+          "chapter": "xác suất có điều kiện",
+          "topic": "xác suất có điều kiện",
+          "questionCategory": "xác suất có điều kiện",
+          "difficulty": "van_dung",
+          "explanation": "$80"
+        }
+      ],
+      "explanation": "Ý a) [ĐÚNG - công thức cộng xác suất]\n\nÝ b) [SAI - xác suất có điều kiện]\n\nÝ c) [ĐÚNG - công thức xác suất toàn phần và công thức bayes]\n\nÝ d) [ĐÚNG - xác suất có điều kiện]"
+    },
+    {
+      "id": "tks-685fccc9119b1936e45370d2",
+      "subjectId": "math",
+      "topicId": "math-12-c4",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "short_answer",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "ứng dụng đạo hàm để khảo sát hàm số và vẽ đồ thị hàm số",
+      "topic": "ứng dụng đạo hàm để giải quyết một số vấn đề liên quan đến thực tiễn",
+      "questionCategory": "một vài bài toán tối ưu hóa đơn giản",
+      "content": "Nếu một doanh nghiệp sản xuất $x$ sản phẩm trong một tháng ($x \\in \\mathbb{N}^*, 1 \\le x \\le 4500$) thì doanh thu nhận được khi bán hết số sản phẩm đó là $F(x) = -0{,}01x^2 + 350x$ (nghìn đồng), trong khi chi phí sản xuất bình quân cho mỗi sản phẩm là $G(x) = \\dfrac{30000}{x} + 260$ (nghìn đồng). Giả sử số sản phẩm sản xuất ra luôn được bán hết. Trong một tháng, doanh nghiệp đó nên sản xuất ít nhất bao nhiêu sản phẩm để lợi nhuận thu được lớn hơn 100 triệu đồng?",
+      "shortAnswerValue": "1808",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"ứng dụng đạo hàm để giải quyết một số vấn đề liên quan đến thực tiễn\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-685fccc9119b1936e45370d6",
+      "subjectId": "math",
+      "topicId": "math-12-c4",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "short_answer",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_10",
+      "chapter": "bất phương trình và hệ bất phương trình bậc nhất hai ẩn",
+      "topic": "hệ bất phương trình bậc nhất hai ẩn",
+      "questionCategory": "ứng dụng của hệ bất phương trình bậc nhất hai ẩn",
+      "content": "Để gây quỹ từ thiện, câu lạc bộ thiện nguyện của một trường THPT tổ chức hoạt động bán hàng với hai mặt hàng là nước chanh và khoai chiên. Câu lạc bộ thiết kế hai thực đơn. Thực đơn 1 có giá $25\\,\\text{nghìn đồng}$, bao gồm hai cốc nước chanh và một túi khoai chiên. Thực đơn 2 có giá $40\\,\\text{nghìn đồng}$, bao gồm ba cốc nước chanh và hai túi khoai chiên. Biết rằng câu lạc bộ chỉ làm được không quá $165$ cốc nước chanh và $100$ túi khoai chiên. Số tiền lớn nhất mà câu lạc bộ có thể thu được sau khi bán hết hàng bằng bao nhiêu nghìn đồng?",
+      "shortAnswerValue": "2150",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"hệ bất phương trình bậc nhất hai ẩn\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd63ffb",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "vật lí nhiệt",
+      "topic": "nhiệt nóng chảy riêng",
+      "questionCategory": "lý thuyết: nhiệt nóng chảy riêng",
+      "content": "Trong hệ đơn vị SI, đơn vị của nhiệt nóng chảy riêng là gì?",
+      "options": [
+        {
+          "id": "A",
+          "text": "$\\text{J/}^\\circ\\text{C}$"
+        },
+        {
+          "id": "B",
+          "text": "$\\text{J/(kg·K)}$"
+        },
+        {
+          "id": "C",
+          "text": "$\\text{J/K}$"
+        },
+        {
+          "id": "D",
+          "text": "$\\text{J/kg}$"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "😎 Cùng DOL xem qua cách giải câu này nhé!\n**📃 Thông tin đề bài cho:**\n• Câu hỏi: Trong hệ đơn vị SI, đơn vị của nhiệt nóng chảy riêng là gì?\n• Định nghĩa: nhiệt nóng chảy riêng $l$ là nhiệt lượng $Q$ cần để làm tan chảy khối lượng $m$ ở nhiệt độ chuyển pha.\n• Các lựa chọn đơn vị cho trước:  \n• J/°C\n• J/(kg·K)\n• J/K\n• J/kg\n\n**❓ Hiểu câu hỏi:**\n• *Muốn xác định đơn vị của đại lượng nhiệt nóng chảy riêng*.\n• Cần biết công thức cơ bản của nhiệt nóng chảy riêng:  \n$l = \\frac{Q}{m}$\n• Trong đó $Q$ đo bằng jun (J) và $m$ đo bằng kilôgam (kg).\n\n**🔎 Hướng dẫn cách làm:**\n• Nhớ lại định nghĩa:  \n$l = \\frac{Q}{m}$\n• Xác định đơn vị của mỗi đại lượng:  \n• $Q$ có đơn vị là jun (J)\n• $m$ có đơn vị là kilôgam (kg)\n• Thay vào công thức, ta được đơn vị của $l$ là:  \n$\\frac{\\text{J}}{\\text{kg}}$\n• So sánh với các đáp án được cho, chỉ có J/kg khớp đúng công thức.\n\n**✅ Đáp án:** $\\text{J/kg}$\n**❌ Các đáp án khác:**\n• A. J/°C: đây là đơn vị của nhiệt dung (heat capacity) không chia cho khối lượng.\n• B. J/(kg·K): là đơn vị của nhiệt dung riêng (specific heat capacity), không phải nhiệt nóng chảy riêng.\n• C. J/K: cũng là đơn vị của nhiệt dung, thiếu thành phần khối lượng nên không đúng.",
+      "structuredExplanation": {
+        "givenInfo": "• Câu hỏi: Trong hệ đơn vị SI, đơn vị của nhiệt nóng chảy riêng là gì?\n• Định nghĩa: nhiệt nóng chảy riêng $l$ là nhiệt lượng $Q$ cần để làm tan chảy khối lượng $m$ ở nhiệt độ chuyển pha.\n• Các lựa chọn đơn vị cho trước:  \n• J/°C\n• J/(kg·K)\n• J/K\n• J/kg",
+        "conceptHint": "• *Muốn xác định đơn vị của đại lượng nhiệt nóng chảy riêng*.\n• Cần biết công thức cơ bản của nhiệt nóng chảy riêng:  \n$l = \\frac{Q}{m}$\n• Trong đó $Q$ đo bằng jun (J) và $m$ đo bằng kilôgam (kg).",
+        "stepByStep": "• Nhớ lại định nghĩa:  \n$l = \\frac{Q}{m}$\n• Xác định đơn vị của mỗi đại lượng:  \n• $Q$ có đơn vị là jun (J)\n• $m$ có đơn vị là kilôgam (kg)\n• Thay vào công thức, ta được đơn vị của $l$ là:  \n$\\frac{\\text{J}}{\\text{kg}}$\n• So sánh với các đáp án được cho, chỉ có J/kg khớp đúng công thức.",
+        "commonTrap": "• A. J/°C: đây là đơn vị của nhiệt dung (heat capacity) không chia cho khối lượng.\n• B. J/(kg·K): là đơn vị của nhiệt dung riêng (specific heat capacity), không phải nhiệt nóng chảy riêng.\n• C. J/K: cũng là đơn vị của nhiệt dung, thiếu thành phần khối lượng nên không đúng."
+      }
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd63ffc",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "từ trường",
+      "topic": "từ thông. hiện tượng cảm ứng điện từ",
+      "questionCategory": "lý thuyết: từ thông. hiện tượng cảm ứng điện từ",
+      "content": "Một mặt $M$ (được coi là phẳng) có diện tích $S$, được đặt trong từ trường đều có độ lớn cảm ứng từ là $B$, góc giữa cảm ứng từ và vectơ pháp tuyến của mặt $M$ là $\\alpha$. Từ thông qua mặt $M$ được xác định bởi công thức nào?",
+      "options": [
+        {
+          "id": "A",
+          "text": "$\\Phi=S\\cos\\alpha$"
+        },
+        {
+          "id": "B",
+          "text": "$\\Phi = BS\\sin\\alpha$"
+        },
+        {
+          "id": "C",
+          "text": "$\\Phi = BScos\\alpha$"
+        },
+        {
+          "id": "D",
+          "text": "$\\Phi = BStan\\alpha$"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"từ thông. hiện tượng cảm ứng điện từ\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd63ffd",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "khí lí tưởng",
+      "topic": "phương trình trạng thái của khí lí tưởng",
+      "questionCategory": "lý thuyết: phương trình trạng thái khí lí tưởng",
+      "content": "Trong quá trình nung nóng đẳng tích một khối khí lí tưởng xác định, điều nào đúng?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Áp suất của khối khí tăng"
+        },
+        {
+          "id": "B",
+          "text": "Khối lượng riêng của khối khí giảm"
+        },
+        {
+          "id": "C",
+          "text": "Áp suất của khối khí giảm"
+        },
+        {
+          "id": "D",
+          "text": "Khối lượng riêng của khối khí tăng"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"phương trình trạng thái của khí lí tưởng\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd63ffe",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "vật lí nhiệt",
+      "topic": "nhiệt nóng chảy riêng",
+      "questionCategory": "lý thuyết: nhiệt nóng chảy riêng",
+      "content": "Để đúc một vật bằng đồng, cần nung nóng để đồng chuyển từ thể rắn thành thể lỏng. Quá trình này là gì?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Đông đặc"
+        },
+        {
+          "id": "B",
+          "text": "Hóa hơi"
+        },
+        {
+          "id": "C",
+          "text": "Ngưng tụ"
+        },
+        {
+          "id": "D",
+          "text": "Nóng chảy"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"nhiệt nóng chảy riêng\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd63fff",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "vật lí nhiệt",
+      "topic": "nhiệt nóng chảy riêng",
+      "questionCategory": "lý thuyết: nhiệt nóng chảy riêng",
+      "content": "Gọi $Q$ là nhiệt lượng cần thiết để làm một lượng chất có khối lượng $m$ chuyển hoàn toàn từ thể lỏng sang thể khí ở nhiệt độ sôi. Công thức xác định nhiệt hóa hơi riêng của chất này ở nhiệt độ sôi là:",
+      "options": [
+        {
+          "id": "A",
+          "text": "$\\dfrac{2Q}{m}$"
+        },
+        {
+          "id": "B",
+          "text": "$\\dfrac{Q}{m}$"
+        },
+        {
+          "id": "C",
+          "text": "$\\dfrac{Q}{2m}$"
+        },
+        {
+          "id": "D",
+          "text": "$\\dfrac{m}{Q}$"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"nhiệt nóng chảy riêng\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd64000",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "từ trường",
+      "topic": "từ trường",
+      "questionCategory": "lý thuyết: từ trường",
+      "content": "Vật nào sau đây **không gây ra từ trường xung quanh nó**?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Một thanh nam châm thẳng"
+        },
+        {
+          "id": "B",
+          "text": "Một điện tích đứng yên"
+        },
+        {
+          "id": "C",
+          "text": "Một dây dẫn có dòng điện không đổi"
+        },
+        {
+          "id": "D",
+          "text": "Một nam châm chữ U"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"từ trường\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd64001",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "vật lí nhiệt",
+      "topic": "nội năng. định luật i của nhiệt động lực học",
+      "questionCategory": "lý thuyết: nội năng. định luật i nhiệt động lực học",
+      "content": "Công thức định luật I của nhiệt động lực học là $\\Delta U = A + Q$, với $A$ là kí hiệu công và $Q$ là kí hiệu gì?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Nhiệt dung riêng"
+        },
+        {
+          "id": "B",
+          "text": "Nhiệt lượng"
+        },
+        {
+          "id": "C",
+          "text": "Nhiệt nóng chảy riêng"
+        },
+        {
+          "id": "D",
+          "text": "Nhiệt độ"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"nội năng. định luật i của nhiệt động lực học\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd64002",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "khí lí tưởng",
+      "topic": "định luật charles",
+      "questionCategory": "lý thuyết: định luật charles",
+      "content": "Trong quá trình đẳng áp của một khối khí lí tưởng xác định, điều nào sau đây đúng?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Nhiệt độ của khối khí không đổi"
+        },
+        {
+          "id": "B",
+          "text": "Thể tích của khối khí tăng khi nhiệt độ của khối khí giảm"
+        },
+        {
+          "id": "C",
+          "text": "Thể tích của khối khí giảm khi nhiệt độ của khối khí giảm"
+        },
+        {
+          "id": "D",
+          "text": "Thể tích của khối khí không đổi"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"định luật charles\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd64003",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "vật lí nhiệt",
+      "topic": "nội năng. định luật i của nhiệt động lực học",
+      "questionCategory": "lý thuyết: nội năng. định luật i nhiệt động lực học",
+      "content": "Nội năng của một khối khí xác định **không đổi** khi:",
+      "options": [
+        {
+          "id": "A",
+          "text": "Nhiệt độ và thể tích của khối khí không đổi"
+        },
+        {
+          "id": "B",
+          "text": "Thể tích của khối khí không đổi"
+        },
+        {
+          "id": "C",
+          "text": "Khối khí nhận năng lượng nhiệt từ vật khác"
+        },
+        {
+          "id": "D",
+          "text": "Thể tích của khối khí thay đổi"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"nội năng. định luật i của nhiệt động lực học\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd64004",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "vật lí hạt nhân",
+      "topic": "cấu trúc hạt nhân",
+      "questionCategory": "lý thuyết: hạt nhân và mô hình nguyên tử",
+      "content": "Thí nghiệm tán xạ hạt alpha của Rutherford là bằng chứng thực nghiệm cho thấy điều gì?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Điện tích dương của nguyên tử được phân bố đều trong nguyên tử"
+        },
+        {
+          "id": "B",
+          "text": "Khối lượng của nguyên tử được phân bố đều trong nguyên tử"
+        },
+        {
+          "id": "C",
+          "text": "Các electron được phân bố đều trong nguyên tử"
+        },
+        {
+          "id": "D",
+          "text": "Điện tích dương của nguyên tử tập trung ở một thể tích rất nhỏ"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"cấu trúc hạt nhân\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd64005",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "vật lí nhiệt",
+      "topic": "nhiệt độ. thang nhiệt độ - nhiệt kế",
+      "questionCategory": "lý thuyết: thang nhiệt độ",
+      "content": "Sự truyền năng lượng nhiệt giữa hai vật được đặt tiếp xúc với nhau chỉ xảy ra khi chúng khác nhau về đại lượng nào?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Thế năng"
+        },
+        {
+          "id": "B",
+          "text": "Thể tích"
+        },
+        {
+          "id": "C",
+          "text": "Nhiệt độ"
+        },
+        {
+          "id": "D",
+          "text": "Khối lượng"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"nhiệt độ. thang nhiệt độ - nhiệt kế\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd64006",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "vật lí hạt nhân",
+      "topic": "phản ứng hạt nhân và năng lượng liên kết",
+      "questionCategory": "lý thuyết: năng lượng liên kết & phản ứng hạt nhân",
+      "content": "Hạt nhân càng bền vững nếu:",
+      "options": [
+        {
+          "id": "A",
+          "text": "Điện tích của hạt nhân càng lớn"
+        },
+        {
+          "id": "B",
+          "text": "Độ hụt khối của hạt nhân càng lớn"
+        },
+        {
+          "id": "C",
+          "text": "Năng lượng liên kết của hạt nhân càng lớn"
+        },
+        {
+          "id": "D",
+          "text": "Năng lượng liên kết riêng của hạt nhân càng lớn"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"phản ứng hạt nhân và năng lượng liên kết\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd64007",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "khí lí tưởng",
+      "topic": "mô hình động học phân tử chất khí",
+      "questionCategory": "lý thuyết: thuyết động học phân tử chất khí",
+      "content": "Theo mô hình động học phân tử, ở thể lỏng, các phân tử:",
+      "options": [
+        {
+          "id": "A",
+          "text": "Sắp xếp có trật tự"
+        },
+        {
+          "id": "B",
+          "text": "Chuyển động hỗn loạn"
+        },
+        {
+          "id": "C",
+          "text": "Giao động quanh vị trí cân bằng không cố định"
+        },
+        {
+          "id": "D",
+          "text": "Chỉ dao động quanh vị trí cân bằng cố định"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"mô hình động học phân tử chất khí\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd64008",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "từ trường",
+      "topic": "từ thông. hiện tượng cảm ứng điện từ",
+      "questionCategory": "lý thuyết: từ thông. hiện tượng cảm ứng điện từ",
+      "content": "Chiều dòng điện cảm ứng được xác định bằng định luật nào trong các định luật sau đây?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Định luật Ohm cho vật dẫn kim loại"
+        },
+        {
+          "id": "B",
+          "text": "Định luật Lenz về cảm ứng điện từ"
+        },
+        {
+          "id": "C",
+          "text": "Định luật Coulomb về tương tác điện"
+        },
+        {
+          "id": "D",
+          "text": "Định luật Newton về chuyển động"
+        }
+      ],
+      "correctOptionId": "B",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"từ thông. hiện tượng cảm ứng điện từ\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd64009",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "khí lí tưởng",
+      "topic": "mô hình động học phân tử chất khí",
+      "questionCategory": "lý thuyết: thuyết động học phân tử chất khí",
+      "content": "Theo mô hình động học phân tử, giữa các phân tử tồn tại lực nào?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Giữa các phân tử chỉ có lực hút"
+        },
+        {
+          "id": "B",
+          "text": "Giữa các phân tử chỉ có lực ngưng"
+        },
+        {
+          "id": "C",
+          "text": "Giữa các phân tử có lực hút và lực đẩy"
+        },
+        {
+          "id": "D",
+          "text": "Giữa các phân tử chỉ có lực đẩy"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"mô hình động học phân tử chất khí\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd6400a",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "từ trường",
+      "topic": "lực từ tác dụng lên dây dẫn mang dòng điện. cảm ứng từ",
+      "questionCategory": "lý thuyết: lực từ. cảm ứng từ",
+      "content": "Trong hệ đơn vị SI, đơn vị của cảm ứng từ là gì?",
+      "options": [
+        {
+          "id": "A",
+          "text": "volt (V)"
+        },
+        {
+          "id": "B",
+          "text": "coulomb (C)"
+        },
+        {
+          "id": "C",
+          "text": "tesla (T)"
+        },
+        {
+          "id": "D",
+          "text": "weber (Wb)"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"lực từ tác dụng lên dây dẫn mang dòng điện. cảm ứng từ\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd6400b",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "vật lí hạt nhân",
+      "topic": "cấu trúc hạt nhân",
+      "questionCategory": "lý thuyết: hạt nhân và mô hình nguyên tử",
+      "content": "Trong kí hiệu hạt nhân ${}^A_ZX$, $Z$ là số gì?",
+      "options": [
+        {
+          "id": "A",
+          "text": "nucleon"
+        },
+        {
+          "id": "B",
+          "text": "positron"
+        },
+        {
+          "id": "C",
+          "text": "neutron"
+        },
+        {
+          "id": "D",
+          "text": "proton"
+        }
+      ],
+      "correctOptionId": "D",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"cấu trúc hạt nhân\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47bf0450c003bd6400c",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "vật lí hạt nhân",
+      "topic": "cấu trúc hạt nhân",
+      "questionCategory": "lý thuyết: hạt nhân và mô hình nguyên tử",
+      "content": "Trong nguyên tử uranium, có bao nhiêu electron chuyển động xung quanh hạt nhân ${}^{238}_{92}\\text{U}$?",
+      "options": [
+        {
+          "id": "A",
+          "text": "1"
+        },
+        {
+          "id": "B",
+          "text": "92"
+        },
+        {
+          "id": "C",
+          "text": "146"
+        },
+        {
+          "id": "D",
+          "text": "238"
+        }
+      ],
+      "correctOptionId": "C",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"cấu trúc hạt nhân\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47cf0450c003bd6400d",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "calculation",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "",
+      "topic": "",
+      "questionCategory": "",
+      "content": "Sóng điện từ được ứng dụng nhiều trong thông tin liên lạc.",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Giả sử tại một điểm có sóng điện từ truyền qua theo phương thẳng đứng hướng lên trên, nếu cảm ứng từ có hướng nam – bắc thì cường độ điện trường có hướng đông – tây.",
+          "isTrue": false,
+          "grade": "GRADE_12",
+          "chapter": "từ trường",
+          "topic": "điện từ trường. mô hình sóng điện từ",
+          "questionCategory": "lý thuyết: điện từ trường. mô hình sóng điện từ",
+          "difficulty": "thong_hieu",
+          "explanation": "$76"
+        },
+        {
+          "id": "b",
+          "text": "Không thể tạo ra hiện tượng giao thoa đối với sóng điện từ.",
+          "isTrue": false,
+          "grade": "GRADE_12",
+          "chapter": "từ trường",
+          "topic": "điện từ trường. mô hình sóng điện từ",
+          "questionCategory": "lý thuyết: điện từ trường. mô hình sóng điện từ",
+          "difficulty": "thong_hieu",
+          "explanation": "$77"
+        },
+        {
+          "id": "c",
+          "text": "Sóng điện từ là sóng ngang.",
+          "isTrue": true,
+          "grade": "GRADE_12",
+          "chapter": "từ trường",
+          "topic": "điện từ trường. mô hình sóng điện từ",
+          "questionCategory": "lý thuyết: điện từ trường. mô hình sóng điện từ",
+          "difficulty": "nhan_biet",
+          "explanation": "$78"
+        },
+        {
+          "id": "d",
+          "text": "Tại một điểm có sóng điện từ truyền qua, cường độ điện trường và cảm ứng từ luôn dao động ngược pha.",
+          "isTrue": false,
+          "grade": "GRADE_12",
+          "chapter": "từ trường",
+          "topic": "điện từ trường. mô hình sóng điện từ",
+          "questionCategory": "lý thuyết: điện từ trường. mô hình sóng điện từ",
+          "difficulty": "thong_hieu",
+          "explanation": "$79"
+        }
+      ],
+      "explanation": "Ý a) [SAI - điện từ trường. mô hình sóng điện từ]\n\nÝ b) [SAI - điện từ trường. mô hình sóng điện từ]\n\nÝ c) [ĐÚNG - điện từ trường. mô hình sóng điện từ]\n\nÝ d) [SAI - điện từ trường. mô hình sóng điện từ]"
+    },
+    {
+      "id": "tks-6868f47cf0450c003bd6400e",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "calculation",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "",
+      "topic": "",
+      "questionCategory": "",
+      "content": "Một nam châm được đặt trên cân. Một đoạn dây dẫn cứng được giữ cố định, nằm ngang, vuông góc với các đường sức từ của từ trường đều giữa hai cực của nam châm. Cảm ứng từ B của từ trường có phương nằm ngang và có độ lớn là B. Chiều dài của phần dây dẫn PQ nằm trong vùng từ trường đều giữa hai cực của nam châm là ℓ. Ban đầu, chưa có dòng điện chạy trong dây dẫn, cân chỉ một giá trị xác định. Sau đó, cho dòng điện không đổi với cường độ I chạy trong dây dẫn theo chiều từ P đến Q. Bỏ qua ảnh hưởng của từ trường Trái Đất.",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Lực từ do từ trường tác dụng lên đoạn dây PQ có độ lớn là BℓI.",
+          "isTrue": true,
+          "grade": "GRADE_12",
+          "chapter": "từ trường",
+          "topic": "lực từ tác dụng lên dây dẫn mang dòng điện. cảm ứng từ",
+          "questionCategory": "thí nghiệm: lực từ. cảm ứng từ",
+          "difficulty": "van_dung",
+          "explanation": "$7a"
+        },
+        {
+          "id": "b",
+          "text": "Cảm ứng từ B có hướng từ cực N sang cực S của nam châm.",
+          "isTrue": true,
+          "grade": "GRADE_12",
+          "chapter": "từ trường",
+          "topic": "lực từ tác dụng lên dây dẫn mang dòng điện. cảm ứng từ",
+          "questionCategory": "thí nghiệm: lực từ. cảm ứng từ",
+          "difficulty": "van_dung",
+          "explanation": "$7b"
+        },
+        {
+          "id": "c",
+          "text": "Cân chỉ giá trị lớn hơn giá trị ban đầu.",
+          "isTrue": false,
+          "grade": "GRADE_12",
+          "chapter": "từ trường",
+          "topic": "lực từ tác dụng lên dây dẫn mang dòng điện. cảm ứng từ",
+          "questionCategory": "thí nghiệm: lực từ. cảm ứng từ",
+          "difficulty": "van_dung",
+          "explanation": "$7c"
+        },
+        {
+          "id": "d",
+          "text": "Lực từ do từ trường tác dụng lên đoạn dây PQ hướng thẳng đứng lên trên.",
+          "isTrue": false,
+          "grade": "GRADE_12",
+          "chapter": "từ trường",
+          "topic": "lực từ tác dụng lên dây dẫn mang dòng điện. cảm ứng từ",
+          "questionCategory": "thí nghiệm: lực từ. cảm ứng từ",
+          "difficulty": "van_dung",
+          "explanation": "$7d"
+        }
+      ],
+      "explanation": "Ý a) [ĐÚNG - lực từ tác dụng lên dây dẫn mang dòng điện. cảm ứng từ]\n\nÝ b) [ĐÚNG - lực từ tác dụng lên dây dẫn mang dòng điện. cảm ứng từ]\n\nÝ c) [SAI - lực từ tác dụng lên dây dẫn mang dòng điện. cảm ứng từ]\n\nÝ d) [SAI - lực từ tác dụng lên dây dẫn mang dòng điện. cảm ứng từ]"
+    },
+    {
+      "id": "tks-6868f47cf0450c003bd6400f",
+      "subjectId": "physics",
+      "topicId": "physics-12-c1",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "calculation",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "",
+      "topic": "",
+      "questionCategory": "",
+      "content": "Các quá trình biến đổi hạt nhân là cơ sở của nhiều ứng dụng.",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Phóng xạ là quá trình tự phát và ngẫu nhiên.",
+          "isTrue": true,
+          "grade": "GRADE_12",
+          "chapter": "vật lí hạt nhân",
+          "topic": "hiện tượng phóng xạ",
+          "questionCategory": "lý thuyết: hiện tượng phóng xạ",
+          "difficulty": "thong_hieu",
+          "explanation": "$7e"
+        },
+        {
+          "id": "b",
+          "text": "Phản ứng phân hạch là phản ứng toả năng lượng.",
+          "isTrue": true,
+          "grade": "GRADE_12",
+          "chapter": "vật lí hạt nhân",
+          "topic": "phản ứng hạt nhân và năng lượng liên kết",
+          "questionCategory": "lý thuyết: năng lượng liên kết & phản ứng hạt nhân",
+          "difficulty": "thong_hieu",
+          "explanation": "$7f"
+        },
+        {
+          "id": "c",
+          "text": "Phản ứng nhiệt hạch là phản ứng thu năng lượng.",
+          "isTrue": false,
+          "grade": "GRADE_12",
+          "chapter": "vật lí hạt nhân",
+          "topic": "hiện tượng phóng xạ",
+          "questionCategory": "lý thuyết: hiện tượng phóng xạ",
+          "difficulty": "van_dung",
+          "explanation": "$80"
+        },
+        {
+          "id": "d",
+          "text": "Hạt nhân carbon $^{14}_{6}\\text{C}$ phóng xạ $\\beta^-$ và biến đổi thành hạt nhân nitrogen $^{14}_{7}\\text{N}$.",
+          "isTrue": false,
+          "grade": "GRADE_12",
+          "chapter": "vật lí hạt nhân",
+          "topic": "hiện tượng phóng xạ",
+          "questionCategory": "lý thuyết: hiện tượng phóng xạ",
+          "difficulty": "van_dung",
+          "explanation": "😎 Cùng DOL xem qua cách giải câu này nhé!\n🔎 **Hướng dẫn cách làm:** \n• Quá trình phân rã β⁻ luôn kèm theo phát xạ neutrino\n\n✅ **Đáp án: ** Sai"
+        }
+      ],
+      "explanation": "Ý a) [ĐÚNG - hiện tượng phóng xạ]\n\nÝ b) [ĐÚNG - phản ứng hạt nhân và năng lượng liên kết]\n\nÝ c) [SAI - hiện tượng phóng xạ]\n\nÝ d) [SAI - hiện tượng phóng xạ]: 😎 Cùng DOL xem qua cách giải câu này nhé!\n🔎 **Hướng dẫn cách làm:** \n• Quá trình phân rã β⁻ luôn kèm theo phát xạ neutrino\n\n✅ **Đáp án: ** Sai",
+      "structuredExplanation": {
+        "givenInfo": "Xem dữ kiện trong đề bài.",
+        "conceptHint": "Nhận diện dạng toán trọng tâm của chuyên đề.",
+        "stepByStep": "• Quá trình phân rã β⁻ luôn kèm theo phát xạ neutrino"
+      }
+    },
+    {
+      "id": "tks-6868f47cf0450c003bd64011",
+      "subjectId": "physics",
+      "topicId": "physics-12-c4",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "short_answer",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "từ trường",
+      "topic": "từ thông. hiện tượng cảm ứng điện từ",
+      "questionCategory": "bài tập: tính toán từ thông, suất điện động",
+      "content": "Một khung dây dẫn phẳng, kín có diện tích $2{,}67.10^{-4}$ m² gồm 27 vòng dây được đặt trong từ trường đều sao cho cảm ứng từ $\\vec{B}$ vuông góc với mặt phẳng khung dây. Trong 0,620 s, độ lớn cảm ứng từ của từ trường tăng đều từ 0,100 T đến 0,500 T. Độ lớn suất điện động cảm ứng trong khung dây là $x.10^{-3}$ V. Tìm x (làm tròn kết quả đến chữ số hàng phần trăm).",
+      "shortAnswerValue": "4,65",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"từ thông. hiện tượng cảm ứng điện từ\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47cf0450c003bd64012",
+      "subjectId": "physics",
+      "topicId": "physics-12-c4",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "short_answer",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "từ trường",
+      "topic": "từ thông. hiện tượng cảm ứng điện từ",
+      "questionCategory": "bài tập: tính toán từ thông, suất điện động",
+      "content": "Một khung dây dẫn phẳng, kín có diện tích $2{,}67.10^{-4}$ m² gồm 27 vòng dây được đặt trong từ trường đều sao cho cảm ứng từ $\\vec{B}$ vuông góc với mặt phẳng khung dây. Trong 0,620 s, độ lớn cảm ứng từ của từ trường tăng đều từ 0,100 T đến 0,500 T. Biết điện trở của khung dây là 0,230 $\\Omega$, nhiệt lượng tỏa ra trên khung dây dẫn trong khoảng thời gian từ trường biến thiên là $x.10^{-5}$ J. Tìm x (làm tròn kết quả đến chữ số hàng phần trăm).",
+      "shortAnswerValue": "5,83",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"từ thông. hiện tượng cảm ứng điện từ\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47cf0450c003bd64015",
+      "subjectId": "physics",
+      "topicId": "physics-12-c4",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "short_answer",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "vật lí hạt nhân",
+      "topic": "hiện tượng phóng xạ",
+      "questionCategory": "thực tế: hiện tượng phóng xạ",
+      "content": "Trước đây, để thuận tiện cho việc xem giờ, các nhà sản xuất đồng hồ đã sơn mặt số và kim của đồng hồ bằng một lớp dạ quang chứa đồng vị phóng xạ radium ${}_{88}^{226}\\mathrm{Ra}$ có chu kì bán rã là 1600 năm. Ban đầu, lớp dạ quang này chứa 7,4 μg ${}_{88}^{226}\\mathrm{Ra}$. Lấy số ngày trong một năm là 365. Khối lượng mol của ${}_{88}^{226}\\mathrm{Ra}$ là 226 g/mol. Độ phóng xạ ban đầu của lượng ${}_{88}^{226}\\mathrm{Ra}$ được sơn trên đồng hồ là bao nhiêu megabecoren (MBq, làm tròn kết quả đến chữ số hàng phần trăm)?",
+      "shortAnswerValue": "0,27",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"hiện tượng phóng xạ\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "tks-6868f47cf0450c003bd64016",
+      "subjectId": "physics",
+      "topicId": "physics-12-c4",
+      "trackIds": [
+        "track-lop-12",
+        "track-lop-12"
+      ],
+      "format": "short_answer",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "vật lí hạt nhân",
+      "topic": "hiện tượng phóng xạ",
+      "questionCategory": "thực tế: hiện tượng phóng xạ",
+      "content": "Trước đây, để thuận tiện cho việc xem giờ, các nhà sản xuất đồng hồ đã sơn mặt số và kim của đồng hồ bằng một lớp dạ quang chứa đồng vị phóng xạ radium ${}_{88}^{226}\\mathrm{Ra}$ có chu kì bán rã là 1600 năm. Ban đầu, lớp dạ quang này chứa 7,4 μg ${}_{88}^{226}\\mathrm{Ra}$. Lấy số ngày trong một năm là 365. Khối lượng mol của ${}_{88}^{226}\\mathrm{Ra}$ là 226 g/mol. Sau bao nhiêu năm thì độ phóng xạ của lượng ${}_{88}^{226}\\mathrm{Ra}$ còn lại bằng 6,25% so với độ phóng xạ ban đầu (làm tròn kết quả đến chữ số hàng đơn vị)?",
+      "shortAnswerValue": "6400",
+      "explanation": "Áp dụng kiến thức trọng tâm chuyên đề \"hiện tượng phóng xạ\" để suy ra đáp án chính xác."
+    },
+    {
+      "id": "q-math-001",
+      "subjectId": "math",
+      "topicId": "math-12-c1",
+      "trackIds": [
+        "track-y-khoa",
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Cho hàm số $y = f(x)$ có đạo hàm trên khoảng $(a; b)$. Phát biểu nào sau đây là đúng?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Nếu $f'(x) > 0, \\forall x \\in (a; b)$ thì hàm số đồng biến trên $(a; b)$."
+        },
+        {
+          "id": "B",
+          "text": "Nếu $f'(x) \\ge 0, \\forall x \\in (a; b)$ thì hàm số luôn là hàm hằng trên $(a; b)$."
+        },
+        {
+          "id": "C",
+          "text": "Nếu hàm số đồng biến trên $(a; b)$ thì $f'(x) > 0, \\forall x \\in (a; b)$."
+        },
+        {
+          "id": "D",
+          "text": "Nếu $f'(x_0) = 0$ thì $x_0$ luôn là điểm cực trị của hàm số."
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Theo định lý về tính đơn điệu của hàm số: Nếu $f'(x) > 0$ với mọi $x \\in (a; b)$ thì hàm số $y = f(x)$ đồng biến trên khoảng $(a; b)$.",
+      "structuredExplanation": {
+        "givenInfo": "Hàm số $y = f(x)$ có đạo hàm trên khoảng $(a; b)$.",
+        "conceptHint": "Dạng: Định lý điều kiện đủ để hàm số đơn điệu trên một khoảng. Cần phân biệt chiều suy ra của định lý.",
+        "stepByStep": "Nếu $f'(x) > 0, \\forall x \\in (a; b) \\Rightarrow f(x)$ đồng biến trên $(a; b)$. Do đó mệnh đề A đúng.",
+        "commonTrap": "Cẩn thận bẫy ở đáp án C (thiếu dấu bằng $f'(x) \\ge 0$) và đáp án D ($f'(x_0)=0$ nhưng nếu $f'(x)$ không đổi dấu qua $x_0$ như $y=x^3$ tại $x=0$ thì không phải cực trị)."
+      }
+    },
+    {
+      "id": "q-math-002",
+      "subjectId": "math",
+      "topicId": "math-12-c1",
+      "trackIds": [
+        "track-y-khoa",
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Tìm giá trị cực đại $y_{CĐ}$ của hàm số $y = x^3 - 3x + 2$.",
+      "options": [
+        {
+          "id": "A",
+          "text": "$y_{CĐ} = 4$"
+        },
+        {
+          "id": "B",
+          "text": "$y_{CĐ} = 0$"
+        },
+        {
+          "id": "C",
+          "text": "$y_{CĐ} = -1$"
+        },
+        {
+          "id": "D",
+          "text": "$y_{CĐ} = 2$"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Ta có $y' = 3x^2 - 3 = 0 \\Leftrightarrow x = \\pm 1$. Vì $y''(-1) = -6 < 0 \\Rightarrow x = -1$ là điểm cực đại. Giá trị cực đại $y_{CĐ} = y(-1) = 4$.",
+      "structuredExplanation": {
+        "givenInfo": "Hàm bậc ba $y = x^3 - 3x + 2$.",
+        "conceptHint": "Dạng: Tìm giá trị cực đại ($y_{CĐ}$) của hàm đa thức. Quy trình: Tính $y' \\to$ giải $y'=0 \\to$ xét dấu tìm điểm cực đại $x_{CĐ} \\to$ thay vào $y$.",
+        "stepByStep": "Bước 1: $y' = 3x^2 - 3 = 0 \\Leftrightarrow x = -1$ hoặc $x = 1$.\nBước 2: Hệ số $a = 1 > 0$ nên điểm bên trái $x = -1$ là điểm cực đại.\nBước 3: Thay $x = -1$ vào hàm số: $y(-1) = (-1)^3 - 3(-1) + 2 = 4$.",
+        "commonTrap": "Đừng nhầm giữa 'điểm cực đại của hàm số' ($x_{CĐ} = -1$, đáp án C) với 'giá trị cực đại của hàm số' ($y_{CĐ} = 4$, đáp án A)!"
+      }
+    },
+    {
+      "id": "q-math-003",
+      "subjectId": "math",
+      "topicId": "math-12-c1",
+      "trackIds": [
+        "track-y-khoa",
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Đồ thị của hàm số $y = \\frac{2x - 1}{x + 1}$ có đường tiệm cận ngang là:",
+      "options": [
+        {
+          "id": "A",
+          "text": "$y = 2$"
+        },
+        {
+          "id": "B",
+          "text": "$x = -1$"
+        },
+        {
+          "id": "C",
+          "text": "$y = -1$"
+        },
+        {
+          "id": "D",
+          "text": "$x = 2$"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Ta có $\\lim_{x \\to \\pm\\infty} \\frac{2x - 1}{x + 1} = 2$ nên đường thẳng $y = 2$ là tiệm cận ngang của đồ thị hàm số.",
+      "structuredExplanation": {
+        "givenInfo": "Hàm phân thức bậc nhất trên bậc nhất $y = \\frac{2x - 1}{x + 1}$.",
+        "conceptHint": "Dạng: Tiệm cận ngang của hàm $y = \\frac{ax+b}{cx+d}$ có phương trình là $y = \\frac{a}{c}$.",
+        "stepByStep": "Hệ số của $x$ ở tử là $a = 2$, ở mẫu là $c = 1 \\Rightarrow$ tiệm cận ngang là $y = \\frac{2}{1} = 2$.",
+        "commonTrap": "Tiệm cận ngang luôn có dạng $y = const$ (không phải $x = 2$), còn $x = -1$ là tiệm cận đứng."
+      }
+    },
+    {
+      "id": "q-math-tf-001",
+      "subjectId": "math",
+      "topicId": "math-12-c1",
+      "trackIds": [
+        "track-y-khoa",
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "content": "[PHẦN II - Trắc nghiệm Đúng/Sai 4 ý chuẩn 2025-2026] Cho hàm số $f(x) = x^3 - 3x^2 + 2$. Xét tính đúng sai của các mệnh đề a, b, c, d dưới đây:",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Đạo hàm của hàm số đã cho là $f'(x) = 3x^2 - 6x$.",
+          "isTrue": true
+        },
+        {
+          "id": "b",
+          "text": "Hàm số đồng biến trên khoảng $(0; 2)$.",
+          "isTrue": false
+        },
+        {
+          "id": "c",
+          "text": "Giá trị cực tiểu của hàm số bằng $-2$.",
+          "isTrue": true
+        },
+        {
+          "id": "d",
+          "text": "Phương trình $f(x) = 0$ có đúng 3 nghiệm thực phân biệt.",
+          "isTrue": true
+        }
+      ],
+      "explanation": "a) Đúng vì $(x^3 - 3x^2 + 2)' = 3x^2 - 6x$. b) Sai vì trên $(0;2)$ thì $f'(x) < 0$ nên hàm số nghịch biến. c) Đúng vì điểm cực tiểu là $x=2 \\Rightarrow f(2) = 8 - 12 + 2 = -2$. d) Đúng vì $f_{CĐ} = f(0) = 2 > 0$ và $f_{CT} = f(2) = -2 < 0$ (hai giá trị cực trị trái dấu) nên đồ thị cắt trục hoành tại 3 điểm phân biệt.",
+      "structuredExplanation": {
+        "givenInfo": "Hàm số $f(x) = x^3 - 3x^2 + 2$.",
+        "conceptHint": "Dạng: Câu hỏi Đúng/Sai 4 mệnh đề tổng hợp khảo sát hàm bậc ba (tính điểm lũy tiến: 1 ý 0.1đ, 2 ý 0.25đ, 3 ý 0.5đ, 4 ý 1.0đ).",
+        "stepByStep": "• Ý a: $f'(x) = 3x^2 - 6x \\to$ ĐÚNG.\n• Ý b: $f'(x) = 0 \\Leftrightarrow x=0$ hoặc $x=2$. Trên $(0; 2)$ thì $f'(x) < 0$ (hàm nghịch biến) $\\to$ SAI.\n• Ý c: Tại $x_{CT} = 2 \\Rightarrow f(2) = -2 \\to$ ĐÚNG.\n• Ý d: Vì $f_{CĐ} \\cdot f_{CT} = 2 \\cdot (-2) = -4 < 0$ nên phương trình $f(x)=0$ có 3 nghiệm phân biệt $\\to$ ĐÚNG.",
+        "commonTrap": "Ở câu Đúng/Sai 4 ý, chỉ cần sai 1 ý sẽ mất 0.5 điểm của câu đó! Hãy lập bảng biến thiên nhanh ra Bảng Nháp trước khi tích."
+      }
+    },
+    {
+      "id": "q-math-sa-001",
+      "subjectId": "math",
+      "topicId": "math-12-c4",
+      "trackIds": [
+        "track-y-khoa",
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "short_answer",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "content": "[PHẦN III - Trả lời ngắn điền đáp số] Biết tích phân $I = \\int_{0}^{2} (3x^2 + 2x - 1) dx$ có giá trị là một số nguyên. Hãy điền giá trị của $I$ vào ô đáp số:",
+      "shortAnswerValue": "10",
+      "explanation": "Ta có nguyên hàm $F(x) = x^3 + x^2 - x$. Khi đó $I = F(2) - F(0) = (2^3 + 2^2 - 2) - 0 = 8 + 4 - 2 = 10$.",
+      "structuredExplanation": {
+        "givenInfo": "Tích phân xác định $I = \\int_{0}^{2} (3x^2 + 2x - 1) dx$.",
+        "conceptHint": "Dạng: Câu trả lời ngắn tính tích phân đa thức (có thể tính nhẩm nguyên hàm hoặc bấm trực tiếp phím tích phân trên Máy tính Casio ảo ở thanh công cụ).",
+        "stepByStep": "Tìm nguyên hàm: $\\int (3x^2 + 2x - 1)dx = x^3 + x^2 - x$.\nThay cận từ $0$ đến $2$: $(2^3 + 2^2 - 2) - 0 = 10$. Điền đáp số: 10.",
+        "commonTrap": "Khi điền đáp số trả lời ngắn, chỉ điền con số (10), không điền chữ 'I =' hay đơn vị."
+      }
+    },
+    {
+      "id": "q-math-006",
+      "subjectId": "math",
+      "topicId": "math-12-c4",
+      "trackIds": [
+        "track-y-khoa",
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Họ tất cả các nguyên hàm của hàm số $f(x) = \\cos x$ là:",
+      "options": [
+        {
+          "id": "A",
+          "text": "$\\sin x + C$"
+        },
+        {
+          "id": "B",
+          "text": "$-\\sin x + C$"
+        },
+        {
+          "id": "C",
+          "text": "$\\cos x + C$"
+        },
+        {
+          "id": "D",
+          "text": "$-\\cos x + C$"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Vì $(\\sin x)' = \\cos x$ nên $\\int \\cos x dx = \\sin x + C$.",
+      "structuredExplanation": {
+        "givenInfo": "Hàm lượng giác $f(x) = \\cos x$.",
+        "conceptHint": "Dạng: Bảng nguyên hàm cơ bản. Nhớ quy tắc đạo hàm ngược: hàm gì đạo hàm ra $\\cos x$?",
+        "stepByStep": "Ta có $(\\sin x)' = \\cos x \\Rightarrow \\int \\cos x dx = \\sin x + C$.",
+        "commonTrap": "Rất nhiều học sinh nhầm giữa đạo hàm $(\\cos x)' = -\\sin x$ với nguyên hàm $\\int \\cos x dx = \\sin x + C$."
+      }
+    },
+    {
+      "id": "q-math-008",
+      "subjectId": "math",
+      "topicId": "math-12-c5",
+      "trackIds": [
+        "track-y-khoa",
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Trong không gian $Oxyz$, mặt phẳng $(P): 2x - y + 3z - 5 = 0$ có một vectơ pháp tuyến là:",
+      "options": [
+        {
+          "id": "A",
+          "text": "$\\vec{n} = (2; -1; 3)$"
+        },
+        {
+          "id": "B",
+          "text": "$\\vec{n} = (2; 1; 3)$"
+        },
+        {
+          "id": "C",
+          "text": "$\\vec{n} = (-1; 3; -5)$"
+        },
+        {
+          "id": "D",
+          "text": "$\\vec{n} = (2; -1; -5)$"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Phương trình mặt phẳng $Ax + By + Cz + D = 0$ có vectơ pháp tuyến là $\\vec{n} = (A; B; C) = (2; -1; 3)$."
+    },
+    {
+      "id": "q-chem-001",
+      "subjectId": "chemistry",
+      "topicId": "chem-12-t2",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Chất nào sau đây thuộc loại đisaccarit?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Saccharose"
+        },
+        {
+          "id": "B",
+          "text": "Glucose"
+        },
+        {
+          "id": "C",
+          "text": "Fructose"
+        },
+        {
+          "id": "D",
+          "text": "Cellulose"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Saccharose và maltose là đisaccarit ($C_{12}H_{22}O_{11}$); glucose và fructose là monosaccarit; tinh bột và cellulose là polisaccarit."
+    },
+    {
+      "id": "q-bio-001",
+      "subjectId": "biology",
+      "topicId": "bio-12-t1",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "C1: Di truyền phân tử & Di truyền nhiễm sắc thể",
+      "topic": "Tái bản DNA và Phiên mã",
+      "questionCategory": "Nhận biết cơ chế tái bản DNA",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Trong quá trình tái bản DNA ở sinh vật nhân sơ, enzyme nào trực tiếp tổng hợp mạch DNA mới theo chiều $5' \\to 3'$?",
+      "options": [
+        {
+          "id": "A",
+          "text": "DNA polymerase"
+        },
+        {
+          "id": "B",
+          "text": "RNA polymerase"
+        },
+        {
+          "id": "C",
+          "text": "DNA ligase"
+        },
+        {
+          "id": "D",
+          "text": "Restrictase"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "DNA polymerase xúc tác lắp ghép các nucleotide tự do theo nguyên tắc bổ sung ($A=T, G \\equiv C$) kéo dài mạch mới theo chiều $5' \\to 3'$.",
+      "structuredExplanation": {
+        "givenInfo": "Cơ chế tái bản DNA ở sinh vật nhân sơ.",
+        "conceptHint": "Phân biệt vai trò các enzyme trong chạc chữ Y: tháo xoắn, tổng hợp mồi RNA, tổng hợp mạch DNA mới và nối các đoạn Okazaki.",
+        "stepByStep": "DNA polymerase chỉ có thể gắn thêm nucleotide vào đầu $3'-OH$ tự do, nên tổng hợp mạch mới theo chiều $5' \\to 3'$.",
+        "commonTrap": "Nhầm lẫn với RNA polymerase (tổng hợp mồi và phiên mã) hoặc DNA ligase (nối các đoạn Okazaki)."
+      }
+    },
+    {
+      "id": "q-bio-002",
+      "subjectId": "biology",
+      "topicId": "bio-12-t1",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "C1: Di truyền phân tử & Di truyền nhiễm sắc thể",
+      "topic": "Điều hòa biểu hiện gen (Operon Lac)",
+      "questionCategory": "Cấu trúc Operon Lac ở E. coli",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Theo mô hình Operon Lac ở vi khuẩn *E. coli*, vùng vận hành ($O$ - Operator) có vai trò nào sau đây?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Là nơi protein ức chế (do gen điều hòa *lacI* mã hóa) liên kết để ngăn cản phiên mã."
+        },
+        {
+          "id": "B",
+          "text": "Là nơi RNA polymerase bám vào để khởi động quá trình phiên mã nhóm gen cấu trúc."
+        },
+        {
+          "id": "C",
+          "text": "Trực tiếp quy định tổng hợp protein ức chế bất hoạt hoặc hoạt động."
+        },
+        {
+          "id": "D",
+          "text": "Mã hóa các enzyme $\\beta$-galactosidase, permease và transacetylase phân giải lactose."
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Vùng vận hành $O$ (Operator) là trình tự nucleotide đặc biệt mà protein ức chế bám vào để ngăn chặn RNA polymerase trượt qua phiên mã nhóm gen cấu trúc $lacZ, lacY, lacA$.",
+      "structuredExplanation": {
+        "givenInfo": "Thành phần vùng vận hành $O$ trong Operon Lac.",
+        "conceptHint": "Nhớ chức năng 3 thành phần của Operon ($P, O, Z-Y-A$) và gen điều hòa *lacI*.",
+        "stepByStep": "Vùng $P$ để RNA polymerase bám; Vùng $O$ để protein ức chế bám; cụm $Z, Y, A$ mã hóa enzyme chuyển hóa lactose.",
+        "commonTrap": "Nhầm vùng $P$ (Promoter - khởi động) với vùng $O$ (Operator - vận hành)."
+      }
+    },
+    {
+      "id": "q-bio-003",
+      "subjectId": "biology",
+      "topicId": "bio-12-t1",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Di truyền phân tử & Di truyền nhiễm sắc thể",
+      "topic": "Đột biến gen",
+      "questionCategory": "Phân loại đột biến điểm",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Dạng đột biến điểm nào sau đây làm thay đổi ít nhất cấu trúc của chuỗi polypeptide được tổng hợp từ gen đột biến (trong trường hợp đột biến xảy ra ở giữa vùng mã hóa và không tạo bộ ba kết thúc sớm)?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Thay thế một cặp nucleotide dẫn đến thay đổi một amino acid."
+        },
+        {
+          "id": "B",
+          "text": "Mất một cặp nucleotide ở đầu vùng mã hóa."
+        },
+        {
+          "id": "C",
+          "text": "Thêm một cặp nucleotide ở bộ ba thứ hai."
+        },
+        {
+          "id": "D",
+          "text": "Mất hai cặp nucleotide liên tiếp ở đầu gen."
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Đột biến thay thế một cặp nucleotide chỉ ảnh hưởng tối đa tới một bộ ba tại vị trí xảy ra đột biến, còn thêm hoặc mất 1–2 cặp nucleotide gây đột biến dịch khung toàn bộ từ điểm đột biến trở về sau.",
+      "structuredExplanation": {
+        "givenInfo": "Các dạng đột biến điểm ở giữa vùng mã hóa.",
+        "conceptHint": "So sánh hậu quả giữa đột biến thay thế cặp nucleotide với đột biến mất/thêm (dịch khung đọc mã di truyền).",
+        "stepByStep": "Thay thế 1 cặp nu chỉ ảnh hưởng 1 codon (thay 1 amino acid hoặc đồng nghĩa), ít làm biến đổi chuỗi polypeptide nhất.",
+        "commonTrap": "Quên hiệu ứng dịch khung khi mất hoặc thêm 1, 2 cặp nucleotide."
+      }
+    },
+    {
+      "id": "q-bio-004",
+      "subjectId": "biology",
+      "topicId": "bio-12-t2",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C2: Quy luật di truyền Mendel, Morgan & Tương tác gen",
+      "topic": "Quy luật phân li độc lập của Mendel",
+      "questionCategory": "Tính tỉ lệ kiểu gen, kiểu hình phép lai nhiều cặp tính trạng",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Ở đậu Hà Lan, alen $A$ quy định hạt vàng trội hoàn toàn so với alen $a$ quy định hạt xanh; alen $B$ quy định hạt trơn trội hoàn toàn so với alen $b$ quy định hạt nhăn. Hai cặp gen phân li độc lập. Phép lai $P: AaBb \\times Aabb$ cho đời con $F_1$ có tỉ lệ cây hạt vàng, trơn bằng bao nhiêu?",
+      "options": [
+        {
+          "id": "A",
+          "text": "$\\dfrac{3}{8}$"
+        },
+        {
+          "id": "B",
+          "text": "$\\dfrac{9}{16}$"
+        },
+        {
+          "id": "C",
+          "text": "$\\dfrac{3}{16}$"
+        },
+        {
+          "id": "D",
+          "text": "$\\dfrac{1}{4}$"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Tách riêng từng cặp gen: $Aa \\times Aa \\to \\frac{3}{4} A\\text{-}$ (vàng); $Bb \\times bb \\to \\frac{1}{2} B\\text{-}$ (trơn). Vậy tỉ lệ vàng, trơn $A\\text{-}B\\text{-} = \\frac{3}{4} \\times \\frac{1}{2} = \\frac{3}{8}$."
+    },
+    {
+      "id": "q-bio-005",
+      "subjectId": "biology",
+      "topicId": "bio-12-t2",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "C2: Quy luật di truyền Mendel, Morgan & Tương tác gen",
+      "topic": "Hoán vị gen (Morgan)",
+      "questionCategory": "Tính tỉ lệ giao tử liên kết và hoán vị",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Một cơ thể có kiểu gen $\\dfrac{Ab}{aB}$ giảm phân bình thường xảy ra hoán vị gen với tần số $f = 20\\%$. Tỉ lệ loại giao tử $\\underline{AB}$ tạo ra là:",
+      "options": [
+        {
+          "id": "A",
+          "text": "$10\\%$"
+        },
+        {
+          "id": "B",
+          "text": "$20\\%$"
+        },
+        {
+          "id": "C",
+          "text": "$40\\%$"
+        },
+        {
+          "id": "D",
+          "text": "$25\\%$"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Kiểu gen dị hợp chéo $\\dfrac{Ab}{aB}$ có giao tử hoán vị là $\\underline{AB} = \\underline{ab} = \\dfrac{f}{2} = \\dfrac{20\\%}{2} = 10\\%$."
+    },
+    {
+      "id": "q-bio-006",
+      "subjectId": "biology",
+      "topicId": "bio-12-t3",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C3: Di truyền học quần thể & Di truyền học người",
+      "topic": "Cấu trúc di truyền quần thể ngẫu phối",
+      "questionCategory": "Định luật Hardy-Weinberg",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Một quần thể thực vật đang ở trạng thái cân bằng di truyền (Hardy-Weinberg) xét một gen có 2 alen $A$ và $a$, trong đó tần số alen $a$ là $q(a) = 0{,}3$. Tỉ lệ kiểu gen dị hợp $Aa$ trong quần thể này là:",
+      "options": [
+        {
+          "id": "A",
+          "text": "$0{,}42$"
+        },
+        {
+          "id": "B",
+          "text": "$0{,}49$"
+        },
+        {
+          "id": "C",
+          "text": "$0{,}09$"
+        },
+        {
+          "id": "D",
+          "text": "$0{,}21$"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Ta có $p(A) = 1 - 0{,}3 = 0{,}7$. Theo định luật Hardy-Weinberg, tỉ lệ kiểu gen dị hợp $Aa = 2pq = 2 \\times 0{,}7 \\times 0{,}3 = 0{,}42$."
+    },
+    {
+      "id": "q-bio-007",
+      "subjectId": "biology",
+      "topicId": "bio-12-t4",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "C4: Bằng chứng, Cơ chế Tiến hóa & Sinh thái học",
+      "topic": "Các nhân tố tiến hóa",
+      "questionCategory": "Phân biệt nhân tố tiến hóa theo thuyết tiến hóa tổng hợp hiện đại",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Theo thuyết tiến hóa tổng hợp hiện đại, nhân tố nào sau đây quy định chiều hướng tiến hóa của sinh giới?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Chọn lọc tự nhiên"
+        },
+        {
+          "id": "B",
+          "text": "Đột biến"
+        },
+        {
+          "id": "C",
+          "text": "Phiêu bạt di truyền (các yếu tố ngẫu nhiên)"
+        },
+        {
+          "id": "D",
+          "text": "Giao phối không ngẫu nhiên"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Chọn lọc tự nhiên tác động trực tiếp lên kiểu hình, giữ lại cá thể thích nghi nên là nhân tố tiến hóa có hướng, quy định chiều hướng và nhịp điệu tiến hóa."
+    },
+    {
+      "id": "q-bio-008",
+      "subjectId": "biology",
+      "topicId": "bio-12-t4",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C4: Bằng chứng, Cơ chế Tiến hóa & Sinh thái học",
+      "topic": "Dòng năng lượng trong hệ sinh thái",
+      "questionCategory": "Hiệu suất sinh thái và bậc dinh dưỡng",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Trong hệ sinh thái, năng lượng truyền từ bậc dinh dưỡng thấp lên bậc dinh dưỡng cao hơn liền kề bị thất thoát phần lớn (khoảng $90\\%$) chủ yếu qua quá trình nào?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Hoạt động hô hấp tạo nhiệt, chất thải và phần không sử dụng được."
+        },
+        {
+          "id": "B",
+          "text": "Quá trình quang hợp tổng hợp chất hữu cơ ở sinh vật sản xuất."
+        },
+        {
+          "id": "C",
+          "text": "Sự tích lũy sinh khối tại bậc dinh dưỡng đỉnh."
+        },
+        {
+          "id": "D",
+          "text": "Sự tuần hoàn vật chất khép kín qua các chu trình sinh địa hóa."
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Trung bình chỉ khoảng $10\\%$ năng lượng được truyền lên bậc dinh dưỡng tiếp theo; $90\\%$ bị thất thoát qua hô hấp tỏa nhiệt (~$70\\%$), chất thải bài tiết và bộ phận rơi rụng."
+    },
+    {
+      "id": "q-bio-tf-001",
+      "subjectId": "biology",
+      "topicId": "bio-12-t1",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "C1: Di truyền phân tử & Di truyền nhiễm sắc thể",
+      "topic": "Cấu trúc DNA & Dịch mã",
+      "questionCategory": "Phân tích phân tử DNA và mRNA",
+      "content": "[PHẦN II - Trắc nghiệm Đúng/Sai 4 ý chuẩn 2025-2026] Một gen ở sinh vật nhân sơ dài $510\\text{ nm}$ và có hiệu số phần trăm giữa nucleotide loại $G$ với một loại nucleotide không bổ sung với nó bằng $20\\%$. Xét các nhận định sau về gen này:",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Tổng số nucleotide của gen là $3000$.",
+          "isTrue": true
+        },
+        {
+          "id": "b",
+          "text": "Số nucleotide loại $A$ của gen bằng $450$.",
+          "isTrue": true
+        },
+        {
+          "id": "c",
+          "text": "Số liên kết hydrogen của gen là $3900$.",
+          "isTrue": false
+        },
+        {
+          "id": "d",
+          "text": "Nếu phân tử mRNA do gen này phiên mã có $U = 250$ và $C = 450$ thì số $A$ trên mRNA bằng $200$.",
+          "isTrue": true
+        }
+      ],
+      "explanation": "Tổng số nu $N = \\frac{2 \\times 5100}{3{,}4} = 3000$. Có $\\%G - \\%A = 20\\%$ và $\\%G + \\%A = 50\\% \\Rightarrow \\%G = 35\\% (1050\\text{ nu}), \\%A = 15\\% (450\\text{ nu})$. Số liên kết H $= 2A + 3G = 2(450) + 3(1050) = 4050$ (nên ý c sai). Tổng $A+T$ cả gen $= 900 \\Rightarrow A_{mRNA} + U_{mRNA} = 450 \\Rightarrow A_{mRNA} = 450 - 250 = 200$."
+    },
+    {
+      "id": "q-bio-tf-002",
+      "subjectId": "biology",
+      "topicId": "bio-12-t2",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "C2: Quy luật di truyền Mendel, Morgan & Tương tác gen",
+      "topic": "Di truyền liên kết giới tính",
+      "questionCategory": "Bài toán gen trên NST giới tính X và NST thường",
+      "content": "[PHẦN II - Trắc nghiệm Đúng/Sai 4 ý chuẩn 2025-2026] Ở ruồi giấm, alen $A$ (thân xám) trội hoàn toàn so với $a$ (thân đen), alen $B$ (cánh dài) trội hoàn toàn so với $b$ (cánh cụt) cùng nằm trên một cặp NST thường; alen $D$ (mắt đỏ) trội hoàn toàn so với $d$ (mắt trắng) nằm trên vùng không tương đồng của NST $X$. Cho phép lai $P: \\text{♀}\\dfrac{AB}{ab}X^DX^d \\times \\text{♂}\\dfrac{AB}{ab}X^DY$, thu được $F_1$ có ruồi thân đen, cánh cụt, mắt trắng chiếm $4\\%$. Biết không có đột biến. Xét các kết luận sau:",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Hoán vị gen chỉ xảy ra ở ruồi cái với tần số $f = 36\\%$.",
+          "isTrue": true
+        },
+        {
+          "id": "b",
+          "text": "Ở $F_1$, tỉ lệ ruồi thân xám, cánh dài, mắt đỏ chiếm tỉ lệ $49{,}5\\%$.",
+          "isTrue": true
+        },
+        {
+          "id": "c",
+          "text": "Tỉ lệ ruồi đực $F_1$ mang kiểu hình lặn về cả ba tính trạng là $4\\%$.",
+          "isTrue": true
+        },
+        {
+          "id": "d",
+          "text": "Số kiểu gen tối đa có thể xuất hiện ở $F_1$ là $28$.",
+          "isTrue": true
+        }
+      ],
+      "explanation": "Tỉ lệ $X^dY = \\frac{1}{4}$. Do đó $\\frac{ab}{ab} = \\frac{0{,}04}{0{,}25} = 0{,}16$. Ruồi giấm đực không hoán vị cho $0{,}5\\underline{ab} \\Rightarrow$ ruồi cái cho $0{,}32\\underline{ab} > 0{,}25 \\Rightarrow f = 1 - 2(0{,}32) = 0{,}36$ (36%). $A\\text{-}B\\text{-} = 0{,}5 + 0{,}16 = 0{,}66$; $X^D\\text{-} = \\frac{3}{4} \\Rightarrow A\\text{-}B\\text{-}X^D\\text{-} = 0{,}66 \\times 0{,}75 = 0{,}495$ ($49{,}5\\%$). Số kiểu gen ở $F_1$: $7 \\times 4 = 28$."
+    },
+    {
+      "id": "q-bio-tf-003",
+      "subjectId": "biology",
+      "topicId": "bio-12-t3",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C3: Di truyền học quần thể & Di truyền học người",
+      "topic": "Phả hệ bệnh di truyền người",
+      "questionCategory": "Phân tích phả hệ xác định quy luật di truyền",
+      "content": "[PHẦN II - Trắc nghiệm Đúng/Sai 4 ý chuẩn 2025-2026] Khi nghiên cứu phả hệ một bệnh di truyền hiếm gặp ở người do 1 gen có 2 alen quy định, thấy bố và mẹ đều bình thường nhưng sinh được một người con gái mắc bệnh. Các phát biểu sau đúng hay sai?",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Alen gây bệnh là alen lặn.",
+          "isTrue": true
+        },
+        {
+          "id": "b",
+          "text": "Gen gây bệnh nằm trên nhiễm sắc thể thường.",
+          "isTrue": true
+        },
+        {
+          "id": "c",
+          "text": "Cả bố và mẹ đều có kiểu gen dị hợp tử.",
+          "isTrue": true
+        },
+        {
+          "id": "d",
+          "text": "Xác suất để cặp vợ chồng này sinh đứa con tiếp theo là con trai bình thường bằng $25\\%$.",
+          "isTrue": false
+        }
+      ],
+      "explanation": "Bố mẹ bình thường sinh con gái bị bệnh $\\Rightarrow$ bệnh do gen lặn trên NST thường quy định (loại gen lặn trên X vì con gái bệnh phải nhận $X^a$ từ bố, khi đó bố cũng phải bệnh). Bố mẹ đều dị hợp $Aa \\times Aa \\Rightarrow$ xác suất con bình thường là $\\frac{3}{4}$, xác suất con trai bình thường $= \\frac{1}{2} \\times \\frac{3}{4} = \\frac{3}{8} = 37{,}5\\%$."
+    },
+    {
+      "id": "q-bio-tf-004",
+      "subjectId": "biology",
+      "topicId": "bio-12-t4",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C4: Bằng chứng, Cơ chế Tiến hóa & Sinh thái học",
+      "topic": "Quần xã và Hệ sinh thái",
+      "questionCategory": "Mối quan hệ sinh thái và diễn thế",
+      "content": "[PHẦN II - Trắc nghiệm Đúng/Sai 4 ý chuẩn 2025-2026] Xét các đặc trưng cơ bản và mối quan hệ sinh thái trong quần xã sinh vật:",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Loài ưu thế đóng vai trò quan trọng do số lượng cá thể nhiều, sinh khối lớn và hoạt động mạnh.",
+          "isTrue": true
+        },
+        {
+          "id": "b",
+          "text": "Quan hệ cộng sinh giữa vi khuẩn *Rhizobium* và cây họ Đậu đem lại lợi ích cho cả hai loài.",
+          "isTrue": true
+        },
+        {
+          "id": "c",
+          "text": "Diễn thế nguyên sinh khởi đầu từ môi trường đã từng có quần xã sinh vật nhưng bị hủy diệt.",
+          "isTrue": false
+        },
+        {
+          "id": "d",
+          "text": "Sự phân tầng theo phương thẳng đứng trong rừng mưa nhiệt đới giúp giảm sự cạnh tranh ánh sáng giữa các loài.",
+          "isTrue": true
+        }
+      ],
+      "explanation": "Diễn thế nguyên sinh khởi đầu từ môi trường trống trơn chưa có sinh vật (như đảo mới nổi, bãi cát, núi lửa mới tắt); còn khởi đầu từ nơi đã có quần xã bị suy thoái là diễn thế thứ sinh."
+    },
+    {
+      "id": "q-bio-sa-001",
+      "subjectId": "biology",
+      "topicId": "bio-12-t1",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "short_answer",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Di truyền phân tử & Di truyền nhiễm sắc thể",
+      "topic": "Tái bản DNA",
+      "questionCategory": "Tính số phân tử DNA con qua các lần tái bản",
+      "content": "[PHẦN III - Trả lời ngắn điền đáp số] Cho 3 phân tử DNA vùng nhân ở vi khuẩn *E. coli* chỉ chứa $^{15}N$ chuyển sang môi trường chỉ chứa $^{14}N$ và cho tái bản liên tiếp 4 lần. Có bao nhiêu phân tử DNA con tạo thành chỉ chứa hoàn toàn $^{14}N$?",
+      "shortAnswerValue": "42",
+      "explanation": "Tổng số DNA con tạo ra $= 3 \\times 2^4 = 48$ phân tử. Trong đó luôn có $3 \\times 2 = 6$ phân tử chứa một mạch $^{15}N$ ban đầu và một mạch $^{14}N$. Vậy số phân tử chỉ chứa $^{14}N = 48 - 6 = 42$."
+    },
+    {
+      "id": "q-bio-sa-002",
+      "subjectId": "biology",
+      "topicId": "bio-12-t2",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "short_answer",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "C2: Quy luật di truyền Mendel, Morgan & Tương tác gen",
+      "topic": "Tương tác gen",
+      "questionCategory": "Xác định tỉ lệ kiểu hình trong tương tác bổ sung",
+      "content": "[PHẦN III - Trả lời ngắn điền đáp số] Ở một loài thực vật, màu sắc hoa do 2 cặp gen $A, a$ và $B, b$ phân li độc lập cùng quy định theo kiểu tương tác bổ sung: kiểu gen có cả $A$ và $B$ quy định hoa đỏ, các kiểu gen còn lại đều cho hoa trắng. Cho cây $AaBb$ tự thụ phấn thu được $F_1$. Tỉ lệ phần trăm (%) cây hoa đỏ thu được ở $F_1$ (làm tròn đến 2 chữ số thập phân, viết dạng số như 56.25)?",
+      "shortAnswerValue": "56.25",
+      "explanation": "$AaBb \\times AaBb \\Rightarrow$ tỉ lệ kiểu hình $A\\text{-}B\\text{-} = \\frac{9}{16} = 0{,}5625 = 56{,}25\\%$."
+    },
+    {
+      "id": "q-bio-sa-003",
+      "subjectId": "biology",
+      "topicId": "bio-12-t3",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "short_answer",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C3: Di truyền học quần thể & Di truyền học người",
+      "topic": "Đột biến số lượng NST",
+      "questionCategory": "Đếm số nhiễm sắc thể ở thể đột biến lệch bội",
+      "content": "[PHẦN III - Trả lời ngắn điền đáp số] Một loài thực vật lưỡng bội có bộ nhiễm sắc thể $2n = 24$. Thể ba ($2n + 1$) của loài này có bao nhiêu nhiễm sắc thể trong tế bào sinh dưỡng?",
+      "shortAnswerValue": "25",
+      "explanation": "Thể ba có dạng $2n + 1 = 24 + 1 = 25$ nhiễm sắc thể."
+    },
+    {
+      "id": "q-chem-002",
+      "subjectId": "chemistry",
+      "topicId": "chem-12-t1",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12",
+        "track-quan-doi-cong-an"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "C1: Ester - Lipid & Xà phòng, Chất giặt rửa",
+      "topic": "Ester và Phản ứng thủy phân",
+      "questionCategory": "Tên gọi và công thức ester",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Ester nào sau đây có công thức phân tử $C_4H_8O_2$ và khi thủy phân trong dung dịch $NaOH$ tạo ra muối sodium acetate?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ethyl acetate ($CH_3COOC_2H_5$)"
+        },
+        {
+          "id": "B",
+          "text": "Methyl propionate ($C_2H_5COOCH_3$)"
+        },
+        {
+          "id": "C",
+          "text": "Propyl formate ($HCOOC_3H_7$)"
+        },
+        {
+          "id": "D",
+          "text": "Methyl acetate ($CH_3COOCH_3$)"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "$CH_3COOC_2H_5$ có CTPT $C_4H_8O_2$, khi thủy phân trong $NaOH$ thu được $CH_3COONa$ (sodium acetate) và $C_2H_5OH$."
+    },
+    {
+      "id": "q-chem-003",
+      "subjectId": "chemistry",
+      "topicId": "chem-12-t1",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Ester - Lipid & Xà phòng, Chất giặt rửa",
+      "topic": "Phản ứng xà phòng hóa",
+      "questionCategory": "Tính khối lượng muối trong phản ứng xà phòng hóa",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Đun nóng $8{,}8\\text{ gam}$ ethyl acetate với dung dịch $NaOH$ dư đến khi phản ứng xảy ra hoàn toàn. Khối lượng muối sodium acetate thu được là (cho $C=12, H=1, O=16, Na=23$):",
+      "options": [
+        {
+          "id": "A",
+          "text": "$8{,}2\\text{ gam}$"
+        },
+        {
+          "id": "B",
+          "text": "$6{,}8\\text{ gam}$"
+        },
+        {
+          "id": "C",
+          "text": "$4{,}6\\text{ gam}$"
+        },
+        {
+          "id": "D",
+          "text": "$9{,}6\\text{ gam}$"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "$n_{CH_3COOC_2H_5} = \\frac{8{,}8}{88} = 0{,}1\\text{ mol} \\Rightarrow n_{CH_3COONa} = 0{,}1\\text{ mol} \\Rightarrow m = 0{,}1 \\times 82 = 8{,}2\\text{ gam}$."
+    },
+    {
+      "id": "q-chem-004",
+      "subjectId": "chemistry",
+      "topicId": "chem-12-t2",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "C2: Carbohydrate (Glucose, Fructose, Saccharose, Tinh bột, Cellulose)",
+      "topic": "Tính chất hóa học Glucose & Fructose",
+      "questionCategory": "Phản ứng tráng bạc và tính khử",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Ở điều kiện thường, chất nào sau đây không tác dụng với thuốc thử Tollens (dung dịch $AgNO_3$ trong $NH_3$ dư) đun nóng tạo lớp bạc kim loại?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Saccharose"
+        },
+        {
+          "id": "B",
+          "text": "Glucose"
+        },
+        {
+          "id": "C",
+          "text": "Fructose"
+        },
+        {
+          "id": "D",
+          "text": "Maltose"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Saccharose không còn nhóm $-OH$ hemiaxetal tự do nên không có tính khử và không tham gia phản ứng tráng bạc."
+    },
+    {
+      "id": "q-chem-005",
+      "subjectId": "chemistry",
+      "topicId": "chem-12-t3",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "C3: Hợp chất chứa Nitrogen (Amine, Amino acid, Peptide, Protein)",
+      "topic": "Tính base của Amine",
+      "questionCategory": "So sánh lực base của các amine",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Dung dịch chất nào sau đây làm quỳ tím chuyển sang màu xanh?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Methylamine ($CH_3NH_2$)"
+        },
+        {
+          "id": "B",
+          "text": "Aniline ($C_6H_5NH_2$)"
+        },
+        {
+          "id": "C",
+          "text": "Glycine ($H_2N-CH_2-COOH$)"
+        },
+        {
+          "id": "D",
+          "text": "Acetic acid ($CH_3COOH$)"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Methylamine là amine no mạch hở có tính base mạnh hơn $NH_3$, làm quỳ tím hóa xanh. Aniline có tính base rất yếu không đổi màu quỳ; glycine có số nhóm $-NH_2$ bằng $-COOH$ nên quỳ không đổi màu."
+    },
+    {
+      "id": "q-chem-006",
+      "subjectId": "chemistry",
+      "topicId": "chem-12-t3",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C3: Hợp chất chứa Nitrogen (Amine, Amino acid, Peptide, Protein)",
+      "topic": "Peptide và Protein",
+      "questionCategory": "Phản ứng màu Biuret",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Dung dịch chất nào sau đây tác dụng với $Cu(OH)_2$ trong môi trường kiềm tạo phức chất màu tím đặc trưng (phản ứng màu Biuret)?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Tripeptide $Gly\\text{-}Ala\\text{-}Val$"
+        },
+        {
+          "id": "B",
+          "text": "Dipeptide $Gly\\text{-}Ala$"
+        },
+        {
+          "id": "C",
+          "text": "Amino acid $Alanine$"
+        },
+        {
+          "id": "D",
+          "text": "Glucose"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Các peptide từ tripeptide trở lên (có từ 2 liên kết peptide trở lên) mới cho phản ứng màu Biuret tạo màu tím với $Cu(OH)_2$ trong môi trường kiềm."
+    },
+    {
+      "id": "q-chem-007",
+      "subjectId": "chemistry",
+      "topicId": "chem-12-t4",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "C4: Polymer & Pin điện hóa - Điện phân - Đại cương Kim loại",
+      "topic": "Polymer và Vật liệu polymer",
+      "questionCategory": "Phân loại tơ và phản ứng trùng ngưng",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Polymer nào sau đây được điều chế bằng phản ứng trùng ngưng?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Nylon-6,6"
+        },
+        {
+          "id": "B",
+          "text": "Polyethylene (PE)"
+        },
+        {
+          "id": "C",
+          "text": "Poly(vinyl chloride) (PVC)"
+        },
+        {
+          "id": "D",
+          "text": "Poly(methyl methacrylate)"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Nylon-6,6 được tổng hợp bằng phản ứng trùng ngưng giữa hexamethylenediamine và adipic acid (tách ra các phân tử $H_2O$)."
+    },
+    {
+      "id": "q-chem-008",
+      "subjectId": "chemistry",
+      "topicId": "chem-12-t4",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C4: Polymer & Pin điện hóa - Điện phân - Đại cương Kim loại",
+      "topic": "Pin điện hóa",
+      "questionCategory": "Tính sức điện động chuẩn của pin điện hóa",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Cho thế điện cực chuẩn $E^\\circ_{Zn^{2+}/Zn} = -0{,}76\\text{ V}$ và $E^\\circ_{Cu^{2+}/Cu} = +0{,}34\\text{ V}$. Sức điện động chuẩn của pin điện hóa $Zn - Cu$ là:",
+      "options": [
+        {
+          "id": "A",
+          "text": "$1{,}10\\text{ V}$"
+        },
+        {
+          "id": "B",
+          "text": "$0{,}42\\text{ V}$"
+        },
+        {
+          "id": "C",
+          "text": "$-1{,}10\\text{ V}$"
+        },
+        {
+          "id": "D",
+          "text": "$1{,}52\\text{ V}$"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "$E^\\circ_{\\text{pin}} = E^\\circ_{\\text{cathode}} - E^\\circ_{\\text{anode}} = 0{,}34 - (-0{,}76) = 1{,}10\\text{ V}$."
+    },
+    {
+      "id": "q-chem-tf-001",
+      "subjectId": "chemistry",
+      "topicId": "chem-12-t1",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Ester - Lipid & Xà phòng, Chất giặt rửa",
+      "topic": "Chất béo & Xà phòng hóa",
+      "questionCategory": "Phân tích tính chất chất béo (Triolein)",
+      "content": "[PHẦN II - Trắc nghiệm Đúng/Sai 4 ý chuẩn 2025-2026] Cho chất béo triolein có công thức cấu tạo $(C_{17}H_{33}COO)_3C_3H_5$. Xét các phát biểu sau:",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Triolein là chất béo lỏng ở điều kiện thường.",
+          "isTrue": true
+        },
+        {
+          "id": "b",
+          "text": "Phản ứng cộng $H_2$ hoàn toàn biến triolein thành tristearin.",
+          "isTrue": true
+        },
+        {
+          "id": "c",
+          "text": "Thủy phân hoàn toàn $1\\text{ mol}$ triolein trong $NaOH$ cần dùng $3\\text{ mol } NaOH$.",
+          "isTrue": true
+        },
+        {
+          "id": "d",
+          "text": "Triolein hòa tan tốt trong nước lạnh.",
+          "isTrue": false
+        }
+      ],
+      "explanation": "Triolein chứa gốc acid không no ($C_{17}H_{33}COO-$) nên ở trạng thái lỏng; tác dụng với $H_2$ (xúc tác Ni, $t^\\circ$) tạo tristearin; tất cả chất béo đều nhẹ hơn nước và không tan trong nước."
+    },
+    {
+      "id": "q-chem-tf-002",
+      "subjectId": "chemistry",
+      "topicId": "chem-12-t2",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C2: Carbohydrate (Glucose, Fructose, Saccharose, Tinh bột, Cellulose)",
+      "topic": "So sánh cấu tạo Carbohydrate",
+      "questionCategory": "Tính chất và ứng dụng carbohydrate",
+      "content": "[PHẦN II - Trắc nghiệm Đúng/Sai 4 ý chuẩn 2025-2026] Xét các nhận định về các carbohydrate phổ biến (glucose, fructose, saccharose, tinh bột, cellulose):",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Glucose và fructose là đồng phân cấu tạo của nhau có cùng CTPT $C_6H_{12}O_6$.",
+          "isTrue": true
+        },
+        {
+          "id": "b",
+          "text": "Tinh bột gồm hai thành phần là amylose (mạch không phân nhánh) và amylopectin (mạch phân nhánh).",
+          "isTrue": true
+        },
+        {
+          "id": "c",
+          "text": "Thủy phân hoàn toàn cellulose trong môi trường acid thu được hỗn hợp glucose và fructose.",
+          "isTrue": false
+        },
+        {
+          "id": "d",
+          "text": "Trong dung dịch, glucose tồn tại chủ yếu ở dạng mạch vòng 6 cạnh ($\\alpha$-glucose và $\\beta$-glucose).",
+          "isTrue": true
+        }
+      ],
+      "explanation": "Thủy phân hoàn toàn cellulose chỉ thu được duy nhất $\\beta$-glucose (không có fructose)."
+    },
+    {
+      "id": "q-chem-tf-003",
+      "subjectId": "chemistry",
+      "topicId": "chem-12-t3",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "C3: Hợp chất chứa Nitrogen (Amine, Amino acid, Peptide, Protein)",
+      "topic": "Tính lưỡng tính của Amino acid",
+      "questionCategory": "Bài toán amino acid tác dụng acid/base",
+      "content": "[PHẦN II - Trắc nghiệm Đúng/Sai 4 ý chuẩn 2025-2026] Cho $15\\text{ gam}$ glycine ($H_2N-CH_2-COOH$, $M = 75$) tác dụng vừa đủ với dung dịch $HCl$ thu được dung dịch $X$, sau đó cho $X$ tác dụng hoàn toàn với dung dịch $NaOH$ dư:",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Số mol glycine ban đầu là $0{,}2\\text{ mol}$.",
+          "isTrue": true
+        },
+        {
+          "id": "b",
+          "text": "Dung dịch $X$ chứa $0{,}2\\text{ mol}$ muối $ClH_3N-CH_2-COOH$.",
+          "isTrue": true
+        },
+        {
+          "id": "c",
+          "text": "Lượng $NaOH$ cần dùng tối thiểu để phản ứng hết với dung dịch $X$ là $0{,}2\\text{ mol}$.",
+          "isTrue": false
+        },
+        {
+          "id": "d",
+          "text": "Glycine tồn tại chủ yếu ở dạng ion lưỡng cực $H_3N^+-CH_2-COO^-$ ở trạng thái tinh thể.",
+          "isTrue": true
+        }
+      ],
+      "explanation": "Muối $ClH_3N-CH_2-COOH$ có 2 chức phản ứng với $NaOH$ (gốc $-NH_3^+$ và $-COOH$) nên $n_{NaOH} = 2 \\times 0{,}2 = 0{,}4\\text{ mol}$."
+    },
+    {
+      "id": "q-chem-tf-004",
+      "subjectId": "chemistry",
+      "topicId": "chem-12-t4",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C4: Polymer & Pin điện hóa - Điện phân - Đại cương Kim loại",
+      "topic": "Ăn mòn kim loại & Điện phân",
+      "questionCategory": "Phân biệt ăn mòn hóa học và điện hóa",
+      "content": "[PHẦN II - Trắc nghiệm Đúng/Sai 4 ý chuẩn 2025-2026] Về quá trình ăn mòn kim loại và bảo vệ kim loại trong thực tế:",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Gắn các tấm kẽm ($Zn$) lên vỏ tàu biển bằng thép là phương pháp bảo vệ kim loại theo cơ chế điện hóa (hy sinh cực âm).",
+          "isTrue": true
+        },
+        {
+          "id": "b",
+          "text": "Hợp kim gang, thép để lâu trong không khí ẩm chủ yếu bị ăn mòn điện hóa.",
+          "isTrue": true
+        },
+        {
+          "id": "c",
+          "text": "Trong ăn mòn điện hóa hợp kim $Fe - C$, sắt đóng vai trò cực dương (cathode).",
+          "isTrue": false
+        },
+        {
+          "id": "d",
+          "text": "Sơn phủ, mạ kẽm bề mặt là biện pháp cách li kim loại với môi trường.",
+          "isTrue": true
+        }
+      ],
+      "explanation": "Trong pin ăn mòn $Fe - C$, sắt có tính khử mạnh hơn đóng vai trò cực âm (anode) và bị oxi hóa ($Fe \\to Fe^{2+} + 2e$)."
+    },
+    {
+      "id": "q-chem-sa-001",
+      "subjectId": "chemistry",
+      "topicId": "chem-12-t2",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "short_answer",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C2: Carbohydrate (Glucose, Fructose, Saccharose, Tinh bột, Cellulose)",
+      "topic": "Phản ứng tráng bạc",
+      "questionCategory": "Tính khối lượng bạc tạo thành từ glucose",
+      "content": "[PHẦN III - Trả lời ngắn điền đáp số] Cho $18\\text{ gam}$ glucose ($C_6H_{12}O_6$, $M = 180$) tác dụng hoàn toàn với lượng dư dung dịch $AgNO_3/NH_3$ đun nóng. Khối lượng kết tủa $Ag$ ($M = 108$) thu được là bao nhiêu gam?",
+      "shortAnswerValue": "21.6",
+      "explanation": "$n_{\\text{glucose}} = \\frac{18}{180} = 0{,}1\\text{ mol} \\Rightarrow n_{Ag} = 2 \\times 0{,}1 = 0{,}2\\text{ mol} \\Rightarrow m_{Ag} = 0{,}2 \\times 108 = 21{,}6\\text{ gam}$."
+    },
+    {
+      "id": "q-chem-sa-002",
+      "subjectId": "chemistry",
+      "topicId": "chem-12-t4",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "short_answer",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "C4: Polymer & Pin điện hóa - Điện phân - Đại cương Kim loại",
+      "topic": "Định luật Faraday điện phân",
+      "questionCategory": "Tính khối lượng kim loại bám ở cathode",
+      "content": "[PHẦN III - Trả lời ngắn điền đáp số] Điện phân dung dịch $CuSO_4$ với điện cực trơ bằng dòng điện có cường độ không đổi $I = 5\\text{ A}$ trong thời gian $t = 1930\\text{ giây}$ (cho $F = 96500\\text{ C/mol}$, $Cu = 64$). Khối lượng kim loại đồng thu được ở cathode bằng bao nhiêu gam?",
+      "shortAnswerValue": "3.2",
+      "explanation": "$n_e = \\frac{I \\cdot t}{F} = \\frac{5 \\times 1930}{96500} = 0{,}1\\text{ mol} \\Rightarrow n_{Cu} = \\frac{0{,}1}{2} = 0{,}05\\text{ mol} \\Rightarrow m_{Cu} = 0{,}05 \\times 64 = 3{,}2\\text{ gam}$."
+    },
+    {
+      "id": "q-chem-sa-003",
+      "subjectId": "chemistry",
+      "topicId": "chem-12-t3",
+      "trackIds": [
+        "track-y-khoa",
+        "track-lop-12"
+      ],
+      "format": "short_answer",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C3: Hợp chất chứa Nitrogen (Amine, Amino acid, Peptide, Protein)",
+      "topic": "Phản ứng của amine với acid",
+      "questionCategory": "Bảo toàn khối lượng tìm lượng muối amine",
+      "content": "[PHẦN III - Trả lời ngắn điền đáp số] Cho $9{,}3\\text{ gam}$ methylamine ($CH_3NH_2$, $M=31$) tác dụng vừa đủ với dung dịch $HCl$ ($M = 36{,}5$). Cô cạn dung dịch sau phản ứng thu được bao nhiêu gam muối khan?",
+      "shortAnswerValue": "20.25",
+      "explanation": "$n_{CH_3NH_2} = \\frac{9{,}3}{31} = 0{,}3\\text{ mol} \\Rightarrow n_{HCl} = 0{,}3\\text{ mol} \\Rightarrow m_{\\text{muối}} = 9{,}3 + 0{,}3 \\times 36{,}5 = 20{,}25\\text{ gam}$."
+    },
+    {
+      "id": "q-eng-001",
+      "subjectId": "english",
+      "topicId": "eng-12-t1",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12",
+        "track-lop-9"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "P1: Đọc điền Thông báo & Tờ rơi",
+      "topic": "Vocabulary & Collocations in Context",
+      "questionCategory": "Ngữ pháp thì và mệnh đề quan hệ",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Choose the best option to complete the school notice:\n\"Students ______ wish to join the Green Campus Volunteer Club this semester must register at Room 204 before Friday.\"",
+      "options": [
+        {
+          "id": "A",
+          "text": "who"
+        },
+        {
+          "id": "B",
+          "text": "whom"
+        },
+        {
+          "id": "C",
+          "text": "which"
+        },
+        {
+          "id": "D",
+          "text": "whose"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "\"Students\" chỉ người và đóng vai trò chủ ngữ của động từ \"wish\", do đó dùng đại từ quan hệ \"who\"."
+    },
+    {
+      "id": "q-eng-002",
+      "subjectId": "english",
+      "topicId": "eng-12-t1",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12",
+        "track-lop-9"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "P1: Đọc điền Thông báo & Tờ rơi",
+      "topic": "Phrasal Verbs & Word Choice",
+      "questionCategory": "Cụm động từ thông dụng",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Due to unexpected heavy rain, the outdoor science exhibition had to be ______ until next Monday.",
+      "options": [
+        {
+          "id": "A",
+          "text": "put off"
+        },
+        {
+          "id": "B",
+          "text": "turned on"
+        },
+        {
+          "id": "C",
+          "text": "taken after"
+        },
+        {
+          "id": "D",
+          "text": "looked up"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "\"put off\" = hoãn lại (postpone), phù hợp ngữ cảnh triển lãm ngoài trời phải dời sang thứ Hai tuần sau vì mưa lớn."
+    },
+    {
+      "id": "q-eng-003",
+      "subjectId": "english",
+      "topicId": "eng-12-t2",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "P2: Sắp xếp Hội thoại, Lá thư & Đoạn văn",
+      "topic": "Dialogue Arrangement",
+      "questionCategory": "Sắp xếp hội thoại giao tiếp tự nhiên",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Mark the letter A, B, C, or D to indicate the best arrangement of utterances to make a meaningful exchange:\na. Nam: Thanks, Lan! I've been practicing speaking every morning.\nb. Lan: Your English pronunciation has improved so much lately!\nc. Lan: Keep it up—you'll definitely ace the presentation next week.",
+      "options": [
+        {
+          "id": "A",
+          "text": "b - a - c"
+        },
+        {
+          "id": "B",
+          "text": "a - b - c"
+        },
+        {
+          "id": "C",
+          "text": "c - a - b"
+        },
+        {
+          "id": "D",
+          "text": "b - c - a"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Lan khen phát âm của Nam tiến bộ (b) -> Nam cảm ơn và giải thích lý do luyện tập mỗi sáng (a) -> Lan động viên tiếp tục phát huy (c)."
+    },
+    {
+      "id": "q-eng-004",
+      "subjectId": "english",
+      "topicId": "eng-12-t2",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "P2: Sắp xếp Hội thoại, Lá thư & Đoạn văn",
+      "topic": "Paragraph Coherence",
+      "questionCategory": "Sắp xếp đoạn văn nghị luận",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Mark the letter A, B, C, or D to indicate the best arrangement of sentences to make a meaningful paragraph:\na. First, urban green spaces help reduce air pollution and lower city temperatures.\nb. Therefore, investing in community parks is essential for sustainable cities.\nc. Trees and parks play a vital role in improving the quality of urban life.\nd. In addition, they offer residents peaceful areas to exercise and socialize.",
+      "options": [
+        {
+          "id": "A",
+          "text": "c - a - d - b"
+        },
+        {
+          "id": "B",
+          "text": "a - d - c - b"
+        },
+        {
+          "id": "C",
+          "text": "c - d - a - b"
+        },
+        {
+          "id": "D",
+          "text": "b - c - a - d"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Câu chủ đề (c) nêu vai trò tổng quát -> Ý thứ nhất \"First\" (a) -> Ý bổ sung \"In addition\" (d) -> Câu kết luận \"Therefore\" (b)."
+    },
+    {
+      "id": "q-eng-005",
+      "subjectId": "english",
+      "topicId": "eng-12-t1",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12",
+        "track-lop-9"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "P1: Đọc điền Thông báo & Tờ rơi",
+      "topic": "Word Form & Participle Clauses",
+      "questionCategory": "Cấu trúc bị động và rút gọn mệnh đề",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] ______ in 1906, the university library houses over half a million rare academic manuscripts.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Founded"
+        },
+        {
+          "id": "B",
+          "text": "Founding"
+        },
+        {
+          "id": "C",
+          "text": "To found"
+        },
+        {
+          "id": "D",
+          "text": "Having founded"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Chủ ngữ \"the university library\" mang nghĩa bị động (được thành lập vào năm 1906), rút gọn mệnh đề trạng ngữ dùng phân từ quá khứ \"Founded\"."
+    },
+    {
+      "id": "q-eng-006",
+      "subjectId": "english",
+      "topicId": "eng-12-t1",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12",
+        "track-lop-9"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "P1: Đọc điền Thông báo & Tờ rơi",
+      "topic": "Verb Tenses & Sequence",
+      "questionCategory": "Phối hợp thì Quá khứ đơn - Quá khứ tiếp diễn",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] While the students ______ their chemistry experiment in the lab, the power suddenly went out.",
+      "options": [
+        {
+          "id": "A",
+          "text": "were conducting"
+        },
+        {
+          "id": "B",
+          "text": "conduct"
+        },
+        {
+          "id": "C",
+          "text": "have conducted"
+        },
+        {
+          "id": "D",
+          "text": "had conducted"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Hành động đang diễn ra trong quá khứ (were conducting) thì có hành động khác xen vào (went out)."
+    },
+    {
+      "id": "q-eng-007",
+      "subjectId": "english",
+      "topicId": "eng-12-t3",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "P3: Đọc hiểu Đoạn văn",
+      "topic": "Reading Comprehension & Inference",
+      "questionCategory": "Tìm từ đồng nghĩa trong ngữ cảnh",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] Read the sentence: \"Lifelong learning enables workers to remain **adaptable** in a rapidly changing digital economy.\" The word \"adaptable\" is CLOSEST in meaning to ______.",
+      "options": [
+        {
+          "id": "A",
+          "text": "flexible"
+        },
+        {
+          "id": "B",
+          "text": "stubborn"
+        },
+        {
+          "id": "C",
+          "text": "exhausted"
+        },
+        {
+          "id": "D",
+          "text": "isolated"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "\"adaptable\" (dễ thích nghi) đồng nghĩa gần nhất với \"flexible\" (linh hoạt)."
+    },
+    {
+      "id": "q-eng-008",
+      "subjectId": "english",
+      "topicId": "eng-12-t3",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "P3: Đọc hiểu Đoạn văn",
+      "topic": "Connectors & Contrast",
+      "questionCategory": "Liên từ và giới từ chỉ sự nhượng bộ",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] ______ the tight deadline, the research team managed to submit a thorough and error-free report.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Despite"
+        },
+        {
+          "id": "B",
+          "text": "Although"
+        },
+        {
+          "id": "C",
+          "text": "Because"
+        },
+        {
+          "id": "D",
+          "text": "Unless"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Theo sau là cụm danh từ \"the tight deadline\" mang nghĩa nhượng bộ/đối lập nên dùng \"Despite\" (mặc dù)."
+    },
+    {
+      "id": "q-eng-009",
+      "subjectId": "english",
+      "topicId": "eng-12-t1",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12",
+        "track-lop-9"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "P1: Đọc điền Thông báo & Tờ rơi",
+      "topic": "Collocations",
+      "questionCategory": "Kết hợp từ chuẩn (Collocation)",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] To protect personal data online, users are advised to ______ strong passwords combining letters, numbers, and symbols.",
+      "options": [
+        {
+          "id": "A",
+          "text": "create"
+        },
+        {
+          "id": "B",
+          "text": "do"
+        },
+        {
+          "id": "C",
+          "text": "take"
+        },
+        {
+          "id": "D",
+          "text": "attend"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Collocation chuẩn: \"create a strong password\" (tạo mật khẩu mạnh)."
+    },
+    {
+      "id": "q-eng-010",
+      "subjectId": "english",
+      "topicId": "eng-12-t3",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "P3: Đọc hiểu Đoạn văn",
+      "topic": "Inversion & Conditional Sentences",
+      "questionCategory": "Đảo ngữ câu điều kiện loại 3",
+      "content": "[PHẦN I - Trắc nghiệm 4 lựa chọn] ______ earlier about the schedule change, we would not have missed the opening ceremony.",
+      "options": [
+        {
+          "id": "A",
+          "text": "Had we been informed"
+        },
+        {
+          "id": "B",
+          "text": "Were we informed"
+        },
+        {
+          "id": "C",
+          "text": "If we informed"
+        },
+        {
+          "id": "D",
+          "text": "Should we be informed"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Mệnh đề chính dùng \"would not have missed\" (điều kiện loại 3 trái quá khứ) và mang nghĩa bị động (được thông báo) -> đảo ngữ loại 3: \"Had we been informed\"."
+    },
+    {
+      "id": "q-eng-tf-001",
+      "subjectId": "english",
+      "topicId": "eng-12-t3",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "P3: Đọc hiểu Đoạn văn",
+      "topic": "Reading Comprehension True/False",
+      "questionCategory": "Đọc hiểu kiểm chứng thông tin",
+      "content": "[PHẦN II - Đọc hiểu Đúng/Sai] Read the passage:\n\"Solar microgrids are transforming rural schools in remote mountainous areas. Unlike conventional diesel generators, solar microgrids operate silently, require minimal maintenance, and cut monthly electricity expenses by up to 70%. In addition, reliable lighting allows students to attend evening study clubs safely.\"\nDecide whether each statement is True (Đúng) or False (Sai):",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Solar microgrids are quieter than conventional diesel generators.",
+          "isTrue": true
+        },
+        {
+          "id": "b",
+          "text": "The maintenance requirement of solar microgrids is extremely high.",
+          "isTrue": false
+        },
+        {
+          "id": "c",
+          "text": "Schools can save up to 70% on monthly electricity costs.",
+          "isTrue": true
+        },
+        {
+          "id": "d",
+          "text": "Evening study clubs benefit from reliable lighting provided by microgrids.",
+          "isTrue": true
+        }
+      ],
+      "explanation": "Đoạn văn nêu rõ \"require minimal maintenance\" (cần bảo trì tối thiểu), do đó ý b sai; các ý a, c, d đều khớp trực tiếp thông tin bài đọc."
+    },
+    {
+      "id": "q-eng-tf-002",
+      "subjectId": "english",
+      "topicId": "eng-12-t1",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "P1: Đọc điền Thông báo & Tờ rơi",
+      "topic": "Grammar Accuracy Check",
+      "questionCategory": "Kiểm tra ngữ pháp câu chuẩn",
+      "content": "[PHẦN II - Đúng/Sai Ngữ pháp] Determine whether each English sentence below is grammatically correct (Đúng) or contains a grammatical error (Sai):",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Not only does she play the piano well, but she also composes music.",
+          "isTrue": true
+        },
+        {
+          "id": "b",
+          "text": "The number of students enrolling in STEM courses have increased sharply.",
+          "isTrue": false
+        },
+        {
+          "id": "c",
+          "text": "I look forward to hearing from you soon.",
+          "isTrue": true
+        },
+        {
+          "id": "d",
+          "text": "Despite of the cold weather, they went hiking.",
+          "isTrue": false
+        }
+      ],
+      "explanation": "b sai vì \"The number of + N số nhiều\" chia động từ số ít (has increased). d sai vì \"Despite\" không đi với \"of\" (chỉ có \"In spite of\" hoặc \"Despite\")."
+    },
+    {
+      "id": "q-eng-sa-001",
+      "subjectId": "english",
+      "topicId": "eng-12-t1",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "short_answer",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "P1: Đọc điền Thông báo & Tờ rơi",
+      "topic": "Word Formation",
+      "questionCategory": "Điền từ đúng dạng ngữ pháp",
+      "content": "[PHẦN III - Điền 1 từ phù hợp] Complete the sentence with ONE correct noun form of \"protect\":\n\"Environmental ______ requires collective action from governments, businesses, and citizens.\"",
+      "shortAnswerValue": "protection",
+      "explanation": "Sau tính từ \"Environmental\" cần một danh từ làm chủ ngữ: \"protection\" (sự bảo vệ)."
+    },
+    {
+      "id": "q-eng-sa-002",
+      "subjectId": "english",
+      "topicId": "eng-12-t1",
+      "trackIds": [
+        "track-quan-doi-cong-an",
+        "track-lop-12"
+      ],
+      "format": "short_answer",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "P1: Đọc điền Thông báo & Tờ rơi",
+      "topic": "Prepositions",
+      "questionCategory": "Giới từ đi kèm tính từ",
+      "content": "[PHẦN III - Điền 1 từ phù hợp] Fill in ONE missing preposition:\n\"The new scholarship program is specifically designed to be accessible ______ students from low-income families.\"",
+      "shortAnswerValue": "to",
+      "explanation": "Cấu trúc \"be accessible to somebody\" (dễ tiếp cận đối với ai)."
+    },
+    {
+      "id": "q-dgnl-001",
+      "subjectId": "dgnl",
+      "topicId": "dgnl-logic",
+      "trackIds": [
+        "track-quan-doi-cong-an"
+      ],
+      "format": "mcq",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "P1: Tư duy Logic, Suy luận & Phân tích số liệu",
+      "topic": "Suy luận logic mệnh đề",
+      "questionCategory": "Suy luận phủ định & kéo theo",
+      "content": "[ĐGNL - Tư duy Logic] Cho mệnh đề đúng: \"Nếu trời mưa thì đường trơn và học sinh đi học chậm\". Khi thấy **không phải học sinh nào cũng đi học chậm**, kết luận nào sau đây chắc chắn đúng?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Trời không mưa."
+        },
+        {
+          "id": "B",
+          "text": "Đường không trơn."
+        },
+        {
+          "id": "C",
+          "text": "Trời mưa nhưng đường không trơn."
+        },
+        {
+          "id": "D",
+          "text": "Mọi học sinh đều đi học đúng giờ."
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Gọi $P$: Trời mưa, $Q$: Đường trơn, $R$: Học sinh đi học chậm. Mệnh đề $P \\Rightarrow (Q \\land R)$ đúng. Nếu $\\neg R$ đúng thì $\\neg(Q \\land R)$ đúng $\\Rightarrow \\neg P$ chắc chắn đúng (Trời không mưa)."
+    },
+    {
+      "id": "q-dgnl-002",
+      "subjectId": "dgnl",
+      "topicId": "dgnl-logic",
+      "trackIds": [
+        "track-quan-doi-cong-an"
+      ],
+      "format": "mcq",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "P1: Tư duy Logic, Suy luận & Phân tích số liệu",
+      "topic": "Phân tích bảng số liệu",
+      "questionCategory": "Tính tốc độ tăng trưởng phần trăm",
+      "content": "[ĐGNL - Phân tích số liệu] Sản lượng điện năng lượng mặt trời của một khu công nghiệp năm 2024 đạt $400\\text{ MWh}$, năm 2025 đạt $520\\text{ MWh}$. Mức tăng trưởng năm 2025 so với năm 2024 là bao nhiêu phần trăm?",
+      "options": [
+        {
+          "id": "A",
+          "text": "$30\\%$"
+        },
+        {
+          "id": "B",
+          "text": "$23{,}1\\%$"
+        },
+        {
+          "id": "C",
+          "text": "$12\\%$"
+        },
+        {
+          "id": "D",
+          "text": "$25\\%$"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Tỉ lệ tăng trưởng $= \\frac{520 - 400}{400} \\times 100\\% = \\frac{120}{400} \\times 100\\% = 30\\%$."
+    },
+    {
+      "id": "q-dgnl-003",
+      "subjectId": "dgnl",
+      "topicId": "dgnl-logic",
+      "trackIds": [
+        "track-quan-doi-cong-an"
+      ],
+      "format": "mcq",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "P1: Tư duy Logic, Suy luận & Phân tích số liệu",
+      "topic": "Xếp lịch & Ràng buộc vị trí",
+      "questionCategory": "Bài toán sắp xếp thứ tự 5 đối tượng",
+      "content": "[ĐGNL - Tư duy Logic] Năm bạn An, Bình, Chi, Dũng, Hà xếp thành một hàng dọc. Biết: An đứng ngay trước Bình; Chi đứng ở vị trí thứ 3; Dũng đứng sau Hà; Hà không đứng đầu hàng. Ai đứng ở vị trí đầu hàng (vị trí số 1)?",
+      "options": [
+        {
+          "id": "A",
+          "text": "An"
+        },
+        {
+          "id": "B",
+          "text": "Bình"
+        },
+        {
+          "id": "C",
+          "text": "Hà"
+        },
+        {
+          "id": "D",
+          "text": "Dũng"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Vị trí 3 là Chi. An ngay trước Bình nên (An, Bình) chỉ có thể ở (1,2) hoặc (4,5). Nếu (An, Bình) ở (4,5) thì 1,2 là Hà và Dũng, nhưng Hà không đứng đầu hàng và Dũng đứng sau Hà nên vô lý! Vậy (An, Bình) ở (1,2), Chi ở 3, Hà ở 4, Dũng ở 5. Người đầu hàng là An."
+    },
+    {
+      "id": "q-dgnl-004",
+      "subjectId": "dgnl",
+      "topicId": "dgnl-science",
+      "trackIds": [
+        "track-quan-doi-cong-an"
+      ],
+      "format": "mcq",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "P2: Giải quyết vấn đề Khoa học & Đọc hiểu tổng hợp",
+      "topic": "Tư duy Khoa học định lượng",
+      "questionCategory": "Đọc hiểu thực nghiệm khoa học",
+      "content": "[ĐGNL - Khoa học] Trong một thí nghiệm đo pH đất tại 4 khu vực trước và sau khi bón vôi bột ($CaO$): Khu A ($4{,}5 \\to 6{,}2$), Khu B ($5{,}1 \\to 6{,}4$), Khu C ($6{,}8 \\to 7{,}1$), Khu D ($4{,}2 \\to 5{,}8$). Khu vực nào có mức tăng pH lớn nhất sau cải tạo?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Khu A"
+        },
+        {
+          "id": "B",
+          "text": "Khu B"
+        },
+        {
+          "id": "C",
+          "text": "Khu C"
+        },
+        {
+          "id": "D",
+          "text": "Khu D"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Độ tăng pH: Khu A $= 1{,}7$; Khu B $= 1{,}3$; Khu C $= 0{,}3$; Khu D $= 1{,}6$. Lớn nhất là Khu A ($+1{,}7$)."
+    },
+    {
+      "id": "q-dgnl-tf-001",
+      "subjectId": "dgnl",
+      "topicId": "dgnl-logic",
+      "trackIds": [
+        "track-quan-doi-cong-an"
+      ],
+      "format": "true_false",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "P1: Tư duy Logic, Suy luận & Phân tích số liệu",
+      "topic": "Tư duy quy luật dãy số & Hàm số",
+      "questionCategory": "Kiểm định giả thuyết toán học",
+      "content": "[ĐGTD - Đúng/Sai] Xét dãy số $(u_n)$ xác định bởi $u_1 = 2$ và $u_{n+1} = 2u_n + 1$ với mọi $n \\ge 1$. Các nhận định sau đúng hay sai?",
+      "statements": [
+        {
+          "id": "a",
+          "text": "$u_2 = 5$ và $u_3 = 11$.",
+          "isTrue": true
+        },
+        {
+          "id": "b",
+          "text": "Dãy số $v_n = u_n + 1$ là một cấp số nhân với công bội $q = 2$.",
+          "isTrue": true
+        },
+        {
+          "id": "c",
+          "text": "Số hạng tổng quát $u_n = 3 \\cdot 2^{n-1} - 1$.",
+          "isTrue": true
+        },
+        {
+          "id": "d",
+          "text": "Giá trị $u_5 = 49$.",
+          "isTrue": false
+        }
+      ],
+      "explanation": "$u_5 = 3 \\cdot 2^{4} - 1 = 48 - 1 = 47 \\ne 49$."
+    },
+    {
+      "id": "q-dgnl-sa-001",
+      "subjectId": "dgnl",
+      "topicId": "dgnl-logic",
+      "trackIds": [
+        "track-quan-doi-cong-an"
+      ],
+      "format": "short_answer",
+      "questionType": "calculation",
+      "difficulty": "van_dung",
+      "grade": "GRADE_12",
+      "chapter": "P1: Tư duy Logic, Suy luận & Phân tích số liệu",
+      "topic": "Bài toán tối ưu thực tiễn",
+      "questionCategory": "Bài toán năng suất và thời gian",
+      "content": "[ĐGNL - Điền đáp số] Hai vòi nước cùng chảy vào một bể cạn thì sau $6$ giờ đầy bể. Nếu mở riêng vòi thứ nhất chảy trong $2$ giờ rồi khóa lại, sau đó mở riêng vòi thứ hai chảy thêm $3$ giờ thì được $\\frac{2}{5}$ bể. Hỏi nếu chảy một mình, vòi thứ hai cần bao nhiêu giờ để đầy bể?",
+      "shortAnswerValue": "15",
+      "explanation": "Gọi năng suất vòi 1, vòi 2 là $x, y$ (bể/giờ). Có $6x + 6y = 1$ và $2x + 3y = 0{,}4 \\Rightarrow 6x + 9y = 1{,}2 \\Rightarrow 3y = 0{,}2 \\Rightarrow y = \\frac{1}{15}$. Vòi 2 chảy một mình mất $15$ giờ."
+    },
+    {
+      "id": "q-lit-001",
+      "subjectId": "literature",
+      "topicId": "lit-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "C1: Đọc hiểu Văn bản Văn học & Nghị luận xã hội",
+      "topic": "Phong cách ngôn ngữ và Biện pháp tu từ",
+      "questionCategory": "Nhận diện biện pháp tu từ",
+      "content": "[PHẦN I - Ngữ văn] Trong câu thơ: \"Mặt trời của bắp thì nằm trên đồi / Mặt trời của mẹ em nằm trên lưng\" (Nguyễn Khoa Điềm), hình ảnh \"Mặt trời của mẹ\" sử dụng biện pháp tu từ nào là chủ yếu?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Ẩn dụ"
+        },
+        {
+          "id": "B",
+          "text": "Hoán dụ"
+        },
+        {
+          "id": "C",
+          "text": "Nói quá"
+        },
+        {
+          "id": "D",
+          "text": "Đảo ngữ"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "\"Mặt trời của mẹ\" là ẩn dụ chỉ em bé (nguồn sáng, niềm tin, hy vọng sưởi ấm cuộc đời người mẹ)."
+    },
+    {
+      "id": "q-lit-002",
+      "subjectId": "literature",
+      "topicId": "lit-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Đọc hiểu Văn bản Văn học & Nghị luận xã hội",
+      "topic": "Thao tác lập luận",
+      "questionCategory": "Nhận diện thao tác lập luận trong văn nghị luận",
+      "content": "[PHẦN I - Ngữ văn] Thao tác lập luận nào dùng để xem xét, đánh giá đúng sai, phải trái, hay dở nhằm gạt bỏ những quan điểm sai lệch và khẳng định quan điểm đúng?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Bác bỏ"
+        },
+        {
+          "id": "B",
+          "text": "Phân tích"
+        },
+        {
+          "id": "C",
+          "text": "Giải thích"
+        },
+        {
+          "id": "D",
+          "text": "So sánh"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Bác bỏ là thao tác dùng lý lẽ và dẫn chứng để gạt bỏ ý kiến sai lệch, từ đó nêu ý kiến đúng."
+    },
+    {
+      "id": "q-lit-003",
+      "subjectId": "literature",
+      "topicId": "lit-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Đọc hiểu Văn bản Văn học & Nghị luận xã hội",
+      "topic": "Ngôi kể và điểm nhìn trần thuật",
+      "questionCategory": "Phân tích điểm nhìn trong truyện ngắn hiện đại",
+      "content": "[PHẦN I - Ngữ văn] Việc sử dụng người kể chuyện ngôi thứ ba với điểm nhìn bên trong (gắn với dòng ý thức nhân vật) mang lại hiệu quả nghệ thuật nào sau đây?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Vừa đảm bảo tính khách quan bao quát, vừa soi chiếu sâu sắc thế giới nội tâm nhân vật."
+        },
+        {
+          "id": "B",
+          "text": "Biến toàn bộ tác phẩm thành lời tự bạch chủ quan của tác giả."
+        },
+        {
+          "id": "C",
+          "text": "Giới hạn câu chuyện chỉ trong những gì một nhân vật trực tiếp chứng kiến bằng ngôi thứ nhất."
+        },
+        {
+          "id": "D",
+          "text": "Loại bỏ hoàn toàn miêu tả tâm lý để chỉ tập trung liệt kê sự kiện."
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Điểm nhìn trần thuật linh hoạt từ ngôi thứ ba giúp người kể bao quát bối cảnh khách quan đồng thời thâm nhập tinh tế vào cảm xúc nhân vật."
+    },
+    {
+      "id": "q-lit-tf-001",
+      "subjectId": "literature",
+      "topicId": "lit-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Đọc hiểu Văn bản Văn học & Nghị luận xã hội",
+      "topic": "Đọc hiểu văn bản thông tin & văn học",
+      "questionCategory": "Đánh giá kỹ năng đọc hiểu",
+      "content": "[PHẦN II - Ngữ văn Đúng/Sai] Xét các kiến thức Tiếng Việt và Làm văn THPT:",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Phương thức biểu đạt chính của văn bản quy phạm pháp luật là hành chính - công vụ.",
+          "isTrue": true
+        },
+        {
+          "id": "b",
+          "text": "Câu ghép có quan hệ tương phản thường dùng cặp quan hệ từ \"Tuy ... nhưng ...\" hoặc \"Mặc dù ... nhưng ...\".",
+          "isTrue": true
+        },
+        {
+          "id": "c",
+          "text": "Biện pháp điệp cấu trúc chỉ có tác dụng rút ngắn dung lượng văn bản.",
+          "isTrue": false
+        },
+        {
+          "id": "d",
+          "text": "Trong bài văn nghị luận xã hội, dẫn chứng cần tiêu biểu, xác thực và gắn với vấn đề bàn luận.",
+          "isTrue": true
+        }
+      ],
+      "explanation": "Điệp cấu trúc nhằm nhấn mạnh ý, tạo nhịp điệu hài hòa và tăng sức gợi hình, biểu cảm cho diễn đạt chứ không phải để rút ngắn dung lượng."
+    },
+    {
+      "id": "q-hist-001",
+      "subjectId": "history",
+      "topicId": "hist-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "C1: Thế giới trong và sau Chiến tranh lạnh & Cách mạng Việt Nam",
+      "topic": "Trật tự hai cực Ianta & Liên hợp quốc",
+      "questionCategory": "Nhận biết sự kiện lịch sử thế giới",
+      "content": "[PHẦN I - Lịch sử] Hội nghị Ianta (tháng 2-1945) có sự tham dự của nguyên thủ ba cường quốc nào sau đây?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Liên Xô, Mỹ, Anh"
+        },
+        {
+          "id": "B",
+          "text": "Liên Xô, Pháp, Mỹ"
+        },
+        {
+          "id": "C",
+          "text": "Anh, Pháp, Đức"
+        },
+        {
+          "id": "D",
+          "text": "Mỹ, Trung Quốc, Liên Xô"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Hội nghị Ianta diễn ra từ 4 đến 11/2/1945 với sự tham dự của Xtalin (Liên Xô), Rudơven (Mỹ) và Sớcsin (Anh)."
+    },
+    {
+      "id": "q-hist-002",
+      "subjectId": "history",
+      "topicId": "hist-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Thế giới trong và sau Chiến tranh lạnh & Cách mạng Việt Nam",
+      "topic": "Cách mạng tháng Tám 1945",
+      "questionCategory": "Ý nghĩa lịch sử Cách mạng tháng Tám",
+      "content": "[PHẦN I - Lịch sử] Một trong những nguyên nhân chủ quan mang tính quyết định thắng lợi của Cách mạng tháng Tám năm 1945 ở Việt Nam là:",
+      "options": [
+        {
+          "id": "A",
+          "text": "Sự lãnh đạo đúng đắn, sáng suốt của Đảng Cộng sản Đông Dương đứng đầu là Chủ tịch Hồ Chí Minh."
+        },
+        {
+          "id": "B",
+          "text": "Phát xít Nhật đầu hàng Đồng minh không điều kiện."
+        },
+        {
+          "id": "C",
+          "text": "Sự viện trợ quân sự trực tiếp của các nước xã hội chủ nghĩa Đông Âu."
+        },
+        {
+          "id": "D",
+          "text": "Chiến thắng của quân Đồng minh trên mặt trận Bắc Phi."
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Nhật đầu hàng Đồng minh là điều kiện khách quan thuận lợi; còn sự lãnh đạo sáng suốt của Đảng cùng truyền thống yêu nước của dân tộc là nguyên nhân chủ quan quyết định."
+    },
+    {
+      "id": "q-hist-003",
+      "subjectId": "history",
+      "topicId": "hist-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Thế giới trong và sau Chiến tranh lạnh & Cách mạng Việt Nam",
+      "topic": "Hội nhập ASEAN & Đổi mới 1986",
+      "questionCategory": "Đường lối Đổi mới đất nước",
+      "content": "[PHẦN I - Lịch sử] Trọng tâm của đường lối Đổi mới do Đảng Cộng sản Việt Nam đề ra từ Đại hội VI (12-1986) là:",
+      "options": [
+        {
+          "id": "A",
+          "text": "Đổi mới về kinh tế, đồng thời từng bước đổi mới về chính trị."
+        },
+        {
+          "id": "B",
+          "text": "Thay đổi chế độ chính trị đa nguyên trước khi phát triển kinh tế."
+        },
+        {
+          "id": "C",
+          "text": "Duy trì cơ chế tập trung quan liêu bao cấp trong công nghiệp nặng."
+        },
+        {
+          "id": "D",
+          "text": "Đóng cửa nền kinh tế, hạn chế hợp tác đầu tư nước ngoài."
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Đại hội VI xác định đổi mới toàn diện và đồng bộ, trong đó lấy đổi mới kinh tế làm trọng tâm, chuyển sang cơ chế thị trường định hướng XHCN."
+    },
+    {
+      "id": "q-hist-tf-001",
+      "subjectId": "history",
+      "topicId": "hist-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Thế giới trong và sau Chiến tranh lạnh & Cách mạng Việt Nam",
+      "topic": "Kháng chiến chống Pháp & chống Mỹ",
+      "questionCategory": "Phân tích tư liệu lịch sử 1945–1975",
+      "content": "[PHẦN II - Lịch sử Đúng/Sai] Xét về các sự kiện trọng đại trong lịch sử Việt Nam giai đoạn 1945–1975:",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Chiến thắng Điện Biên Phủ năm 1954 buộc thực dân Pháp phải ký Hiệp định Giơnevơ.",
+          "isTrue": true
+        },
+        {
+          "id": "b",
+          "text": "Phong trào Đồng khởi (1959–1960) đã chuyển cách mạng miền Nam từ thế giữ gìn lực lượng sang thế tiến công.",
+          "isTrue": true
+        },
+        {
+          "id": "c",
+          "text": "Hiệp định Pari năm 1973 được ký kết sau thắng lợi của cuộc Tổng tiến công và nổi dậy mùa Xuân 1975.",
+          "isTrue": false
+        },
+        {
+          "id": "d",
+          "text": "Chiến dịch Hồ Chí Minh toàn thắng ngày 30-4-1975 đã hoàn thành sự nghiệp giải phóng miền Nam, thống nhất đất nước.",
+          "isTrue": true
+        }
+      ],
+      "explanation": "Hiệp định Pari (27/1/1973) được ký sau thắng lợi của trận Điện Biên Phủ trên không cuối năm 1972 (trước đại thắng mùa Xuân 1975)."
+    },
+    {
+      "id": "q-geo-001",
+      "subjectId": "geography",
+      "topicId": "geo-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "C1: Địa lý Tự nhiên, Dân cư & Các vùng kinh tế Việt Nam",
+      "topic": "Vị trí địa lý và Phạm vi lãnh thổ",
+      "questionCategory": "Đặc điểm vị trí địa lý Việt Nam",
+      "content": "[PHẦN I - Địa lý] Nước ta nằm ở rìa phía đông của bán đảo Đông Dương, giáp với Biển Đông và tiếp giáp trực tiếp trên đất liền với các quốc gia nào sau đây?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Trung Quốc, Lào, Campuchia"
+        },
+        {
+          "id": "B",
+          "text": "Trung Quốc, Thái Lan, Lào"
+        },
+        {
+          "id": "C",
+          "text": "Lào, Campuchia, Thái Lan"
+        },
+        {
+          "id": "D",
+          "text": "Trung Quốc, Myanmar, Lào"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Trên đất liền, Việt Nam có chung đường biên giới với Trung Quốc (phía Bắc), Lào và Campuchia (phía Tây và Tây Nam)."
+    },
+    {
+      "id": "q-geo-002",
+      "subjectId": "geography",
+      "topicId": "geo-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Địa lý Tự nhiên, Dân cư & Các vùng kinh tế Việt Nam",
+      "topic": "Thiên nhiên nhiệt đới ẩm gió mùa",
+      "questionCategory": "Giải thích đặc điểm khí hậu Việt Nam",
+      "content": "[PHẦN I - Địa lý] Nguyên nhân chủ yếu khiến miền Bắc nước ta có một mùa đông lạnh là do tác động của:",
+      "options": [
+        {
+          "id": "A",
+          "text": "Gió mùa Đông Bắc kết hợp với vị trí gần chí tuyến Bắc và địa hình đón gió."
+        },
+        {
+          "id": "B",
+          "text": "Gió Tín phong bán cầu Nam thổi liên tục quanh năm."
+        },
+        {
+          "id": "C",
+          "text": "Dải hội tụ nhiệt đới hoạt động mạnh vào tháng 1."
+        },
+        {
+          "id": "D",
+          "text": "Hoàn lưu gió mùa Tây Nam từ vịnh Bengal thổi tới."
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Khối khí lạnh phương Bắc tràn xuống theo hướng Đông Bắc vào mùa đông tạo nên mùa đông lạnh ở miền Bắc (phía Bắc dãy Bạch Mã)."
+    },
+    {
+      "id": "q-geo-003",
+      "subjectId": "geography",
+      "topicId": "geo-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Địa lý Tự nhiên, Dân cư & Các vùng kinh tế Việt Nam",
+      "topic": "Các vùng kinh tế trọng điểm",
+      "questionCategory": "Thế mạnh vùng Đồng bằng sông Cửu Long",
+      "content": "[PHẦN I - Địa lý] Để thích ứng với biến đổi khí hậu và xâm nhập mặn ở Đồng bằng sông Cửu Long hiện nay, giải pháp quan trọng hàng đầu trong nông nghiệp là:",
+      "options": [
+        {
+          "id": "A",
+          "text": "Chuyển đổi cơ cấu cây trồng, vật nuôi theo hướng sinh thái, mở rộng nuôi trồng thủy sản nước lợ - mặn và giống lúa chịu mặn."
+        },
+        {
+          "id": "B",
+          "text": "Chặt bỏ toàn bộ rừng ngập mặn ven biển để trồng cây công nghiệp lâu năm."
+        },
+        {
+          "id": "C",
+          "text": "Khai thác cạn kiệt nước ngầm quanh năm để thau chua rửa mặn."
+        },
+        {
+          "id": "D",
+          "text": "Độc canh một vụ lúa nước truyền thống trên mọi vùng sinh thái."
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Nghị quyết 120 của Chính phủ về phát triển bền vững ĐBSCL nhấn mạnh \"thuận thiên\", chuyển đổi cơ cấu mùa vụ và mô hình lúa - tôm, thủy sản thích ứng mặn."
+    },
+    {
+      "id": "q-geo-sa-001",
+      "subjectId": "geography",
+      "topicId": "geo-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "short_answer",
+      "questionType": "calculation",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Địa lý Tự nhiên, Dân cư & Các vùng kinh tế Việt Nam",
+      "topic": "Địa lý dân cư",
+      "questionCategory": "Tính mật độ dân số",
+      "content": "[PHẦN III - Địa lý Điền đáp số] Năm 2024, một tỉnh có diện tích tự nhiên là $4500\\text{ km}^2$ và quy mô dân số là $1{,}8\\text{ triệu người}$. Mật độ dân số của tỉnh đó là bao nhiêu người/$\\text{km}^2$?",
+      "shortAnswerValue": "400",
+      "explanation": "Mật độ dân số $= \\frac{1\\,800\\,000}{4\\,500} = 400\\text{ người/km}^2$."
+    },
+    {
+      "id": "q-civ-001",
+      "subjectId": "civics",
+      "topicId": "civ-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "C1: Tăng trưởng kinh tế, Hội nhập & Pháp luật quốc tế",
+      "topic": "Tăng trưởng và Phát triển kinh tế",
+      "questionCategory": "Phân biệt tăng trưởng và phát triển kinh tế",
+      "content": "[PHẦN I - GD KT&PL] Phát triển kinh tế bền vững khác với tăng trưởng kinh tế đơn thuần ở điểm nào sau đây?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Gắn tăng trưởng kinh tế với tiến bộ, công bằng xã hội và bảo vệ môi trường."
+        },
+        {
+          "id": "B",
+          "text": "Chỉ tập trung tăng nhanh quy mô GDP bằng mọi giá."
+        },
+        {
+          "id": "C",
+          "text": "Không cần quan tâm tới chỉ số phát triển con người (HDI)."
+        },
+        {
+          "id": "D",
+          "text": "Khai thác tối đa tài nguyên thiên nhiên không tái tạo trong ngắn hạn."
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Phát triển kinh tế là quá trình tăng trưởng kinh tế gắn liền với chuyển dịch cơ cấu kinh tế hợp lý, tiến bộ công bằng xã hội và bảo vệ môi trường."
+    },
+    {
+      "id": "q-civ-002",
+      "subjectId": "civics",
+      "topicId": "civ-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Tăng trưởng kinh tế, Hội nhập & Pháp luật quốc tế",
+      "topic": "Bảo hiểm và An sinh xã hội",
+      "questionCategory": "Các loại hình bảo hiểm ở Việt Nam",
+      "content": "[PHẦN I - GD KT&PL] Loại hình bảo hiểm nào do Nhà nước tổ chức, người lao động và người sử dụng lao động có trách nhiệm tham gia nhằm bù đắp một phần thu nhập khi ốm đau, thai sản, tai nạn lao động hoặc hết tuổi lao động?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Bảo hiểm xã hội bắt buộc"
+        },
+        {
+          "id": "B",
+          "text": "Bảo hiểm nhân thọ thương mại"
+        },
+        {
+          "id": "C",
+          "text": "Bảo hiểm vật chất xe cơ giới"
+        },
+        {
+          "id": "D",
+          "text": "Bảo hiểm du lịch quốc tế"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Bảo hiểm xã hội bắt buộc là trụ cột của hệ thống an sinh xã hội nhằm bảo vệ thu nhập cho người lao động khi gặp rủi ro nghề nghiệp hoặc về hưu."
+    },
+    {
+      "id": "q-civ-003",
+      "subjectId": "civics",
+      "topicId": "civ-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Tăng trưởng kinh tế, Hội nhập & Pháp luật quốc tế",
+      "topic": "Quyền và nghĩa vụ công dân trong kinh doanh",
+      "questionCategory": "Nộp thuế và trách nhiệm doanh nghiệp",
+      "content": "[PHẦN I - GD KT&PL] Theo quy định của pháp luật, khi tiến hành hoạt động kinh doanh hợp pháp, mọi doanh nghiệp có nghĩa vụ cơ bản nào sau đây?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kê khai trung thực và nộp thuế đầy đủ, đúng hạn theo quy định."
+        },
+        {
+          "id": "B",
+          "text": "Tự do ấn định mức thuế suất tùy theo lợi nhuận hàng tháng."
+        },
+        {
+          "id": "C",
+          "text": "Miễn đăng ký kinh doanh nếu có vốn điều lệ dưới 1 tỷ đồng."
+        },
+        {
+          "id": "D",
+          "text": "Chỉ công khai chất lượng sản phẩm khi có thanh tra đột xuất."
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Nghĩa vụ nộp thuế đầy đủ, trung thực và tuân thủ quy định bảo vệ người tiêu dùng, môi trường là trách nhiệm pháp lý bắt buộc của chủ thể kinh doanh."
+    },
+    {
+      "id": "q-civ-tf-001",
+      "subjectId": "civics",
+      "topicId": "civ-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Tăng trưởng kinh tế, Hội nhập & Pháp luật quốc tế",
+      "topic": "Pháp luật quốc tế & Công ước Liên hợp quốc",
+      "questionCategory": "Nguyên tắc cơ bản của pháp luật quốc tế",
+      "content": "[PHẦN II - GD KT&PL Đúng/Sai] Xét các nhận định về hội nhập kinh tế và pháp luật quốc tế:",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Bình đẳng về chủ quyền giữa các quốc gia là một nguyên tắc cơ bản của pháp luật quốc tế.",
+          "isTrue": true
+        },
+        {
+          "id": "b",
+          "text": "Các tranh chấp quốc tế cần được giải quyết bằng biện pháp hòa bình.",
+          "isTrue": true
+        },
+        {
+          "id": "c",
+          "text": "Theo Công ước Luật Biển 1982 (UNCLOS), chiều rộng lãnh hải không vượt quá 12 hải lý tính từ đường cơ sở.",
+          "isTrue": true
+        },
+        {
+          "id": "d",
+          "text": "Hiệp định thương mại tự do (FTA) yêu cầu tăng gấp đôi thuế quan giữa các nước thành viên.",
+          "isTrue": false
+        }
+      ],
+      "explanation": "FTA (Free Trade Agreement) hướng tới lộ trình cắt giảm và xóa bỏ hàng rào thuế quan để thúc đẩy thương mại tự do."
+    },
+    {
+      "id": "q-inf-001",
+      "subjectId": "informatics",
+      "topicId": "inf-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "C1: Trí tuệ nhân tạo, Mạng máy tính, HTML/CSS & CSDL",
+      "topic": "Mạng máy tính và Giao thức Internet",
+      "questionCategory": "Chức năng thiết bị mạng & Giao thức",
+      "content": "[PHẦN I - Tin học] Thiết bị mạng nào dùng để kết nối các mạng khác nhau và định tuyến gói tin (Packet) dựa trên địa chỉ IP?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Router (Bộ định tuyến)"
+        },
+        {
+          "id": "B",
+          "text": "Hub"
+        },
+        {
+          "id": "C",
+          "text": "Repeater"
+        },
+        {
+          "id": "D",
+          "text": "Modem tương tự"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Router hoạt động ở tầng mạng (Network Layer), đọc địa chỉ IP đích để chọn đường đi tối ưu cho gói tin giữa các mạng khác nhau."
+    },
+    {
+      "id": "q-inf-002",
+      "subjectId": "informatics",
+      "topicId": "inf-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Trí tuệ nhân tạo, Mạng máy tính, HTML/CSS & CSDL",
+      "topic": "HTML & CSS cơ bản",
+      "questionCategory": "Ngôn ngữ đánh dấu HTML",
+      "content": "[PHẦN I - Tin học] Trong HTML, thẻ và thuộc tính nào sau đây dùng để tạo siêu liên kết (hyperlink) mở trang https://toankhaisang.app?",
+      "options": [
+        {
+          "id": "A",
+          "text": "<a href=\"https://toankhaisang.app\">Toán Khai Sáng</a>"
+        },
+        {
+          "id": "B",
+          "text": "<link src=\"https://toankhaisang.app\">Toán Khai Sáng</link>"
+        },
+        {
+          "id": "C",
+          "text": "<img href=\"https://toankhaisang.app\">"
+        },
+        {
+          "id": "D",
+          "text": "<url ref=\"https://toankhaisang.app\">Toán Khai Sáng</url>"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Thẻ `<a>` với thuộc tính `href` dùng để tạo siêu liên kết chuẩn trong HTML5."
+    },
+    {
+      "id": "q-inf-003",
+      "subjectId": "informatics",
+      "topicId": "inf-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Trí tuệ nhân tạo, Mạng máy tính, HTML/CSS & CSDL",
+      "topic": "Trí tuệ nhân tạo (AI)",
+      "questionCategory": "Khái niệm Học máy (Machine Learning)",
+      "content": "[PHẦN I - Tin học] Lĩnh vực nào cho phép hệ thống máy tính tự học quy luật từ tập dữ liệu lịch sử để đưa ra dự đoán hoặc phân loại mà không cần lập trình cứng mọi quy tắc?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Học máy (Machine Learning)"
+        },
+        {
+          "id": "B",
+          "text": "Nén dữ liệu không mất mát"
+        },
+        {
+          "id": "C",
+          "text": "Biên dịch mã máy (Compiler)"
+        },
+        {
+          "id": "D",
+          "text": "Phân mảnh ổ đĩa"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Machine Learning (Học máy) xây dựng mô hình thống kê học trực tiếp từ dữ liệu để tổng quát hóa cho dữ liệu mới."
+    },
+    {
+      "id": "q-inf-tf-001",
+      "subjectId": "informatics",
+      "topicId": "inf-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Trí tuệ nhân tạo, Mạng máy tính, HTML/CSS & CSDL",
+      "topic": "Cơ sở dữ liệu & An toàn thông tin",
+      "questionCategory": "Thiết kế bảng quan hệ & SQL",
+      "content": "[PHẦN II - Tin học Đúng/Sai] Xét các phát biểu về Cơ sở dữ liệu quan hệ và Ngôn ngữ SQL:",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Khóa chính (Primary Key) không được chứa giá trị NULL và phải xác định duy nhất mỗi bản ghi trong bảng.",
+          "isTrue": true
+        },
+        {
+          "id": "b",
+          "text": "Khóa ngoại (Foreign Key) dùng để thiết lập liên kết tham chiếu giữa hai bảng.",
+          "isTrue": true
+        },
+        {
+          "id": "c",
+          "text": "Câu lệnh SELECT * FROM hoc_sinh WHERE diem >= 8 dùng để xóa các học sinh có điểm từ 8 trở lên.",
+          "isTrue": false
+        },
+        {
+          "id": "d",
+          "text": "Sao lưu dữ liệu định kỳ (Backup) giúp khôi phục hệ thống khi xảy ra sự cố phần cứng hoặc mã độc.",
+          "isTrue": true
+        }
+      ],
+      "explanation": "SELECT dùng để truy vấn lấy dữ liệu, không phải xóa (xóa dùng DELETE)."
+    },
+    {
+      "id": "q-tech-001",
+      "subjectId": "technology",
+      "topicId": "tech-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "nhan_biet",
+      "grade": "GRADE_12",
+      "chapter": "C1: Kỹ thuật điện - Điện tử & Lâm nghiệp - Thủy sản",
+      "topic": "Mạch điện xoay chiều ba pha",
+      "questionCategory": "Thông số điện áp dây và điện áp pha",
+      "content": "[PHẦN I - Công nghệ] Trong mạch điện xoay chiều ba pha đối xứng nối hình sao ($Y$), mối liên hệ giữa điện áp dây ($U_d$) và điện áp pha ($U_p$) là:",
+      "options": [
+        {
+          "id": "A",
+          "text": "$U_d = \\sqrt{3}\\,U_p$"
+        },
+        {
+          "id": "B",
+          "text": "$U_d = U_p$"
+        },
+        {
+          "id": "C",
+          "text": "$U_p = \\sqrt{3}\\,U_d$"
+        },
+        {
+          "id": "D",
+          "text": "$U_d = 3U_p$"
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Khi nối hình sao ($Y$): $I_d = I_p$ và $U_d = \\sqrt{3}\\,U_p$ (ví dụ lưới điện hạ áp Việt Nam $220/380\\text{ V}$)."
+    },
+    {
+      "id": "q-tech-002",
+      "subjectId": "technology",
+      "topicId": "tech-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Kỹ thuật điện - Điện tử & Lâm nghiệp - Thủy sản",
+      "topic": "Linh kiện bán dẫn & Cổng logic",
+      "questionCategory": "Chức năng của Diode chỉnh lưu",
+      "content": "[PHẦN I - Công nghệ] Trong mạch nguồn một chiều, diode bán dẫn được sử dụng chủ yếu với chức năng nào sau đây?",
+      "options": [
+        {
+          "id": "A",
+          "text": "Chỉnh lưu dòng điện xoay chiều thành dòng điện một chiều nhờ tính dẫn điện một chiều."
+        },
+        {
+          "id": "B",
+          "text": "Khuếch đại biên độ tín hiệu âm thanh công suất lớn."
+        },
+        {
+          "id": "C",
+          "text": "Tạo dao động cao tần phát sóng vô tuyến."
+        },
+        {
+          "id": "D",
+          "text": "Biến đổi cơ năng thành quang năng."
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Diode bán dẫn chỉ cho dòng điện đi qua theo một chiều từ Anode sang Cathode khi phân cực thuận, nên dùng làm linh kiện chỉnh lưu."
+    },
+    {
+      "id": "q-tech-003",
+      "subjectId": "technology",
+      "topicId": "tech-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "mcq",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Kỹ thuật điện - Điện tử & Lâm nghiệp - Thủy sản",
+      "topic": "Nuôi trồng thủy sản tuần hoàn (RAS)",
+      "questionCategory": "Công nghệ nuôi trồng bền vững",
+      "content": "[PHẦN I - Công nghệ] Ưu điểm nổi bật của hệ thống nuôi trồng thủy sản tuần hoàn (RAS) so với ao nuôi truyền thống là:",
+      "options": [
+        {
+          "id": "A",
+          "text": "Kiểm soát tốt chất lượng nước, tiết kiệm diện tích và giảm ô nhiễm môi trường nước xả thải."
+        },
+        {
+          "id": "B",
+          "text": "Không cần sử dụng bất kỳ thiết bị lọc cơ học hay lọc sinh học nào."
+        },
+        {
+          "id": "C",
+          "text": "Phụ thuộc hoàn toàn vào thủy triều tự nhiên ven biển."
+        },
+        {
+          "id": "D",
+          "text": "Mật độ nuôi bắt buộc phải thấp hơn ao đất thông thường."
+        }
+      ],
+      "correctOptionId": "A",
+      "explanation": "Hệ thống tuần hoàn RAS lọc cơ học, lọc sinh học và khử khuẩn nước để tái sử dụng, giúp chủ động dịch bệnh và bảo vệ môi trường."
+    },
+    {
+      "id": "q-tech-tf-001",
+      "subjectId": "technology",
+      "topicId": "tech-12-t1",
+      "trackIds": [
+        "track-lop-12"
+      ],
+      "format": "true_false",
+      "questionType": "theory",
+      "difficulty": "thong_hieu",
+      "grade": "GRADE_12",
+      "chapter": "C1: Kỹ thuật điện - Điện tử & Lâm nghiệp - Thủy sản",
+      "topic": "An toàn điện & Tiết kiệm năng lượng",
+      "questionCategory": "Nguyên tắc sử dụng điện an toàn",
+      "content": "[PHẦN II - Công nghệ Đúng/Sai] Về an toàn điện và mạng điện sản xuất quy mô nhỏ:",
+      "statements": [
+        {
+          "id": "a",
+          "text": "Aptomat (CB) có chức năng tự động cắt mạch khi xảy ra quá tải hoặc ngắn mạch.",
+          "isTrue": true
+        },
+        {
+          "id": "b",
+          "text": "Nối đất vỏ kim loại các thiết bị điện giúp giảm nguy cơ điện giật khi rò điện.",
+          "isTrue": true
+        },
+        {
+          "id": "c",
+          "text": "Có thể dùng dây đồng kích thước tùy ý thay cho dây chảy cầu chì bị đứt.",
+          "isTrue": false
+        },
+        {
+          "id": "d",
+          "text": "Điện áp xoay chiều dân dụng tại Việt Nam có tần số tiêu chuẩn là $50\\text{ Hz}$.",
+          "isTrue": true
+        }
+      ],
+      "explanation": "Không được dùng dây đồng thay dây chì trong cầu chì vì dây đồng có dòng nóng chảy quá cao, làm mất tác dụng bảo vệ quá tải/ngắn mạch."
+    }
+  ],
+  "documentRepository": [
+    {
+      "id": "doc-tks-685fccb40afcb316ccc2fda7",
+      "title": "Đề chính thức tốt nghiệp THPT môn Toán năm 2025 - Mã đề 0103",
+      "subjectId": "math",
+      "trackId": "track-lop-12",
+      "grade": 12,
+      "sourceType": "Chính thức",
+      "year": 2025,
+      "pdfUrl": "#toankhaisang-pdf-doc-tks-685fccb40afcb316ccc2fda7",
+      "wordUrl": "#toankhaisang-word-doc-tks-685fccb40afcb316ccc2fda7",
+      "questionCount": 22,
+      "durationMinutes": 90,
+      "communityAttempts": 35420,
+      "communityAvgScore": 6.8,
+      "hasDetailedSolution": true,
+      "authorName": "Bộ GD&ĐT / Giải chi tiết 4 bước Toán Khai Sáng",
+      "downloads": 1850
+    },
+    {
+      "id": "doc-tks-6868f46ef0450c003bd63ffa",
+      "title": "Đề chính thức TN THPT môn Vật Lý 2025 - Mã đề 0240",
+      "subjectId": "physics",
+      "trackId": "track-lop-12",
+      "grade": 12,
+      "sourceType": "Chính thức",
+      "year": 2025,
+      "pdfUrl": "#toankhaisang-pdf-doc-tks-6868f46ef0450c003bd63ffa",
+      "wordUrl": "#toankhaisang-word-doc-tks-6868f46ef0450c003bd63ffa",
+      "questionCount": 28,
+      "durationMinutes": 50,
+      "communityAttempts": 35420,
+      "communityAvgScore": 6.8,
+      "hasDetailedSolution": true,
+      "authorName": "Bộ GD&ĐT / Giải chi tiết 4 bước Toán Khai Sáng",
+      "downloads": 1850
+    },
+    {
+      "id": "doc-tks-69b1fdd29024c21fa43cb2a5",
+      "title": "Đề tham khảo số 14 môn Toán Giữa kỳ 1 Lớp 12 - Trường THPT Hòa Vang năm học 2024-2025",
+      "subjectId": "math",
+      "trackId": "track-lop-12",
+      "grade": 12,
+      "sourceType": "Thi thử Sở/Trường",
+      "year": 2025,
+      "pdfUrl": "#toankhaisang-pdf-doc-tks-69b1fdd29024c21fa43cb2a5",
+      "wordUrl": "#toankhaisang-word-doc-tks-69b1fdd29024c21fa43cb2a5",
+      "questionCount": 22,
+      "durationMinutes": 90,
+      "communityAttempts": 35420,
+      "communityAvgScore": 6.8,
+      "hasDetailedSolution": true,
+      "authorName": "Bộ GD&ĐT / Giải chi tiết 4 bước Toán Khai Sáng",
+      "downloads": 1850
+    },
+    {
+      "id": "doc-tks-6a33de95eda0b89c5b584f93",
+      "title": "Đề kiểm tra giữa kỳ 1 môn Sinh Lớp 12 năm học 2025-2026 tham khảo trường THPT Lê Hồng Phong - Sở GD&ĐT Đắk Lắk",
+      "subjectId": "biology",
+      "trackId": "track-y-khoa",
+      "grade": 12,
+      "sourceType": "Thi thử Sở/Trường",
+      "year": 2025,
+      "pdfUrl": "#toankhaisang-pdf-doc-tks-6a33de95eda0b89c5b584f93",
+      "wordUrl": "#toankhaisang-word-doc-tks-6a33de95eda0b89c5b584f93",
+      "questionCount": 15,
+      "durationMinutes": 45,
+      "communityAttempts": 35420,
+      "communityAvgScore": 6.8,
+      "hasDetailedSolution": true,
+      "authorName": "Bộ GD&ĐT / Giải chi tiết 4 bước Toán Khai Sáng",
+      "downloads": 1850
+    },
+    {
+      "id": "doc-tks-69b1ffc29024c21fa43cb2d8",
+      "title": "Đề tham khảo số 15 môn Toán Giữa kỳ 1 Lớp 12 - Trường THPT Việt Đức năm học 2025-2026",
+      "subjectId": "math",
+      "trackId": "track-lop-12",
+      "grade": 12,
+      "sourceType": "Thi thử Sở/Trường",
+      "year": 2025,
+      "pdfUrl": "#toankhaisang-pdf-doc-tks-69b1ffc29024c21fa43cb2d8",
+      "wordUrl": "#toankhaisang-word-doc-tks-69b1ffc29024c21fa43cb2d8",
+      "questionCount": 22,
+      "durationMinutes": 90,
+      "communityAttempts": 35420,
+      "communityAvgScore": 6.8,
+      "hasDetailedSolution": true,
+      "authorName": "Bộ GD&ĐT / Giải chi tiết 4 bước Toán Khai Sáng",
+      "downloads": 1850
+    },
+    {
+      "id": "doc-tks-001",
+      "title": "Đề khảo sát chất lượng THPT môn Toán Sở GD&ĐT Lâm Đồng năm 2026 - Lần 1 (Chuẩn 3 phần)",
+      "subjectId": "math",
+      "trackId": "track-lop-12",
+      "grade": 12,
+      "sourceType": "Thi thử Sở/Trường",
+      "year": 2026,
+      "pdfUrl": "#toankhaisang-pdf-doc-tks-001",
+      "wordUrl": "#toankhaisang-word-doc-tks-001",
+      "questionCount": 22,
+      "durationMinutes": 90,
+      "communityAttempts": 35420,
+      "communityAvgScore": 6.4,
+      "hasDetailedSolution": true,
+      "authorName": "Sở GD&ĐT Lâm Đồng · Giải chi tiết Toán Khai Sáng",
+      "downloads": 1428
+    },
+    {
+      "id": "doc-tks-002",
+      "title": "Đề thi thử Tốt nghiệp THPT môn Toán - Hội đồng Khảo thí Toán Khai Sáng (Đề chuẩn số 01)",
+      "subjectId": "math",
+      "trackId": "track-y-khoa",
+      "grade": 12,
+      "sourceType": "Thi thử Sở/Trường",
+      "year": 2026,
+      "pdfUrl": "#toankhaisang-pdf-doc-tks-002",
+      "wordUrl": "#toankhaisang-word-doc-tks-002",
+      "questionCount": 22,
+      "durationMinutes": 90,
+      "communityAttempts": 28910,
+      "communityAvgScore": 5.8,
+      "hasDetailedSolution": true,
+      "authorName": "Ban Chuyên môn Toán Khai Sáng",
+      "downloads": 2150
+    },
+    {
+      "id": "doc-tks-003",
+      "title": "Đề thi Đánh giá năng lực ĐHQG TP.HCM (V-ACT 2026) - Đề toàn diện Ngôn ngữ & Tư duy Toán",
+      "subjectId": "dgnl",
+      "trackId": "track-quan-doi-cong-an",
+      "grade": 12,
+      "sourceType": "Tham khảo",
+      "year": 2026,
+      "pdfUrl": "#toankhaisang-pdf-doc-tks-003",
+      "wordUrl": "#toankhaisang-word-doc-tks-003",
+      "questionCount": 120,
+      "durationMinutes": 150,
+      "communityAttempts": 19300,
+      "communityAvgScore": 7.2,
+      "hasDetailedSolution": true,
+      "authorName": "Hội đồng Học thuật Toán Khai Sáng",
+      "downloads": 980
+    },
+    {
+      "id": "doc-tks-chem-01",
+      "title": "Đề thi thử Tốt nghiệp THPT môn Hóa học 2026 - Chuẩn Ma trận 3 Phần (Ester - Carbohydrate - Điện hóa)",
+      "subjectId": "chemistry",
+      "trackId": "track-y-khoa",
+      "grade": 12,
+      "sourceType": "Đề Khai Sáng",
+      "year": 2026,
+      "pdfUrl": "#toankhaisang-pdf-doc-tks-chem-01",
+      "wordUrl": "#toankhaisang-word-doc-tks-chem-01",
+      "questionCount": 15,
+      "durationMinutes": 50,
+      "communityAttempts": 24180,
+      "communityAvgScore": 7.1,
+      "hasDetailedSolution": true,
+      "authorName": "Ban Chuyên môn Hóa học Toán Khai Sáng",
+      "downloads": 1620
+    },
+    {
+      "id": "doc-tks-eng-01",
+      "title": "Đề thi thử Tốt nghiệp THPT môn Tiếng Anh 2026 - Chuẩn mới (Notice, Arrangement & Reading)",
+      "subjectId": "english",
+      "trackId": "track-lop-12",
+      "grade": 12,
+      "sourceType": "Đề Khai Sáng",
+      "year": 2026,
+      "pdfUrl": "#toankhaisang-pdf-doc-tks-eng-01",
+      "wordUrl": "#toankhaisang-word-doc-tks-eng-01",
+      "questionCount": 14,
+      "durationMinutes": 50,
+      "communityAttempts": 31450,
+      "communityAvgScore": 6.9,
+      "hasDetailedSolution": true,
+      "authorName": "Ban Chuyên môn Ngoại ngữ Toán Khai Sáng",
+      "downloads": 1940
+    },
+    {
+      "id": "doc-tks-dgnl-01",
+      "title": "Đề luyện tập Tư duy Logic & Phân tích Số liệu - ĐGNL ĐHQG TP.HCM & ĐGTD Bách Khoa",
+      "subjectId": "dgnl",
+      "trackId": "track-quan-doi-cong-an",
+      "grade": 12,
+      "sourceType": "Đề Khai Sáng",
+      "year": 2026,
+      "pdfUrl": "#toankhaisang-pdf-doc-tks-dgnl-01",
+      "wordUrl": "#toankhaisang-word-doc-tks-dgnl-01",
+      "questionCount": 6,
+      "durationMinutes": 45,
+      "communityAttempts": 18400,
+      "communityAvgScore": 7,
+      "hasDetailedSolution": true,
+      "authorName": "Hội đồng Học thuật Toán Khai Sáng",
+      "downloads": 1120
+    }
+  ],
+  "classrooms": [
+    {
+      "id": "class-tks-01",
+      "name": "Lớp Luyện Thi Y Khoa Khối B00 - Khóa Chắp Cánh 2026",
+      "code": "TKS-YKHOA-12",
+      "grade": 12,
+      "subjects": [
+        "Toán",
+        "Hóa học",
+        "Sinh học"
+      ],
+      "teacherName": "Ban Giảng huấn Y Khoa Khai Sáng",
+      "memberCount": 42,
+      "assignedExams": [
+        {
+          "id": "exam-class-01",
+          "title": "Kiểm tra định kỳ Tuần 1: Khảo sát hàm số & Cực trị (Ma trận 3 phần)",
+          "subjectId": "math",
+          "durationMinutes": 45,
+          "questionCount": 22
+        },
+        {
+          "id": "exam-class-02",
+          "title": "Thi thử Nhanh 15 phút: Tích phân & Phương trình mặt phẳng Oxyz",
+          "subjectId": "math",
+          "durationMinutes": 15,
+          "questionCount": 10
+        }
+      ],
+      "discussions": [
+        {
+          "id": "disc-01",
+          "isAnonymous": true,
+          "authorAlias": "Chế độ ẩn danh",
+          "content": "Thầy ơi ở Phần II câu Trắc nghiệm Đúng/Sai 4 ý (a, b, c, d), nếu em làm đúng 3 ý và sai 1 ý thì được tính bao nhiêu điểm vậy thầy?",
+          "createdAt": "20/11/2026 09:00",
+          "comments": [
+            {
+              "id": "c-01",
+              "authorName": "Giáo viên Toán Khai Sáng",
+              "isTeacher": true,
+              "content": "Theo quy chế mới của Bộ GD&ĐT: Đúng 1 ý được 0.1đ, đúng 2 ý được 0.25đ, đúng 3 ý được 0.5đ và phải đúng cả 4 ý mới được trọn vẹn 1.0 điểm nhé các em!"
+            }
+          ]
+        },
+        {
+          "id": "disc-02",
+          "isAnonymous": true,
+          "authorAlias": "Chế độ ẩn danh",
+          "content": "Thầy ơi Toán Khai Sáng có lớp luyện chuyên sâu Toán + Sinh cho khối B00 Y Đa Khoa không thầy?",
+          "createdAt": "21/11/2026 14:30",
+          "comments": [
+            {
+              "id": "c-02",
+              "authorName": "Giáo viên Toán Khai Sáng",
+              "isTeacher": true,
+              "content": "Có nhé em, các em mở tab 'Quản lý luyện tập' để xem Bản đồ Điểm Mạnh - Điểm Yếu của mình ở chương nào dưới 70% rồi bấm Luyện bù lỗ hổng nhé!"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "class-tks-02",
+      "name": "TEST NĂNG LỰC TOÁN - LÝ - HÓA - ANH (Lớp 9 lên 10 Chuyên)",
+      "code": "TKS-LOP9-01",
+      "grade": 9,
+      "subjects": [
+        "Toán",
+        "Vật lý",
+        "Hóa học",
+        "Tiếng Anh"
+      ],
+      "teacherName": "Tổ Tự Nhiên Toán Khai Sáng",
+      "memberCount": 28,
+      "assignedExams": [
+        {
+          "id": "exam-class-03",
+          "title": "Đề khảo sát chất lượng đầu năm Toán 9 ôn thi vào 10",
+          "subjectId": "math",
+          "durationMinutes": 60,
+          "questionCount": 30
+        }
+      ],
+      "discussions": []
+    }
+  ]
+}
