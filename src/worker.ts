@@ -15,6 +15,10 @@ import {
   type AiAndStudioBindings,
 } from "./infrastructure/cloudflare/aiSolutionAndStudioWorkerRoutes";
 import {
+  createCv7991HonoApp,
+  type Cv7991WorkerBindings,
+} from "./modules/cv7991/cv7991HonoApp";
+import {
   AI_GUARDRAIL_SYSTEM_RULE,
   isSafeHttpOrRelativeUrl,
   isValidEmailAddress,
@@ -639,7 +643,10 @@ function requireMutationAuth(
     pathname === "/api/cf/library/track-attempt" ||
     pathname === "/api/exam-studio/submissions" ||
     /^\/api\/exam-studio\/room\/[^/]+\/submit$/.test(pathname) ||
-    pathname === "/api/cf/ai-library/solve-now"
+    pathname === "/api/cf/ai-library/solve-now" ||
+    pathname === "/api/matrix/assemble" ||
+    pathname === "/api/matrix/export" ||
+    pathname.startsWith("/api/admin/")
   ) {
     return null;
   }
@@ -1280,6 +1287,33 @@ export default {
     const authCtx = await authenticateRequest(request, env);
     const authBlock = requireMutationAuth(pathname, request.method, authCtx, env, cors);
     if (authBlock) return authBlock;
+
+    if (
+      pathname === "/api/cv7991/health" ||
+      pathname.startsWith("/api/cv7991/") ||
+      pathname === "/api/categories" ||
+      pathname === "/api/exams" ||
+      pathname.startsWith("/api/exams/") ||
+      pathname === "/api/blueprints" ||
+      pathname.startsWith("/api/matrix/") ||
+      pathname.startsWith("/api/admin/")
+    ) {
+      const honoApp = createCv7991HonoApp();
+      const honoRes = await honoApp.fetch(
+        request,
+        env as unknown as Cv7991WorkerBindings,
+        ctx as unknown as Parameters<typeof honoApp.fetch>[2],
+      );
+      const mergedHeaders = new Headers(honoRes.headers);
+      for (const [k, v] of Object.entries(cors)) {
+        mergedHeaders.set(k, v);
+      }
+      return new Response(honoRes.body, {
+        status: honoRes.status,
+        statusText: honoRes.statusText,
+        headers: mergedHeaders,
+      });
+    }
 
     const user = authCtx.firebaseUser;
 

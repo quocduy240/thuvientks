@@ -12,6 +12,7 @@ import {
   FileSpreadsheet,
   FileText,
   GraduationCap,
+  Grid3X3,
   HeartHandshake,
   Layers,
   LogIn,
@@ -150,6 +151,11 @@ const OnlineExamRoomView = lazyWithRetry(() =>
     default: m.OnlineExamRoomView,
   })),
 );
+const Cv7991PartitionWorkspace = lazyWithRetry(() =>
+  import("./web/Cv7991PartitionWorkspace").then((m) => ({
+    default: m.Cv7991PartitionWorkspace,
+  })),
+);
 
 function isExamStudioHashRoute(hashStr: string): boolean {
   const normalized = (hashStr || "").replace(/^#\/?/, "").split("?")[0].toLowerCase();
@@ -161,6 +167,7 @@ const seedLibrary = seedDataRaw as unknown as VinaTestDataLibrary;
 type MainTab =
   | "overview"
   | "arena"
+  | "cv7991_bank"
   | "studio"
   | "classrooms"
   | "vault_help"
@@ -231,7 +238,17 @@ export default function App() {
   const [helpTickets, setHelpTickets] = useState<PeerHelpTicketDoc[]>([]);
   const [communityHelpers, setCommunityHelpers] = useState<UserProfileDoc[]>([]);
 
-  const [activeTab, setActiveTab] = useState<MainTab>("overview");
+  const [activeTab, setActiveTab] = useState<MainTab>(() => {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get("partition") === "cv7991" || window.location.hash === "#cv7991") {
+        return "cv7991_bank";
+      }
+    } catch {
+      // ignore URL parse error
+    }
+    return "overview";
+  });
   const [inArenaExam, setInArenaExam] = useState<boolean>(false);
   const [showAccountModal, setShowAccountModal] = useState(false);
   const [showHandbookModal, setShowHandbookModal] = useState(false);
@@ -895,12 +912,19 @@ export default function App() {
       shortLabel: "Liên lạc",
       icon: BookOpen,
     };
+    const cv7991BankItem = {
+      id: "cv7991_bank" as MainTab,
+      label: "Ma trận 7991",
+      shortLabel: "Ma trận 7991",
+      icon: Grid3X3,
+    };
     if (activePersona === "teacher") {
       const items = [
         { id: "overview" as MainTab, label: "Bảng điều khiển", shortLabel: "Trang chủ", icon: Compass },
         eurekaItem,
         vnEduItem,
         { id: "studio" as MainTab, label: "Xưởng Đề", shortLabel: "Xưởng Đề", icon: Wand2 },
+        cv7991BankItem,
         { id: "classrooms" as MainTab, label: "Lớp & Chấm bài", shortLabel: "Lớp học", icon: Users },
         { id: "arena" as MainTab, label: "Kho Đề 2.067", shortLabel: "Kho Đề", icon: Trophy },
         ...(isAdmin ? [adminItem] : []),
@@ -914,6 +938,7 @@ export default function App() {
         vnEduItem,
         { id: "vault_help" as MainTab, label: "Hàng đợi Trợ giúp", shortLabel: "Trợ giúp", icon: HeartHandshake },
         { id: "arena" as MainTab, label: "Kho Đề 2.067", shortLabel: "Kho Đề", icon: Trophy },
+        cv7991BankItem,
         ...(isAdmin ? [adminItem] : []),
       ];
       return items;
@@ -923,6 +948,7 @@ export default function App() {
       eurekaItem,
       vnEduItem,
       { id: "arena" as MainTab, label: "Phòng thi & Kho Đề", shortLabel: "Phòng thi", icon: Trophy },
+      cv7991BankItem,
       { id: "classrooms" as MainTab, label: "Lớp học", shortLabel: "Lớp học", icon: Users },
       { id: "vault_help" as MainTab, label: "Thư viện & Hỏi bài", shortLabel: "Thư viện", icon: HeartHandshake },
       ...(isAdmin ? [adminItem] : []),
@@ -2027,6 +2053,12 @@ export default function App() {
                 onExamStateChange={setInArenaExam}
                 checkFeature={checkFeature}
               />
+            </div>
+          )}
+
+          {activeTab === "cv7991_bank" && (
+            <div className="pt-3">
+              <Cv7991PartitionWorkspace />
             </div>
           )}
 

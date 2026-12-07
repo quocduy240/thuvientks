@@ -14,6 +14,12 @@ import {
   registerParityAiSolutionAndStudioRoutes,
   type ParityAiAndStudioStore,
 } from "./src/infrastructure/cloudflare/aiSolutionAndStudioExpress";
+import { createCv7991HonoApp } from "./src/modules/cv7991/cv7991HonoApp";
+import {
+  createDefaultCv7991ParityStore,
+  createParityCv7991Bindings,
+  type Cv7991ParityStoreData,
+} from "./src/modules/cv7991/parityEnv";
 import {
   AI_GUARDRAIL_SYSTEM_RULE,
   isSafeHttpOrRelativeUrl,
@@ -254,6 +260,7 @@ interface EdgeParityStore {
   }>;
   canonicalLibrary?: ParityLibraryStore;
   aiStudioParity?: ParityAiAndStudioStore;
+  cv7991Parity?: Cv7991ParityStoreData;
   featureConfig?: FeatureEntitlementConfig;
   registeredMembers?: Record<
     string,
@@ -353,6 +360,7 @@ function loadEdgeStore(): EdgeParityStore {
         batches: [],
         bootstrapped: false,
       },
+      cv7991Parity: parsed.cv7991Parity || createDefaultCv7991ParityStore(),
       featureConfig: normalizeFeatureEntitlementConfig(parsed.featureConfig),
       registeredMembers: parsed.registeredMembers || {},
     };
@@ -540,6 +548,100 @@ async function startServer() {
 
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true, service: "toankhaisang-platform", timestamp: new Date().toISOString() });
+  });
+
+  // ===========================================================================
+  // CV 7991 EXAM MATRIX BANK (Hono Parity Router backed by D1/KV/R2 Parity Store)
+  // ===========================================================================
+  const cv7991Hono = createCv7991HonoApp();
+  const cv7991Bindings = createParityCv7991Bindings({
+    getStore: () => {
+      if (!edgeStore.cv7991Parity) {
+        edgeStore.cv7991Parity = createDefaultCv7991ParityStore();
+      }
+      return edgeStore.cv7991Parity;
+    },
+    persistStore: () => saveEdgeStore(edgeStore),
+    r2MirrorDir: R2_MIRROR_DIR,
+    adminToken: process.env.ADMIN_TOKEN,
+  });
+
+  app.use(async (req, res, next) => {
+    const p = req.path;
+    const isCv7991 =
+      p === "/api/cv7991/health" ||
+      p.startsWith("/api/cv7991/") ||
+      p === "/api/categories" ||
+      p === "/api/exams" ||
+      p.startsWith("/api/exams/") ||
+      p === "/api/blueprints" ||
+      p.startsWith("/api/matrix/") ||
+      p.startsWith("/api/admin/");
+
+    if (!isCv7991) {
+      next();
+      return;
+    }
+
+    if (p === "/api/matrix/templates" && req.method === "POST") {
+      const tokenCheck = checkLocalAdminToken(req);
+      const user = tokenCheck.valid ? null : await verifyBearerUser(req.headers.authorization);
+      if (!tokenCheck.valid && !user) {
+        res.status(401).json({
+          ok: false,
+          error: "Vui lòng đăng nhập Google hoặc xác thực Admin trước khi lưu mẫu ma trận.",
+        });
+        return;
+      }
+    }
+
+    try {
+      const protocol = req.protocol || "http";
+      const host = req.get("host") || `localhost:${PORT}`;
+      const fullUrl = `${protocol}://${host}${req.originalUrl}`;
+      const headers = new Headers();
+      for (const [key, val] of Object.entries(req.headers)) {
+        if (typeof val === "string") headers.set(key, val);
+        else if (Array.isArray(val)) headers.set(key, val.join(", "));
+      }
+
+      let bodyInit: string | Uint8Array | undefined;
+      if (req.method !== "GET" && req.method !== "HEAD") {
+        const ct = String(req.headers["content-type"] || "");
+        if (ct.includes("application/json") && req.body !== undefined) {
+          bodyInit = JSON.stringify(req.body);
+        } else {
+          const chunks: Buffer[] = [];
+          await new Promise<void>((resolve, reject) => {
+            req.on("data", (chunk: Buffer) => chunks.push(chunk));
+            req.on("end", () => resolve());
+            req.on("error", reject);
+          });
+          if (chunks.length > 0) {
+            bodyInit = new Uint8Array(Buffer.concat(chunks));
+          }
+        }
+      }
+
+      const webReq = new Request(fullUrl, {
+        method: req.method,
+        headers,
+        body: bodyInit as BodyInit | undefined,
+      });
+
+      cv7991Bindings.ADMIN_TOKEN = process.env.ADMIN_TOKEN;
+      const webRes = await cv7991Hono.fetch(webReq, cv7991Bindings);
+      res.status(webRes.status);
+      webRes.headers.forEach((value, key) => {
+        if (key.toLowerCase() !== "transfer-encoding") {
+          res.setHeader(key, value);
+        }
+      });
+      const arrBuf = await webRes.arrayBuffer();
+      res.send(Buffer.from(arrBuf));
+    } catch (err) {
+      next(err);
+    }
   });
 
   // ===========================================================================
