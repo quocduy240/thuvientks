@@ -872,7 +872,7 @@ export function buildMeetExamQrFigureDataUrl(params: {
     params.originUrl ||
     (typeof window !== 'undefined' && window.location?.origin
       ? window.location.origin
-      : 'https://toankhaisang.app');
+      : 'https://thuvien.toankhaisang.app');
   const meetExamUrl = `${baseOrigin}/?embed=google-meet&view=exam&room=${encodeURIComponent(safeRoom)}`;
   const qrDataUrl = buildQrSvgDataUrl(meetExamUrl, '#0F2D52', '#FFFFFF');
   return { dataUrl: qrDataUrl, meetExamUrl };

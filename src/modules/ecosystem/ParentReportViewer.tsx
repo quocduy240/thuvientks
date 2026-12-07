@@ -326,7 +326,7 @@ export const ParentReportViewer: React.FC<ParentReportViewerProps> = ({
 
           <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-[11px] text-slate-500">
             <span>Mã phiếu: {report.id}</span>
-            <span>toankhaisang.app · Kênh liên lạc Phụ huynh &amp; Nhà trường</span>
+            <span>thuvien.toankhaisang.app · Kênh liên lạc Phụ huynh &amp; Nhà trường</span>
           </footer>
         </article>
       </div>

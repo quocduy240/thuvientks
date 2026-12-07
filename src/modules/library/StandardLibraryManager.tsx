@@ -52,6 +52,7 @@ import {
 import { MathRenderer } from "../vinatest/MathRenderer";
 import { downloadExamAsWordFile } from "../vinatest/vinatest-importer";
 import type { DifficultyLevel, MultipleChoiceQuestion } from "../vinatest/vinatest-types";
+import { UniversalExamImporterModal } from "../../components/UniversalExamImporterModal";
 
 export interface StandardLibraryManagerProps {
   uid: string | null;
@@ -117,6 +118,7 @@ export const StandardLibraryManager: React.FC<StandardLibraryManagerProps> = ({
   const [editingQuestion, setEditingQuestion] = useState<CanonicalQuestionRecord | null>(null);
   const [editingExam, setEditingExam] = useState<CanonicalExamRecord | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
+  const [showUniversalModal, setShowUniversalModal] = useState(false);
 
   // Legacy importer state
   const [importFormat, setImportFormat] = useState<LegacyImportFormat>("auto");
@@ -435,6 +437,14 @@ export const StandardLibraryManager: React.FC<StandardLibraryManagerProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
+              onClick={() => setShowUniversalModal(true)}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-emerald-800 cursor-pointer"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              <span>Nhập Azota / Word / QTI</span>
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 void loadStats();
                 if (subTab === "browse_exams") void loadExams();
@@ -455,6 +465,21 @@ export const StandardLibraryManager: React.FC<StandardLibraryManagerProps> = ({
             </a>
           </div>
         </div>
+
+        <UniversalExamImporterModal
+          open={showUniversalModal}
+          onClose={() => setShowUniversalModal(false)}
+          uid={uid}
+          onRequireSignIn={onRequireSignIn}
+          onImportedSuccess={(sum) => {
+            setNotice({
+              type: "ok",
+              text: `Đã nhập "${sum.title}": thêm ${sum.addedCount} câu, cập nhật ${sum.updatedCount} câu, bỏ qua ${sum.skippedCount} câu trùng.`,
+            });
+            void loadStats();
+            void loadExams();
+          }}
+        />
 
         {/* 4-column quantitative summary */}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">

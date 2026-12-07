@@ -445,7 +445,7 @@ export const ToanKhaiSangCatalogBrowser: React.FC<ToanKhaiSangCatalogBrowserProp
 
   async function handleCopyUrl(item: CatalogDisplayItem) {
     try {
-      const origin = typeof window !== "undefined" ? window.location.origin : "https://toankhaisang.app";
+      const origin = typeof window !== "undefined" ? window.location.origin : "https://thuvien.toankhaisang.app";
       await navigator.clipboard.writeText(`${origin}/?exam=${encodeURIComponent(item.slug)}`);
       setCopiedSlug(item.slug);
       setTimeout(() => setCopiedSlug(null), 1800);

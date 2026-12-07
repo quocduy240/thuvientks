@@ -216,6 +216,19 @@ export interface LessonPlanQuickQuizSeed {
   explanation: string;
 }
 
+export interface LessonInteractiveEmbed {
+  id: string;
+  kind: "mafs_2d" | "three_3d";
+  title: string;
+  caption: string;
+  mafsExpression?: string;
+  mafsSecondExpression?: string;
+  mafsDomain?: [number, number];
+  spatialPreset?: "pyramid_regular" | "pyramid_right" | "prism_right" | "cone" | "cylinder" | "sphere";
+  spatialHeight?: number;
+  spatialBaseSize?: number;
+}
+
 export interface LessonPlan5512 {
   id: string;
   authorUid: string;
@@ -239,6 +252,9 @@ export interface LessonPlan5512 {
   };
   homework: string;
   quickQuizSeeds: LessonPlanQuickQuizSeed[];
+  interactiveEmbeds?: LessonInteractiveEmbed[];
+  quickQuizExamId?: string;
+  quickQuizAccessCode?: string;
   googleDocUrl?: string;
   googleSlidesUrl?: string;
   shareSlug?: string;

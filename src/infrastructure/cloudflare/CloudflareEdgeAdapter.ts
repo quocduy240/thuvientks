@@ -180,6 +180,11 @@ export const lessonPlanAndReportGateway: ILessonPlanAndReportGateway = {
       quickQuizSeeds: Array.isArray(raw.quickQuizSeeds)
         ? (raw.quickQuizSeeds as LessonPlan5512["quickQuizSeeds"])
         : [],
+      interactiveEmbeds: Array.isArray(raw.interactiveEmbeds)
+        ? (raw.interactiveEmbeds as LessonPlan5512["interactiveEmbeds"])
+        : [],
+      quickQuizExamId: raw.quickQuizExamId ? String(raw.quickQuizExamId) : undefined,
+      quickQuizAccessCode: raw.quickQuizAccessCode ? String(raw.quickQuizAccessCode) : undefined,
       cached: Boolean(raw.cached),
       model: raw.model ? String(raw.model) : undefined,
       createdAt: now,

@@ -13,6 +13,22 @@ import {
   sanitizePromptText,
   wrapUntrustedBlock,
 } from "../../core/ai-security";
+import {
+  computeContentHash,
+  normalizeExternalExam,
+  type CognitiveLevel,
+  type MoetQuestionType,
+  type NormalizedQuestionV2,
+  type SupportedImportPlatform,
+} from "../../core/universal-exam-importer";
+import {
+  assembleQuestionsFromMatrix,
+  generateShuffledExamVariants,
+  gradeMoetSubmission,
+  type GeneratedExamVariant,
+  type MoetMatrixBlueprint,
+} from "../../core/moet-matrix-engine";
+import { slugifyVietnamese } from "../../core/library-normalizer";
 import type {
   AiAlternativeSolutionMethod,
   AiQuestionSolutionRecord,
@@ -29,6 +45,8 @@ export interface ParityAiAndStudioStore {
   aiRuns?: AiSolverRunRecord[];
   examTemplates?: Array<Record<string, unknown>>;
   printTemplates?: Array<Record<string, unknown>>;
+  examMatrices?: Array<Record<string, unknown>>;
+  externalQuestionSources?: Array<Record<string, unknown>>;
   examAssignments?: Array<Record<string, unknown>>;
   examSubmissions?: Array<Record<string, unknown>>;
 }
@@ -83,6 +101,8 @@ export function registerParityAiSolutionAndStudioRoutes(params: {
     if (!st.aiRuns) st.aiRuns = [];
     if (!st.examTemplates) st.examTemplates = [];
     if (!st.printTemplates) st.printTemplates = [];
+    if (!st.examMatrices) st.examMatrices = [];
+    if (!st.externalQuestionSources) st.externalQuestionSources = [];
     if (!st.examAssignments) st.examAssignments = [];
     if (!st.examSubmissions) st.examSubmissions = [];
     return st;
@@ -573,5 +593,671 @@ export function registerParityAiSolutionAndStudioRoutes(params: {
     st.examSubmissions = [next, ...(st.examSubmissions || [])].slice(0, 100);
     saveStore();
     res.status(201).json({ ok: true, id, submission: next });
+  });
+
+  // 4. On-Demand Priority AI Solver (/api/cf/ai-library/solve-now)
+  app.post("/api/cf/ai-library/solve-now", async (req, res) => {
+    const user = await verifyUser(req.headers.authorization);
+    const st = ensureStudioDefaults();
+    const lib = getLibraryStore();
+    const body = (req.body || {}) as {
+      questionId?: string;
+      examId?: string;
+      assignmentAccessCode?: string;
+      content?: string;
+      format?: string;
+      options?: Array<{ id?: string; text?: string }>;
+      statements?: Array<{ id?: string; text?: string }>;
+      teacherAnswerKey?: string;
+      grade?: number;
+      topic?: string;
+      forceRefresh?: boolean;
+    };
+
+    const qId = String(body.questionId || "").trim();
+    if (!user && !isAdminTokenOrUser(req, user)) {
+      const code = String(body.assignmentAccessCode || "").trim().toUpperCase();
+      const validRoom = (st.examAssignments || []).some(
+        (a) => String(a.accessCode || "").toUpperCase() === code,
+      );
+      if (!code || !validRoom) {
+        res.status(401).json({ error: "Yêu cầu đăng nhập hoặc mã phòng thi hợp lệ." });
+        return;
+      }
+    }
+
+    if (qId && !body.forceRefresh && st.aiSolutions?.[qId]) {
+      res.json({ ok: true, solution: st.aiSolutions[qId], cached: true });
+      return;
+    }
+
+    const qInLib = qId ? lib.questions.find((q) => q.id === qId) : undefined;
+    const stem = String(body.content || qInLib?.content || "").trim();
+    if (!stem) {
+      res.status(404).json({ error: "Không tìm thấy nội dung câu hỏi để giải." });
+      return;
+    }
+
+    const cfg = st.aiSolverConfig!;
+    const dateKey = todayDateKey();
+    const usedToday = st.aiQuotaByDate?.[dateKey] || 0;
+    if (usedToday >= cfg.dailyFreeQuotaCap) {
+      res.status(429).json({ error: "Đã đạt giới hạn Free Quota AI Solver hôm nay." });
+      return;
+    }
+
+    try {
+      const ai = getAiClient();
+      const opts = body.options || qInLib?.options || [];
+      const stmts = body.statements || qInLib?.statements || [];
+      const optBlock =
+        opts.length > 0
+          ? `Lựa chọn:\n${opts.map((o) => `- ${o.id}: ${o.text}`).join("\n")}`
+          : stmts.length > 0
+            ? `Mệnh đề Đ/S:\n${stmts.map((s) => `- ${s.id}: ${s.text}`).join("\n")}`
+            : "";
+
+      const resp = await ai.models.generateContent({
+        model: cfg.primaryModel,
+        contents: `Giải độc lập câu hỏi sau và trả về JSON { "aiAnswerKey": string, "solutionMarkdown": string }.\n${wrapUntrustedBlock("question", stem, 2200)}\n${optBlock}`,
+        config: {
+          systemInstruction: `Giáo sư Toán Khai Sáng.\n${AI_GUARDRAIL_SYSTEM_RULE}`,
+          responseMimeType: "application/json",
+        },
+      });
+
+      const parsed = sanitizeAiStructuredValue(
+        JSON.parse((resp.text || "{}").trim()) as Record<string, unknown>,
+      );
+      const aiKey = sanitizePromptText(parsed.aiAnswerKey, 100) || body.teacherAnswerKey || "A";
+      const solMd = sanitizePromptText(parsed.solutionMarkdown, 5000) || "Đang cập nhật lời giải.";
+
+      st.aiQuotaByDate![dateKey] = usedToday + 1;
+      const resolvedQId = qId || `ondemand_${computeContentHash(stem, "mcq")}`;
+      const teacherKey = String(body.teacherAnswerKey || qInLib?.correctOptionId || "").trim();
+      const isAligned =
+        !teacherKey ||
+        normalizeComparableKey(aiKey) === normalizeComparableKey(teacherKey) ||
+        normalizeComparableKey(aiKey).startsWith(normalizeComparableKey(teacherKey));
+
+      const record: AiQuestionSolutionRecord = {
+        id: `aisol-${crypto.randomUUID().slice(0, 10)}`,
+        questionId: resolvedQId,
+        examId: body.examId || null,
+        popularityScore: 10,
+        attemptCount: 1,
+        aiAnswerKey: aiKey,
+        teacherAnswerKey: teacherKey,
+        isKeyAligned: isAligned,
+        solutionMarkdown: solMd,
+        alternativeMethods: [],
+        modelUsed: cfg.primaryModel,
+        revisionNumber: 1,
+        r2ObjectKey: `ai-solutions/ondemand/${resolvedQId}.json`,
+        quotaDate: dateKey,
+        lastSolvedAt: new Date().toISOString(),
+      };
+      st.aiSolutions![resolvedQId] = record;
+      saveStore();
+      res.json({
+        ok: true,
+        solution: record,
+        cached: false,
+        quotaRemaining: Math.max(0, cfg.dailyFreeQuotaCap - (usedToday + 1)),
+      });
+    } catch (err) {
+      res.status(502).json({ error: err instanceof Error ? err.message : "Lỗi AI Solver." });
+    }
+  });
+
+  // 5. Universal Importer Parity (/api/cf/library/preview-import & commit-import)
+  app.post("/api/cf/library/preview-import", async (req, res) => {
+    const user = await verifyUser(req.headers.authorization);
+    if (!user && !isAdminTokenOrUser(req, user)) {
+      res.status(401).json({ error: "Yêu cầu đăng nhập." });
+      return;
+    }
+    const lib = getLibraryStore();
+    const body = (req.body || {}) as {
+      content?: string;
+      platformHint?: SupportedImportPlatform;
+      title?: string;
+      grade?: string;
+      subject?: string;
+      durationMinutes?: number;
+    };
+    const parsed = normalizeExternalExam({
+      content: String(body.content || ""),
+      platformHint: body.platformHint,
+      title: body.title,
+      grade: body.grade,
+      subject: body.subject,
+      durationMinutes: body.durationMinutes,
+    });
+    const byHash = new Map(lib.questions.map((q) => [q.contentHash, q.id]));
+    const items = parsed.questions.map((q) => ({
+      ...q,
+      isDuplicate: byHash.has(q.contentHash),
+      existingQuestionId: byHash.get(q.contentHash) || null,
+    }));
+    res.json({
+      ok: true,
+      result: { ...parsed, questions: items },
+      duplicateCount: items.filter((i) => i.isDuplicate).length,
+      newCount: items.filter((i) => !i.isDuplicate).length,
+    });
+  });
+
+  app.post("/api/cf/library/commit-import", async (req, res) => {
+    const user = await verifyUser(req.headers.authorization);
+    if (!user && !isAdminTokenOrUser(req, user)) {
+      res.status(401).json({ error: "Yêu cầu đăng nhập." });
+      return;
+    }
+    const lib = getLibraryStore();
+    const st = ensureStudioDefaults();
+    const body = (req.body || {}) as {
+      title?: string;
+      grade?: string;
+      subject?: string;
+      durationMinutes?: number;
+      platform?: SupportedImportPlatform;
+      questions?: NormalizedQuestionV2[];
+      duplicateStrategy?: "skip" | "overwrite";
+      createExamRecord?: boolean;
+    };
+    const incoming = Array.isArray(body.questions) ? body.questions : [];
+    const strategy = body.duplicateStrategy === "overwrite" ? "overwrite" : "skip";
+    const batchId = `uimp-${crypto.randomUUID().slice(0, 10)}`;
+    const now = new Date().toISOString();
+    const gradeNum = Number(String(body.grade || "12").replace(/\D/g, "")) || 12;
+    const examId = body.createExamRecord !== false ? `ex-imp-${crypto.randomUUID().slice(0, 8)}` : null;
+
+    let addedCount = 0;
+    let updatedCount = 0;
+    let skippedCount = 0;
+    const questionIds: string[] = [];
+
+    if (examId) {
+      lib.exams.unshift({
+        id: examId,
+        slug: slugifyVietnamese(body.title || batchId),
+        schemaVersion: "tks.library.v2",
+        contentHash: computeContentHash(body.title || batchId, "mcq"),
+        tenantId: "tks-national",
+        visibilityScope: "federated_global",
+        approvalStatus: "approved",
+        authorUid: user?.uid || "admin",
+        authorName: user?.name || "Giáo viên TKS",
+        title: String(body.title || "Đề thi nhập đa nền tảng"),
+        description: "",
+        stage: gradeNum >= 10 ? "high" : gradeNum >= 6 ? "middle" : "primary",
+        grade: gradeNum,
+        subjectId: "math",
+        curriculum: "GDPT_2018",
+        purposeCode: "OTHER",
+        purposeLabel: "Đề nhập đa nền tảng",
+        sourceType: "legacy_import",
+        originSource:
+          body.platform === "azota_docx"
+            ? "azota"
+            : body.platform === "word_markup"
+              ? "word_text"
+              : "tks_v2",
+        durationMinutes: Number(body.durationMinutes || 90),
+        questionIds: [],
+        partSummary: {
+          mcq: incoming.filter((q) => q.questionType === "mcq").length,
+          trueFalse: incoming.filter((q) => q.questionType === "true_false").length,
+          shortAnswer: incoming.filter((q) => q.questionType === "short_answer").length,
+          essay: incoming.filter((q) => q.questionType === "essay").length,
+          total: incoming.length,
+        },
+        tags: [],
+        attemptCount: 0,
+        version: 1,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+
+    for (let idx = 0; idx < incoming.length; idx++) {
+      const q = incoming[idx];
+      const hash = q.contentHash || computeContentHash(q.stem, q.questionType);
+      const existing = lib.questions.find((ex) => ex.contentHash === hash);
+      const diff =
+        q.cognitiveLevel === "NB"
+          ? "nhan_biet"
+          : q.cognitiveLevel === "VD"
+            ? "van_dung"
+            : q.cognitiveLevel === "VDC"
+              ? "van_dung_cao"
+              : "thong_hieu";
+
+      let finalId = existing?.id || `q-${crypto.randomUUID().slice(0, 10)}`;
+      if (existing && strategy === "skip") {
+        skippedCount++;
+      } else if (existing && strategy === "overwrite") {
+        updatedCount++;
+        existing.content = q.stem;
+        existing.explanation = q.solutionMarkdown || existing.explanation;
+        existing.taxonomy.chapterTitle = q.chapter || existing.taxonomy.chapterTitle;
+        existing.difficulty = diff;
+        existing.updatedAt = now;
+      } else {
+        addedCount++;
+        lib.questions.unshift({
+          id: finalId,
+          schemaVersion: "tks.library.v2",
+          contentHash: hash,
+          legacyId: q.uid,
+          tenantId: "tks-national",
+          visibilityScope: "federated_global",
+          approvalStatus: "approved",
+          authorUid: user?.uid || "admin",
+          authorName: user?.name || "Giáo viên TKS",
+          curriculum: "GDPT_2018",
+          taxonomy: {
+            stage: gradeNum >= 10 ? "high" : gradeNum >= 6 ? "middle" : "primary",
+            grade: gradeNum,
+            subjectId: "math",
+            chapterTitle: q.chapter || "Tổng hợp",
+            topicTitle: q.topic || q.chapter || "Tổng hợp",
+            microSkill: "",
+            tags: [],
+          },
+          format: q.questionType,
+          questionType: "calculation",
+          difficulty: diff,
+          content: q.stem,
+          options: q.options?.map((o) => ({ id: o.id as "A" | "B" | "C" | "D", text: o.text })),
+          correctOptionId:
+            q.questionType === "mcq"
+              ? ((q.correctAnswer?.trim().toUpperCase().slice(0, 1) || "A") as "A" | "B" | "C" | "D")
+              : undefined,
+          statements: q.statements?.map((s) => ({
+            id: s.id,
+            text: s.text,
+            isTrue: s.isCorrect,
+          })),
+          shortAnswerValue: q.questionType === "short_answer" ? q.correctAnswer : undefined,
+          explanation: q.solutionMarkdown || "",
+          mediaUrls: [],
+          originSource:
+            body.platform === "azota_docx"
+              ? "azota"
+              : body.platform === "word_markup"
+                ? "word_text"
+                : "tks_v2",
+          usageCount: 0,
+          version: 1,
+          createdAt: now,
+          updatedAt: now,
+        });
+        st.externalQuestionSources!.push({
+          id: `eqs-${crypto.randomUUID().slice(0, 10)}`,
+          questionId: finalId,
+          platform: q.sourcePlatform || body.platform || "word_markup",
+          sourceHash: hash,
+          importedAt: now,
+        });
+      }
+      questionIds.push(finalId);
+      if (examId) {
+        lib.links.push({
+          examId,
+          questionId: finalId,
+          sortOrder: idx + 1,
+          partGroup: q.questionType === "mcq" ? 1 : q.questionType === "true_false" ? 2 : q.questionType === "short_answer" ? 3 : 4,
+          points: q.points || 0.25,
+        });
+        const exObj = lib.exams.find((e) => e.id === examId);
+        if (exObj && Array.isArray(exObj.questionIds)) exObj.questionIds.push(finalId);
+      }
+    }
+
+    saveStore();
+    res.status(201).json({ ok: true, batchId, examId, addedCount, updatedCount, skippedCount, questionIds });
+  });
+
+  // 6. MOET Matrix Builder, Online Room & Analytics Parity
+  app.get("/api/exam-studio/matrices", (_req, res) => {
+    const st = ensureStudioDefaults();
+    res.json({ ok: true, matrices: st.examMatrices || [] });
+  });
+
+  app.post("/api/exam-studio/matrix/build-and-publish", async (req, res) => {
+    const user = await verifyUser(req.headers.authorization);
+    if (!user && !isAdminTokenOrUser(req, user)) {
+      res.status(403).json({ error: "Chỉ Giáo viên hoặc Quản trị viên mới được thao tác ma trận." });
+      return;
+    }
+    const lib = getLibraryStore();
+    const st = ensureStudioDefaults();
+    const body = (req.body || {}) as {
+      action?: "assemble_only" | "publish";
+      matrix?: MoetMatrixBlueprint;
+      selectedQuestions?: NormalizedQuestionV2[];
+      extraPool?: NormalizedQuestionV2[];
+      autoGenerateMissingWithAi?: boolean;
+      variantCodes?: string[];
+      shuffleMode?: "full" | "keep_parts" | "none";
+      allowGuestRoster?: boolean;
+      antiCheat?: { blockCopy?: boolean; trackTabSwitch?: boolean };
+    };
+    const matrix: MoetMatrixBlueprint = body.matrix || {
+      id: `mtx-${crypto.randomUUID().slice(0, 8)}`,
+      title: "Đề kiểm tra Ma trận GDPT 2018",
+      grade: "12",
+      subject: "Toán học",
+      durationMinutes: 90,
+      totalPoints: 10.0,
+      cells: [],
+    };
+    const matrixId = matrix.id || `mtx-${crypto.randomUUID().slice(0, 8)}`;
+
+    let selectedQuestions: NormalizedQuestionV2[] = Array.isArray(body.selectedQuestions)
+      ? body.selectedQuestions
+      : [];
+    let missingCells: ReturnType<typeof assembleQuestionsFromMatrix>["missingCells"] = [];
+    let aiGeneratedCount = 0;
+
+    if (selectedQuestions.length === 0 && matrix.cells.length > 0) {
+      const libPool: NormalizedQuestionV2[] = lib.questions.map((q, idx) => ({
+        uid: q.id,
+        orderIndex: idx + 1,
+        questionType: (q.format as MoetQuestionType) || "mcq",
+        stem: q.content,
+        options: q.options?.map((o) => ({
+          id: o.id,
+          text: o.text,
+          isCorrect: o.id === q.correctOptionId,
+        })),
+        statements: q.statements?.map((s) => ({
+          id: s.id as "a" | "b" | "c" | "d",
+          text: s.text,
+          isCorrect: Boolean(s.isTrue),
+        })),
+        correctAnswer:
+          q.format === "true_false"
+            ? (q.statements || []).map((s) => (s.isTrue ? "Đ" : "S")).join("-")
+            : q.format === "short_answer"
+              ? String(q.shortAnswerValue || "")
+              : String(q.correctOptionId || "A"),
+        solutionMarkdown: q.explanation,
+        grade: String(q.taxonomy.grade || matrix.grade),
+        subject: matrix.subject,
+        chapter: q.taxonomy.chapterTitle || "Tổng hợp",
+        topic: q.taxonomy.topicTitle || "Tổng hợp",
+        cognitiveLevel:
+          q.difficulty === "nhan_biet"
+            ? "NB"
+            : q.difficulty === "van_dung"
+              ? "VD"
+              : q.difficulty === "van_dung_cao"
+                ? "VDC"
+                : "TH",
+        points: q.format === "mcq" ? 0.25 : q.format === "true_false" ? 1.0 : q.format === "short_answer" ? 0.5 : 1.0,
+        sourcePlatform: "tks_json_v2",
+        contentHash: q.contentHash,
+      }));
+      const assembled = assembleQuestionsFromMatrix(matrix, [...(body.extraPool || []), ...libPool]);
+      selectedQuestions = assembled.selectedQuestions;
+      missingCells = assembled.missingCells;
+
+      if (body.autoGenerateMissingWithAi && missingCells.length > 0) {
+        try {
+          const ai = getAiClient();
+          const specsText = missingCells
+            .slice(0, 6)
+            .map(
+              (m, i) =>
+                `${i + 1}. Số lượng ${m.missingCount} câu | Dạng: ${m.cell.questionType} | Mức độ: ${m.cell.cognitiveLevel} | Điểm: ${m.cell.pointsPerQuestion} | ${wrapUntrustedBlock("topic", m.cell.chapter, 120)}`,
+            )
+            .join("\n");
+          const resp = await ai.models.generateContent({
+            model: "gemini-3.1-flash-lite",
+            contents: `Sinh câu hỏi cho ma trận Toán:\n${specsText}\nTrả về JSON { "questions": [{ "questionType": string, "cognitiveLevel": string, "chapter": string, "stem": string, "options": [{"id":"A","text":string}], "statements": [{"id":"a","text":string,"isCorrect":boolean}], "correctAnswer": string, "solutionMarkdown": string, "points": number }] }`,
+            config: {
+              systemInstruction: AI_GUARDRAIL_SYSTEM_RULE,
+              responseMimeType: "application/json",
+            },
+          });
+          const parsedAi = sanitizeAiStructuredValue(JSON.parse((resp.text || "{}").trim()) as { questions?: Array<Record<string, unknown>> });
+          for (const rawQ of parsedAi.questions || []) {
+            const stem = String(rawQ.stem || "").trim();
+            if (!stem) continue;
+            const qType = (String(rawQ.questionType || "mcq") as MoetQuestionType) || "mcq";
+            selectedQuestions.push({
+              uid: `q-ai-${crypto.randomUUID().slice(0, 8)}`,
+              orderIndex: selectedQuestions.length + 1,
+              questionType: qType,
+              stem,
+              options: Array.isArray(rawQ.options) ? (rawQ.options as Array<{ id: string; text: string }>) : undefined,
+              statements: Array.isArray(rawQ.statements) ? (rawQ.statements as Array<{ id: "a"|"b"|"c"|"d"; text: string; isCorrect: boolean }>) : undefined,
+              correctAnswer: String(rawQ.correctAnswer || "A"),
+              solutionMarkdown: String(rawQ.solutionMarkdown || ""),
+              grade: matrix.grade,
+              subject: matrix.subject,
+              chapter: String(rawQ.chapter || "Tổng hợp"),
+              topic: String(rawQ.chapter || "AI Fill"),
+              cognitiveLevel: (String(rawQ.cognitiveLevel || "TH") as CognitiveLevel) || "TH",
+              points: Number(rawQ.points) > 0 ? Number(rawQ.points) : 0.25,
+              sourcePlatform: "tks_json_v2",
+              contentHash: computeContentHash(stem, qType),
+            });
+            aiGeneratedCount++;
+          }
+          if (aiGeneratedCount > 0) missingCells = [];
+        } catch {
+          // Keep missingCells if Gemini offline
+        }
+      }
+    }
+
+    if (body.action === "assemble_only") {
+      res.json({
+        ok: true,
+        matrixId,
+        selectedQuestions,
+        missingCells,
+        aiGeneratedCount,
+        totalMatchedPoints: Number(selectedQuestions.reduce((a, b) => a + (b.points || 0), 0).toFixed(2)),
+      });
+      return;
+    }
+
+    const now = new Date().toISOString();
+    st.examMatrices = [
+      { ...matrix, id: matrixId, aiFilledCount: aiGeneratedCount, updatedAt: now },
+      ...(st.examMatrices || []).filter((m) => m.id !== matrixId),
+    ];
+
+    const variantCodes = body.variantCodes?.length ? body.variantCodes : ["101", "102", "103", "104"];
+    const variants = generateShuffledExamVariants(selectedQuestions, variantCodes, body.shuffleMode || "full", matrixId);
+    const assignmentId = `asg-${crypto.randomUUID().slice(0, 8)}`;
+    const accessCode = crypto.randomBytes(3).toString("hex").toUpperCase();
+
+    st.examAssignments = [
+      {
+        id: assignmentId,
+        accessCode,
+        matrixId,
+        title: matrix.title,
+        teacherName: user?.name || "Giáo viên TKS",
+        durationMinutes: matrix.durationMinutes,
+        allowGuestRoster: body.allowGuestRoster !== false,
+        antiCheat: body.antiCheat || { blockCopy: true, trackTabSwitch: true },
+        variants,
+        createdAt: now,
+      },
+      ...(st.examAssignments || []),
+    ];
+    saveStore();
+
+    res.status(201).json({
+      ok: true,
+      assignmentId,
+      accessCode,
+      shareUrl: `https://thuvien.toankhaisang.app/?exam=${accessCode}`,
+      matrixId,
+      variants,
+      aiGeneratedCount,
+    });
+  });
+
+  app.get("/api/exam-studio/room/:accessCode", (req, res) => {
+    const st = ensureStudioDefaults();
+    const code = String(req.params.accessCode || "").trim().toUpperCase();
+    const asg = (st.examAssignments || []).find(
+      (a) => String(a.accessCode || "").toUpperCase() === code || String(a.id || "").toUpperCase() === code,
+    );
+    if (!asg) {
+      res.status(404).json({ error: "Không tìm thấy phòng thi với mã này." });
+      return;
+    }
+    const variants = (Array.isArray(asg.variants) ? asg.variants : []) as GeneratedExamVariant[];
+    const reqVar = typeof req.query.variant === "string" ? req.query.variant : "";
+    const chosen = (reqVar ? variants.find((v) => v.variantCode === reqVar) : null) || variants[0] || null;
+    res.json({
+      ok: true,
+      room: {
+        id: String(asg.id),
+        accessCode: String(asg.accessCode || code),
+        title: String(asg.title),
+        teacherName: String(asg.teacherName || "Giáo viên TKS"),
+        durationMinutes: Number(asg.durationMinutes || 90),
+        allowGuestRoster: asg.allowGuestRoster !== false,
+        antiCheat: asg.antiCheat || { blockCopy: true, trackTabSwitch: true },
+        availableVariantCodes: variants.map((v) => v.variantCode),
+        variant: chosen
+          ? {
+              variantCode: chosen.variantCode,
+              questions: chosen.questions.map((q) => ({
+                uid: q.uid,
+                originalQuestionId: q.originalQuestionId,
+                orderIndex: q.orderIndex,
+                questionType: q.questionType,
+                stem: q.stem,
+                options: q.options?.map((o) => ({ id: o.id, text: o.text })),
+                statements: q.statements?.map((s) => ({ id: s.id, text: s.text })),
+                chapter: q.chapter,
+                topic: q.topic,
+                cognitiveLevel: q.cognitiveLevel,
+                points: q.points,
+              })),
+            }
+          : null,
+      },
+    });
+  });
+
+  app.post("/api/exam-studio/room/:accessCode/submit", (req, res) => {
+    const st = ensureStudioDefaults();
+    const code = String(req.params.accessCode || "").trim().toUpperCase();
+    const asg = (st.examAssignments || []).find(
+      (a) => String(a.accessCode || "").toUpperCase() === code || String(a.id || "").toUpperCase() === code,
+    );
+    if (!asg) {
+      res.status(404).json({ error: "Phòng thi không tồn tại." });
+      return;
+    }
+    const body = (req.body || {}) as {
+      studentName?: string;
+      studentClass?: string;
+      variantCode?: string;
+      answers?: Record<string, unknown>;
+      tabSwitchCount?: number;
+      timeSpentSeconds?: number;
+      idempotencyKey?: string;
+    };
+    const variants = (Array.isArray(asg.variants) ? asg.variants : []) as GeneratedExamVariant[];
+    const chosen = variants.find((v) => v.variantCode === body.variantCode) || variants[0] || null;
+    const graded = chosen
+      ? gradeMoetSubmission(chosen.questions, body.answers || {})
+      : { score10: 0, totalEarned: 0, totalPossible: 10, details: [] };
+    const subId = body.idempotencyKey || `sub-${crypto.randomUUID().slice(0, 8)}`;
+    const now = new Date().toISOString();
+    st.examSubmissions = [
+      {
+        id: subId,
+        assignmentId: asg.id,
+        studentName: sanitizePromptText(body.studentName || "Học sinh", 100),
+        studentClass: sanitizePromptText(body.studentClass || "", 40),
+        variantCode: chosen?.variantCode || "101",
+        score10: graded.score10,
+        tabSwitchCount: Number(body.tabSwitchCount || 0),
+        timeSpentSeconds: Number(body.timeSpentSeconds || 0),
+        details: graded.details,
+        submittedAt: now,
+      },
+      ...(st.examSubmissions || []).filter((s) => s.id !== subId),
+    ];
+    saveStore();
+    res.status(201).json({ ok: true, submissionId: subId, submittedAt: now, ...graded });
+  });
+
+  app.get("/api/exam-studio/assignments/:code/matrix-analytics", (req, res) => {
+    const st = ensureStudioDefaults();
+    const code = String(req.params.code || "").trim().toUpperCase();
+    const asg = (st.examAssignments || []).find(
+      (a) => String(a.accessCode || "").toUpperCase() === code || String(a.id || "").toUpperCase() === code,
+    );
+    if (!asg) {
+      res.status(404).json({ error: "Không tìm thấy bài thi." });
+      return;
+    }
+    const variants = (Array.isArray(asg.variants) ? asg.variants : []) as GeneratedExamVariant[];
+    const baseQuestions = variants[0]?.questions || [];
+    const subs = (st.examSubmissions || []).filter((s) => s.assignmentId === asg.id);
+    const mtx = (st.examMatrices || []).find((m) => m.id === asg.matrixId);
+
+    const qPerf = baseQuestions.map((q) => {
+      let attempts = 0;
+      let earnedSum = 0;
+      let maxSum = 0;
+      for (const s of subs) {
+        const det = Array.isArray(s.details)
+          ? (s.details as Array<{ questionId: string; earnedPoints: number; maxPoints: number }>).find(
+              (d) => d.questionId === q.uid || d.questionId === q.originalQuestionId,
+            )
+          : undefined;
+        if (det) {
+          attempts++;
+          earnedSum += Number(det.earnedPoints || 0);
+          maxSum += Number(det.maxPoints || 0);
+        }
+      }
+      const accuracyPercent = maxSum > 0 ? Math.round((earnedSum / maxSum) * 100) : 0;
+      return {
+        questionId: q.originalQuestionId || q.uid,
+        chapter: q.chapter,
+        cognitiveLevel: q.cognitiveLevel,
+        questionType: q.questionType,
+        stemPreview: q.stem.slice(0, 120),
+        attempts,
+        accuracyPercent,
+        weakFlag: attempts > 0 && accuracyPercent < 60,
+      };
+    });
+
+    res.json({
+      ok: true,
+      assignment: { id: asg.id, accessCode: asg.accessCode, title: asg.title, createdAt: asg.createdAt },
+      matrixCells: Array.isArray(mtx?.cells) ? mtx.cells : [],
+      summary: {
+        submissionCount: subs.length,
+        avgScore10: subs.length
+          ? Number((subs.reduce((a, b) => a + Number(b.score10 || 0), 0) / subs.length).toFixed(2))
+          : 0,
+        highestScore10: subs.length ? Math.max(...subs.map((s) => Number(s.score10 || 0))) : 0,
+        tabSwitchAlertCount: subs.filter((s) => Number(s.tabSwitchCount || 0) > 0).length,
+      },
+      questionPerformance: qPerf,
+      weakQuestions: baseQuestions.filter((q) =>
+        qPerf.find((p) => p.questionId === (q.originalQuestionId || q.uid))?.weakFlag,
+      ),
+      submissions: subs,
+    });
   });
 }

@@ -144,7 +144,7 @@ export const SocialShareKitModal: React.FC<SocialShareKitModalProps> = ({
   const shareUrlWithUtm = useMemo(() => {
     const base =
       payload?.shareUrl ||
-      (typeof window !== 'undefined' ? window.location.origin : 'https://toankhaisang.app');
+      (typeof window !== 'undefined' ? window.location.origin : 'https://thuvien.toankhaisang.app');
     const utm = encodeURIComponent(
       `${config.socialSharePolicy.referralUtmSource || 'tks_share'}_${activePlatform}`
     );
@@ -293,7 +293,7 @@ export const SocialShareKitModal: React.FC<SocialShareKitModalProps> = ({
     // Brand Header
     ctx.fillStyle = '#F8FAFC';
     ctx.font = `bold ${isPortrait ? 38 : 28}px Georgia, serif`;
-    ctx.fillText('TOÁN HỌC KHAI SÁNG · toankhaisang.app', padX, isPortrait ? 120 : 76);
+    ctx.fillText('TOÁN HỌC KHAI SÁNG · thuvien.toankhaisang.app', padX, isPortrait ? 120 : 76);
 
     ctx.fillStyle = isWeekendHonor ? '#FCD34D' : '#93C5FD';
     ctx.font = `600 ${isPortrait ? 24 : 18}px sans-serif`;

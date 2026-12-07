@@ -1160,7 +1160,7 @@ export const ClassroomEcosystemPanel: React.FC<ClassroomEcosystemPanelProps> = (
     setShowGcShareModal(true);
     setGcShareSelectedIds([]);
     const originUrl =
-      typeof window !== "undefined" ? window.location.origin : "https://toankhaisang.app";
+      typeof window !== "undefined" ? window.location.origin : "https://thuvien.toankhaisang.app";
     setGcShareLinkUrl(`${originUrl}/?embed=eureka_exam`);
     try {
       setGcBusy(true);

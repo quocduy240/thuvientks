@@ -268,7 +268,7 @@ function main() {
   if (process.argv.includes("--execute-d1")) {
     execFileSync(
       "npx",
-      ["wrangler", "d1", "execute", "thuvientoankhaisang-db", "--remote", `--file=${OUT_SQL_PATH}`],
+      ["wrangler", "d1", "execute", "thuvientks-db", "--remote", `--file=${OUT_SQL_PATH}`],
       { stdio: "inherit" },
     );
   }

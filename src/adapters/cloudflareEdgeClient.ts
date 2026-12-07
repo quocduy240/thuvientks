@@ -1063,6 +1063,369 @@ export async function saveAiSolverConfigEdge(
   return data.config;
 }
 
+// =============================================================================
+// UNIVERSAL IMPORTER, ON-DEMAND AI SOLVE-NOW, MOET MATRIX & ONLINE EXAM ROOM
+// =============================================================================
 
+import type {
+  NormalizedExamImportResult,
+  NormalizedQuestionV2,
+  SupportedImportPlatform,
+} from "../core/universal-exam-importer";
+import type {
+  GeneratedExamVariant,
+  MatrixCellSpec,
+  MoetMatrixBlueprint,
+  MoetQuestionGradeDetail,
+} from "../core/moet-matrix-engine";
 
+export interface PreviewImportQuestionItem extends NormalizedQuestionV2 {
+  isDuplicate: boolean;
+  existingQuestionId?: string | null;
+}
 
+export async function solveQuestionNowEdge(input: {
+  questionId?: string;
+  examId?: string;
+  assignmentAccessCode?: string;
+  content?: string;
+  format?: string;
+  options?: Array<{ id?: string; text?: string }>;
+  statements?: Array<{ id?: string; text?: string }>;
+  teacherAnswerKey?: string;
+  grade?: number;
+  topic?: string;
+  forceRefresh?: boolean;
+}): Promise<{ solution: AiQuestionSolutionRecord; cached: boolean; quotaRemaining?: number }> {
+  const res = await fetch(apiUrl("/api/cf/ai-library/solve-now"), {
+    method: "POST",
+    credentials: "same-origin",
+    headers: await authHeaders(false),
+    body: JSON.stringify(input),
+  });
+  const data = (await res.json().catch(() => ({}))) as {
+    ok?: boolean;
+    solution?: AiQuestionSolutionRecord;
+    cached?: boolean;
+    quotaRemaining?: number;
+    error?: string;
+  };
+  if (!res.ok || !data.solution) {
+    throw new Error(data.error || "Không thể gọi AI giải câu hỏi ngay lúc này.");
+  }
+  return {
+    solution: data.solution,
+    cached: Boolean(data.cached),
+    quotaRemaining: data.quotaRemaining,
+  };
+}
+
+export async function previewUniversalImportEdge(input: {
+  content: string;
+  platformHint?: SupportedImportPlatform;
+  title?: string;
+  grade?: string;
+  subject?: string;
+  durationMinutes?: number;
+}): Promise<{
+  result: Omit<NormalizedExamImportResult, "questions"> & { questions: PreviewImportQuestionItem[] };
+  duplicateCount: number;
+  newCount: number;
+}> {
+  const res = await fetch(apiUrl("/api/cf/library/preview-import"), {
+    method: "POST",
+    credentials: "same-origin",
+    headers: await authHeaders(),
+    body: JSON.stringify(input),
+  });
+  const data = (await res.json().catch(() => ({}))) as {
+    result?: Omit<NormalizedExamImportResult, "questions"> & {
+      questions: PreviewImportQuestionItem[];
+    };
+    duplicateCount?: number;
+    newCount?: number;
+    error?: string;
+  };
+  if (!res.ok || !data.result) {
+    throw new Error(data.error || "Không thể phân tích đề thi đầu vào.");
+  }
+  return {
+    result: data.result,
+    duplicateCount: data.duplicateCount ?? 0,
+    newCount: data.newCount ?? 0,
+  };
+}
+
+export async function commitUniversalImportEdge(input: {
+  title: string;
+  grade: string;
+  subject: string;
+  durationMinutes: number;
+  platform: SupportedImportPlatform;
+  questions: NormalizedQuestionV2[];
+  duplicateStrategy: "skip" | "overwrite";
+  createExamRecord?: boolean;
+}): Promise<{
+  ok: boolean;
+  batchId: string;
+  examId: string | null;
+  addedCount: number;
+  updatedCount: number;
+  skippedCount: number;
+  questionIds: string[];
+}> {
+  const res = await fetch(apiUrl("/api/cf/library/commit-import"), {
+    method: "POST",
+    credentials: "same-origin",
+    headers: await authHeaders(),
+    body: JSON.stringify(input),
+  });
+  const data = (await res.json().catch(() => ({}))) as {
+    ok?: boolean;
+    batchId?: string;
+    examId?: string | null;
+    addedCount?: number;
+    updatedCount?: number;
+    skippedCount?: number;
+    questionIds?: string[];
+    error?: string;
+  };
+  if (!res.ok || !data.batchId) {
+    throw new Error(data.error || "Không thể lưu bộ câu hỏi vào Kho chuẩn.");
+  }
+  return {
+    ok: true,
+    batchId: data.batchId,
+    examId: data.examId ?? null,
+    addedCount: data.addedCount ?? 0,
+    updatedCount: data.updatedCount ?? 0,
+    skippedCount: data.skippedCount ?? 0,
+    questionIds: Array.isArray(data.questionIds) ? data.questionIds : [],
+  };
+}
+
+export async function listExamMatricesEdge(): Promise<
+  Array<MoetMatrixBlueprint & { updatedAt: string; aiFilledCount: number }>
+> {
+  try {
+    const res = await fetch(apiUrl("/api/exam-studio/matrices"), {
+      credentials: "same-origin",
+      headers: await authHeaders(false),
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as {
+      matrices?: Array<MoetMatrixBlueprint & { updatedAt: string; aiFilledCount: number }>;
+    };
+    return Array.isArray(data.matrices) ? data.matrices : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function buildAndPublishMatrixExamEdge(input: {
+  action: "assemble_only" | "publish";
+  matrix: MoetMatrixBlueprint;
+  selectedQuestions?: NormalizedQuestionV2[];
+  extraPool?: NormalizedQuestionV2[];
+  autoGenerateMissingWithAi?: boolean;
+  variantCodes?: string[];
+  shuffleMode?: "full" | "keep_parts" | "none";
+  allowGuestRoster?: boolean;
+  antiCheat?: { blockCopy?: boolean; trackTabSwitch?: boolean };
+}): Promise<{
+  ok: boolean;
+  matrixId: string;
+  selectedQuestions?: NormalizedQuestionV2[];
+  missingCells?: Array<{ cell: MatrixCellSpec; missingCount: number }>;
+  totalMatchedPoints?: number;
+  aiGeneratedCount?: number;
+  assignmentId?: string;
+  accessCode?: string;
+  shareUrl?: string;
+  variants?: GeneratedExamVariant[];
+}> {
+  const res = await fetch(apiUrl("/api/exam-studio/matrix/build-and-publish"), {
+    method: "POST",
+    credentials: "same-origin",
+    headers: await authHeaders(),
+    body: JSON.stringify(input),
+  });
+  const data = (await res.json().catch(() => ({}))) as {
+    ok?: boolean;
+    matrixId?: string;
+    selectedQuestions?: NormalizedQuestionV2[];
+    missingCells?: Array<{ cell: MatrixCellSpec; missingCount: number }>;
+    totalMatchedPoints?: number;
+    aiGeneratedCount?: number;
+    assignmentId?: string;
+    accessCode?: string;
+    shareUrl?: string;
+    variants?: GeneratedExamVariant[];
+    error?: string;
+  };
+  if (!res.ok) {
+    throw new Error(data.error || "Không thể lắp ráp hoặc xuất bản đề từ ma trận.");
+  }
+  return {
+    ok: true,
+    matrixId: data.matrixId || input.matrix.id,
+    selectedQuestions: data.selectedQuestions,
+    missingCells: data.missingCells,
+    totalMatchedPoints: data.totalMatchedPoints,
+    aiGeneratedCount: data.aiGeneratedCount,
+    assignmentId: data.assignmentId,
+    accessCode: data.accessCode,
+    shareUrl: data.shareUrl,
+    variants: data.variants,
+  };
+}
+
+export interface PublicOnlineExamRoom {
+  id: string;
+  accessCode: string;
+  title: string;
+  teacherName: string;
+  durationMinutes: number;
+  allowGuestRoster: boolean;
+  antiCheat: { blockCopy?: boolean; trackTabSwitch?: boolean };
+  availableVariantCodes: string[];
+  variant: {
+    variantCode: string;
+    questions: Array<{
+      uid: string;
+      originalQuestionId: string;
+      orderIndex: number;
+      questionType: "mcq" | "true_false" | "short_answer" | "essay";
+      stem: string;
+      options?: Array<{ id: string; text: string }>;
+      statements?: Array<{ id: "a" | "b" | "c" | "d"; text: string }>;
+      chapter: string;
+      topic: string;
+      cognitiveLevel: string;
+      points: number;
+    }>;
+  } | null;
+  rawMarkdown?: string;
+}
+
+export async function fetchOnlineExamRoomEdge(
+  accessCode: string,
+  variantCode?: string,
+): Promise<PublicOnlineExamRoom | null> {
+  try {
+    const q = variantCode ? `?variant=${encodeURIComponent(variantCode)}` : "";
+    const res = await fetch(
+      apiUrl(`/api/exam-studio/room/${encodeURIComponent(accessCode)}${q}`),
+      { credentials: "same-origin" },
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as { room?: PublicOnlineExamRoom };
+    return data.room || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function submitOnlineExamRoomEdge(
+  accessCode: string,
+  input: {
+    studentName: string;
+    studentClass: string;
+    variantCode: string;
+    answers: Record<string, unknown>;
+    tabSwitchCount: number;
+    timeSpentSeconds: number;
+    idempotencyKey?: string;
+  },
+): Promise<{
+  ok: boolean;
+  submissionId: string;
+  submittedAt: string;
+  score10: number;
+  totalEarned: number;
+  totalPossible: number;
+  details: MoetQuestionGradeDetail[];
+}> {
+  const res = await fetch(
+    apiUrl(`/api/exam-studio/room/${encodeURIComponent(accessCode)}/submit`),
+    {
+      method: "POST",
+      credentials: "same-origin",
+      headers: await authHeaders(false),
+      body: JSON.stringify(input),
+    },
+  );
+  const data = (await res.json().catch(() => ({}))) as {
+    ok?: boolean;
+    submissionId?: string;
+    submittedAt?: string;
+    score10?: number;
+    totalEarned?: number;
+    totalPossible?: number;
+    details?: MoetQuestionGradeDetail[];
+    error?: string;
+  };
+  if (!res.ok || !data.submissionId) {
+    throw new Error(data.error || "Không thể nộp bài thi trực tuyến.");
+  }
+  return {
+    ok: true,
+    submissionId: data.submissionId,
+    submittedAt: data.submittedAt || new Date().toISOString(),
+    score10: data.score10 ?? 0,
+    totalEarned: data.totalEarned ?? 0,
+    totalPossible: data.totalPossible ?? 10,
+    details: Array.isArray(data.details) ? data.details : [],
+  };
+}
+
+export interface MatrixAnalyticsResponse {
+  ok: boolean;
+  assignment: { id: string; accessCode: string; title: string; createdAt: string };
+  matrixCells: MatrixCellSpec[];
+  summary: {
+    submissionCount: number;
+    avgScore10: number;
+    highestScore10: number;
+    tabSwitchAlertCount: number;
+  };
+  questionPerformance: Array<{
+    questionId: string;
+    chapter: string;
+    cognitiveLevel: string;
+    questionType: string;
+    stemPreview: string;
+    attempts: number;
+    accuracyPercent: number;
+    weakFlag: boolean;
+  }>;
+  weakQuestions: NormalizedQuestionV2[];
+  submissions: Array<{
+    id: string;
+    studentName: string;
+    studentClass: string;
+    score10: number;
+    variantCode: string;
+    tabSwitchCount: number;
+    timeSpentSeconds: number;
+    submittedAt: string;
+  }>;
+}
+
+export async function fetchMatrixAnalyticsEdge(
+  accessCodeOrId: string,
+): Promise<MatrixAnalyticsResponse | null> {
+  try {
+    const res = await fetch(
+      apiUrl(`/api/exam-studio/assignments/${encodeURIComponent(accessCodeOrId)}/matrix-analytics`),
+      {
+        credentials: "same-origin",
+        headers: await authHeaders(false),
+      },
+    );
+    if (!res.ok) return null;
+    return (await res.json()) as MatrixAnalyticsResponse;
+  } catch {
+    return null;
+  }
+}

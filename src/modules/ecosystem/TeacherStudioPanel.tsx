@@ -29,6 +29,8 @@ import {
 } from "lucide-react";
 import { MathToolbar } from "../../components/MathToolbar";
 import { ResourceShareQrModal } from "../../components/ResourceShareQrModal";
+import { UniversalExamImporterModal } from "../../components/UniversalExamImporterModal";
+import { MoetMatrixExamBuilder } from "../../components/MoetMatrixExamBuilder";
 import { LessonPlan5512Panel } from "./LessonPlan5512Panel";
 import { StandardLibraryManager } from "../library/StandardLibraryManager";
 import { getEdgeAuthHeaders } from "../../adapters/cloudflareEdgeClient";
@@ -90,7 +92,7 @@ export interface TeacherStudioPanelProps {
   onNavigateToClassrooms?: () => void;
   onOpenHandbook?: () => void;
   onPracticeQuestions?: (title: string, questions: MultipleChoiceQuestion[]) => void;
-  initialStudioMode?: "exam_bank" | "lesson_5512" | "standard_library";
+  initialStudioMode?: "exam_bank" | "lesson_5512" | "standard_library" | "matrix_builder";
   remixedLessonPlan?: LessonPlan5512 | null;
   remixedExamSeed?: { title: string; questionIds: string[]; nonce: number } | null;
   checkFeature?: (key: FeatureKey) => FeatureAccessEvaluation;
@@ -238,9 +240,10 @@ export const TeacherStudioPanel: React.FC<TeacherStudioPanelProps> = ({
     [seedQuestions],
   );
 
-  const [studioMode, setStudioMode] = useState<"exam_bank" | "lesson_5512" | "standard_library">(
-    initialStudioMode || "exam_bank",
-  );
+  const [studioMode, setStudioMode] = useState<
+    "exam_bank" | "lesson_5512" | "standard_library" | "matrix_builder"
+  >(initialStudioMode || "exam_bank");
+  const [showUniversalImporter, setShowUniversalImporter] = useState(false);
   const [cbtModeTt89, setCbtModeTt89] = useState<boolean>(false);
   const [khoiChungPreset, setKhoiChungPreset] = useState<"none" | "khoi_5" | "khoi_9" | "khoi_12">(
     "none",
@@ -1006,7 +1009,7 @@ export const TeacherStudioPanel: React.FC<TeacherStudioPanelProps> = ({
       gcAssigneeMode === "INDIVIDUAL_STUDENTS"
         ? `${gcSelectedStudentIds.length} học sinh đã chọn`
         : "Toàn bộ học sinh trong lớp";
-    const originUrl = typeof window !== "undefined" ? window.location.origin : "https://toankhaisang.app";
+    const originUrl = typeof window !== "undefined" ? window.location.origin : "https://thuvien.toankhaisang.app";
     const attachUrl = gcAttachFormUrl.trim() || `${originUrl}/?embed=eureka_exam`;
 
     setPendingWorkspaceConfirm({
@@ -1106,6 +1109,18 @@ export const TeacherStudioPanel: React.FC<TeacherStudioPanelProps> = ({
           </button>
           <button
             type="button"
+            onClick={() => setStudioMode("matrix_builder")}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-extrabold transition cursor-pointer ${
+              studioMode === "matrix_builder"
+                ? "bg-slate-900 dark:bg-blue-800 text-white shadow-xs"
+                : "text-slate-700 dark:text-slate-300 hover:text-slate-900"
+            }`}
+          >
+            <Layers className="h-3.5 w-3.5" />
+            <span>Ma Trận &amp; Phòng Thi</span>
+          </button>
+          <button
+            type="button"
             onClick={() => {
               if (!requireGate("teacher_ai_lesson_5512")) return;
               setStudioMode("lesson_5512");
@@ -1136,12 +1151,44 @@ export const TeacherStudioPanel: React.FC<TeacherStudioPanelProps> = ({
           </button>
         </div>
 
-        <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">
-          Chuẩn dữ liệu v2 · Giáo án 5512 · Thi CBT (TT 89/2026) · Nạp đề cũ
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            if (!requireGate("teacher_import_legacy")) return;
+            setShowUniversalImporter(true);
+          }}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-600 px-3 py-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 cursor-pointer"
+        >
+          <CloudUpload className="h-3.5 w-3.5" />
+          <span>Nhập đề Azota / Word / QTI</span>
+        </button>
       </div>
 
-      {studioMode === "standard_library" ? (
+      <UniversalExamImporterModal
+        open={showUniversalImporter}
+        onClose={() => setShowUniversalImporter(false)}
+        uid={uid}
+        onRequireSignIn={onRequireSignIn}
+        onImportedSuccess={(sum) => {
+          setStatusMessage({
+            type: "ok",
+            text: `Đã nhập "${sum.title}": thêm mới ${sum.addedCount} câu, cập nhật ${sum.updatedCount} câu (bỏ qua ${sum.skippedCount} câu trùng).`,
+          });
+        }}
+      />
+
+      {studioMode === "matrix_builder" ? (
+        <MoetMatrixExamBuilder
+          uid={uid}
+          canonicalQuestions={canonicalQuestions}
+          seedQuestions={seedQuestions}
+          onRequireSignIn={onRequireSignIn}
+          onOpenOnlineRoom={(code) => {
+            window.history.pushState({}, "", `/?exam=${encodeURIComponent(code)}`);
+            window.dispatchEvent(new PopStateEvent("popstate"));
+          }}
+        />
+      ) : studioMode === "standard_library" ? (
         <StandardLibraryManager
           uid={uid}
           displayName={displayName}

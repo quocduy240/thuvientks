@@ -85,7 +85,7 @@ function encodeBytes(input: string): Uint8Array {
 }
 
 export function generateQrMatrix(text: string): boolean[][] {
-  const payload = encodeBytes(text || 'https://toankhaisang.app');
+  const payload = encodeBytes(text || 'https://thuvien.toankhaisang.app');
   const neededBytes = payload.length + 3; // mode(4b) + len(8b) + term(4b) overhead
   const spec =
     VERSION_SPECS.find((v) => v.dataCodewords >= neededBytes) ||

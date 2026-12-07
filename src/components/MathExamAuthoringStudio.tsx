@@ -994,7 +994,7 @@ export const MathExamAuthoringStudio: React.FC<MathExamAuthoringStudioProps> = (
       return;
     }
     const baseUrl =
-      typeof window !== 'undefined' ? window.location.origin : 'https://toankhaisang.app';
+      typeof window !== 'undefined' ? window.location.origin : 'https://thuvien.toankhaisang.app';
     const shareUrl = editingItemId
       ? `${baseUrl}/#library?item=${encodeURIComponent(editingItemId)}`
       : `${baseUrl}/#exam-studio?draftId=${encodeURIComponent(activeDraftId)}`;

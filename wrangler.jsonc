@@ -20,7 +20,7 @@
   },
   "vars": {
     "GOOGLE_FIREBASE_PROJECT_ID": "gen-lang-client-0581314937",
-    "ALLOWED_ORIGINS": "https://toankhaisang.app,https://thuvientks.toankhaisangadmin.workers.dev,https://thuvientoankhaisang.toankhaisangadmin.workers.dev",
+    "ALLOWED_ORIGINS": "https://thuvien.toankhaisang.app,https://toankhaisang.app,https://thuvientks.toankhaisangadmin.workers.dev,https://thuvientoankhaisang.toankhaisangadmin.workers.dev",
     "R2_PUBLIC_BASE_URL": ""
   },
   "d1_databases": [

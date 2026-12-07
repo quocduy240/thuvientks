@@ -446,6 +446,8 @@ CREATE TABLE IF NOT EXISTS lesson_plans (
   activities_json TEXT NOT NULL DEFAULT '{}',
   homework_text TEXT NOT NULL DEFAULT '',
   quick_quiz_seeds_json TEXT NOT NULL DEFAULT '[]',
+  interactive_embeds_json TEXT NOT NULL DEFAULT '[]',
+  quick_quiz_exam_id TEXT,
   google_doc_url TEXT,
   google_slides_url TEXT,
   share_slug TEXT UNIQUE,
@@ -535,7 +537,7 @@ CREATE TABLE IF NOT EXISTS ai_solver_runs (
 );
 CREATE INDEX IF NOT EXISTS idx_ai_solver_runs_created ON ai_solver_runs(created_at DESC);
 
--- 19. Portable MOET Exam Studio (Templates, Print Profiles, Assignments & Submissions)
+-- 19. Portable MOET Exam Studio (Templates, Print Profiles, Matrices, Assignments & Submissions)
 CREATE TABLE IF NOT EXISTS tks_exam_templates (
   id TEXT PRIMARY KEY,
   author_uid TEXT NOT NULL,
@@ -565,6 +567,32 @@ CREATE TABLE IF NOT EXISTS exam_print_templates (
 );
 CREATE INDEX IF NOT EXISTS idx_exam_print_templates_owner ON exam_print_templates(owner_uid);
 
+CREATE TABLE IF NOT EXISTS exam_matrices (
+  id TEXT PRIMARY KEY,
+  author_uid TEXT NOT NULL,
+  title TEXT NOT NULL,
+  grade TEXT NOT NULL DEFAULT '12',
+  subject TEXT NOT NULL DEFAULT 'Toán học',
+  total_points REAL NOT NULL DEFAULT 10.0,
+  cells_json TEXT NOT NULL DEFAULT '[]',
+  selected_question_ids_json TEXT NOT NULL DEFAULT '[]',
+  ai_filled_count INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS idx_exam_matrices_author ON exam_matrices(author_uid, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS external_question_sources (
+  id TEXT PRIMARY KEY,
+  question_id TEXT NOT NULL,
+  platform TEXT NOT NULL,
+  source_hash TEXT NOT NULL,
+  external_uid TEXT,
+  raw_meta_json TEXT NOT NULL DEFAULT '{}',
+  imported_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS idx_ext_q_sources_hash ON external_question_sources(source_hash);
+
 CREATE TABLE IF NOT EXISTS tks_exam_assignments (
   id TEXT PRIMARY KEY,
   teacher_uid TEXT NOT NULL,
@@ -574,10 +602,20 @@ CREATE TABLE IF NOT EXISTS tks_exam_assignments (
   raw_markdown TEXT NOT NULL,
   figures_json TEXT NOT NULL DEFAULT '[]',
   answer_key_json TEXT NOT NULL DEFAULT '{}',
+  matrix_id TEXT,
+  access_code TEXT,
+  time_limit_minutes INTEGER NOT NULL DEFAULT 90,
+  shuffle_mode TEXT NOT NULL DEFAULT 'full',
+  variants_json TEXT NOT NULL DEFAULT '[]',
+  anti_cheat_json TEXT NOT NULL DEFAULT '{}',
+  allow_guest_roster INTEGER NOT NULL DEFAULT 1,
+  start_at TEXT,
+  end_at TEXT,
   status TEXT NOT NULL DEFAULT 'published',
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 CREATE INDEX IF NOT EXISTS idx_tks_exam_assignments_teacher ON tks_exam_assignments(teacher_uid, created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_tks_assignments_code ON tks_exam_assignments(access_code);
 
 CREATE TABLE IF NOT EXISTS tks_exam_submissions (
   id TEXT PRIMARY KEY,
@@ -592,4 +630,5 @@ CREATE TABLE IF NOT EXISTS tks_exam_submissions (
   FOREIGN KEY (assignment_id) REFERENCES tks_exam_assignments(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS idx_tks_exam_submissions_asg ON tks_exam_submissions(assignment_id, submitted_at DESC);
+
 

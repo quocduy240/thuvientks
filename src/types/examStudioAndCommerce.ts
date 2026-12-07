@@ -150,7 +150,7 @@ export function createDefaultPrintTemplateProfile(ownerEmail = ''): PrintTemplat
     showStudentInfoLines: true,
     showScoreBox: true,
     showPageNumbers: true,
-    footerNote: 'Toán Học Khai Sáng · toankhaisang.app — Học bản chất, vững tư duy',
+    footerNote: 'Toán Học Khai Sáng · thuvien.toankhaisang.app — Học bản chất, vững tư duy',
     logoDataUrl: '',
     watermarkText: '',
     includeAnswerKeyPage: false,

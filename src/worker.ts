@@ -224,7 +224,8 @@ function buildCorsHeaders(request: Request, env: Env): Record<string, string> {
   };
   if (
     origin &&
-    (allowed.includes(origin) ||
+    (origin === "https://thuvien.toankhaisang.app" ||
+      allowed.includes(origin) ||
       origin.endsWith(".run.app") ||
       origin.endsWith(".workers.dev") ||
       origin.endsWith(".pages.dev"))
@@ -627,7 +628,9 @@ function requireMutationAuth(
     pathname === "/api/auth/verify" ||
     pathname === "/api/auth/logout" ||
     pathname === "/api/cf/library/track-attempt" ||
-    pathname === "/api/exam-studio/submissions"
+    pathname === "/api/exam-studio/submissions" ||
+    /^\/api\/exam-studio\/room\/[^/]+\/submit$/.test(pathname) ||
+    pathname === "/api/cf/ai-library/solve-now"
   ) {
     return null;
   }
@@ -1273,6 +1276,8 @@ export default {
 
     if (
       pathname === "/api/cf/library/track-attempt" ||
+      pathname === "/api/cf/library/preview-import" ||
+      pathname === "/api/cf/library/commit-import" ||
       pathname.startsWith("/api/cf/ai-library/") ||
       pathname.startsWith("/api/cf/admin/ai-solver/") ||
       pathname.startsWith("/api/exam-studio/") ||
@@ -3045,7 +3050,12 @@ Trả về JSON: { "title": "...", "periodLabel": "...", "executiveSummary": "..
         return jsonResponse({ ok: true, lessonPlans: cached, cached: true }, 200, cors);
       }
       const rows = await env.DB.prepare(
-        "SELECT * FROM lesson_plans WHERE author_uid = ? ORDER BY updated_at DESC LIMIT 50",
+        `SELECT lp.*, asg.access_code AS quick_quiz_access_code
+         FROM lesson_plans lp
+         LEFT JOIN tks_exam_assignments asg ON asg.id = lp.quick_quiz_exam_id
+         WHERE lp.author_uid = ?
+         ORDER BY lp.updated_at DESC
+         LIMIT 50`,
       )
         .bind(user.uid)
         .all<Record<string, unknown>>();
@@ -3063,6 +3073,9 @@ Trả về JSON: { "title": "...", "periodLabel": "...", "executiveSummary": "..
         activities: safeJsonParse<Record<string, unknown>>(r.activities_json, {}),
         homework: r.homework_text,
         quickQuizSeeds: safeJsonParse<unknown[]>(r.quick_quiz_seeds_json, []),
+        interactiveEmbeds: safeJsonParse<unknown[]>(r.interactive_embeds_json, []),
+        quickQuizExamId: r.quick_quiz_exam_id ? String(r.quick_quiz_exam_id) : undefined,
+        quickQuizAccessCode: r.quick_quiz_access_code ? String(r.quick_quiz_access_code) : undefined,
         googleDocUrl: r.google_doc_url || undefined,
         googleSlidesUrl: r.google_slides_url || undefined,
         shareSlug: r.share_slug || undefined,
@@ -3083,8 +3096,16 @@ Trả về JSON: { "title": "...", "periodLabel": "...", "executiveSummary": "..
       const id = String(body.id || `lp-${crypto.randomUUID().slice(0, 10)}`);
       const now = new Date().toISOString();
       await env.DB.prepare(
-        `INSERT INTO lesson_plans (id, author_uid, author_name, subject_name, grade_level, textbook_series, lesson_title, duration_periods, objectives_json, equipment_text, activities_json, homework_text, quick_quiz_seeds_json, google_doc_url, google_slides_url, share_slug, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        "ALTER TABLE lesson_plans ADD COLUMN interactive_embeds_json TEXT NOT NULL DEFAULT '[]'",
+      )
+        .run()
+        .catch(() => undefined);
+      await env.DB.prepare("ALTER TABLE lesson_plans ADD COLUMN quick_quiz_exam_id TEXT")
+        .run()
+        .catch(() => undefined);
+      await env.DB.prepare(
+        `INSERT INTO lesson_plans (id, author_uid, author_name, subject_name, grade_level, textbook_series, lesson_title, duration_periods, objectives_json, equipment_text, activities_json, homework_text, quick_quiz_seeds_json, interactive_embeds_json, quick_quiz_exam_id, google_doc_url, google_slides_url, share_slug, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            subject_name = excluded.subject_name,
            grade_level = excluded.grade_level,
@@ -3096,6 +3117,8 @@ Trả về JSON: { "title": "...", "periodLabel": "...", "executiveSummary": "..
            activities_json = excluded.activities_json,
            homework_text = excluded.homework_text,
            quick_quiz_seeds_json = excluded.quick_quiz_seeds_json,
+           interactive_embeds_json = excluded.interactive_embeds_json,
+           quick_quiz_exam_id = excluded.quick_quiz_exam_id,
            google_doc_url = excluded.google_doc_url,
            google_slides_url = excluded.google_slides_url,
            share_slug = excluded.share_slug,
@@ -3116,6 +3139,8 @@ Trả về JSON: { "title": "...", "periodLabel": "...", "executiveSummary": "..
           JSON.stringify(body.activities || {}),
           String(body.homework || ""),
           JSON.stringify(body.quickQuizSeeds || []),
+          JSON.stringify(body.interactiveEmbeds || []),
+          body.quickQuizExamId ? String(body.quickQuizExamId) : null,
           body.googleDocUrl ? String(body.googleDocUrl) : null,
           body.googleSlidesUrl ? String(body.googleSlidesUrl) : null,
           body.shareSlug ? String(body.shareSlug) : null,

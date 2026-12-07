@@ -144,6 +144,11 @@ const StandaloneExamStudioPage = lazyWithRetry(() =>
     default: m.StandaloneExamStudioPage,
   })),
 );
+const OnlineExamRoomView = lazyWithRetry(() =>
+  import("./components/OnlineExamRoomView").then((m) => ({
+    default: m.OnlineExamRoomView,
+  })),
+);
 
 function isExamStudioHashRoute(hashStr: string): boolean {
   const normalized = (hashStr || "").replace(/^#\/?/, "").split("?")[0].toLowerCase();
@@ -182,6 +187,13 @@ export default function App() {
   const [reportIdParam, setReportIdParam] = useState<string | null>(() => {
     try {
       return new URLSearchParams(window.location.search).get("report");
+    } catch {
+      return null;
+    }
+  });
+  const [examCodeParam, setExamCodeParam] = useState<string | null>(() => {
+    try {
+      return new URLSearchParams(window.location.search).get("exam");
     } catch {
       return null;
     }
@@ -959,6 +971,38 @@ export default function App() {
     );
   }
 
+  // If URL has ?exam=<accessCode>, render the public MOET 2025 Online Exam Room
+  if (examCodeParam) {
+    const clearExamUrl = () => {
+      setExamCodeParam(null);
+      try {
+        window.history.replaceState({}, "", "/");
+      } catch {
+        // ignore history error
+      }
+    };
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen grid place-items-center bg-slate-50 dark:bg-slate-950 p-6 text-xs font-bold text-slate-500">
+            Đang mở Phòng thi trực tuyến mã {examCodeParam}...
+          </div>
+        }
+      >
+        <OnlineExamRoomView
+          accessCode={examCodeParam}
+          uid={firebaseUser?.uid || null}
+          displayName={displayName}
+          onExitToHome={clearExamUrl}
+          onFallbackToCatalog={() => {
+            clearExamUrl();
+            setActiveTab("arena");
+          }}
+        />
+      </Suspense>
+    );
+  }
+
   // If URL has ?embed=<module>&tenant=<tenantId>, render clean 3rd-party embed widget
   if (
     embedParams.module === "vnedu_parent" ||
@@ -1069,7 +1113,7 @@ export default function App() {
                 Toán Khai Sáng
               </div>
               <div className="hidden sm:block text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-                toankhaisang.app
+                thuvien.toankhaisang.app
               </div>
             </div>
           </button>

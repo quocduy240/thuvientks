@@ -39,6 +39,7 @@ import {
   gradePracticeExamWithAiEdge,
   previewOrCommitLibraryImportEdge,
   queryLibraryQuestionsEdge,
+  solveQuestionNowEdge,
   trackLibraryAttemptEdge,
   type AiQuestionSolutionRecord,
 } from "../../adapters/cloudflareEdgeClient";
@@ -268,6 +269,8 @@ export default function ToanKhaiSangArenaModule({
   const [submissionReport, setSubmissionReport] = useState<SubmissionDualGradeSnapshot | null>(null);
   const [practiceAiGrade, setPracticeAiGrade] = useState<PracticeAiGradeResult>({ status: "idle" });
   const [aiSolutionMap, setAiSolutionMap] = useState<Record<string, AiQuestionSolutionRecord>>({});
+  const [solvingNowIds, setSolvingNowIds] = useState<Record<string, boolean>>({});
+  const [solveNowErrors, setSolveNowErrors] = useState<Record<string, string>>({});
 
   // Socratic RAG AI Tutor chat state per question
   const [aiChats, setAiChats] = useState<Record<string, AiChatMessage[]>>({});
@@ -917,6 +920,38 @@ export default function ToanKhaiSangArenaModule({
         .join(", ");
     }
     return userAnswers[q.id];
+  }
+
+  async function handleSolveNowWithAi(q: MultipleChoiceQuestion) {
+    if (solvingNowIds[q.id]) return;
+    setSolvingNowIds((prev) => ({ ...prev, [q.id]: true }));
+    setSolveNowErrors((prev) => ({ ...prev, [q.id]: "" }));
+    try {
+      const teacherKey =
+        q.format === "true_false" && Array.isArray(q.statements)
+          ? q.statements.map((st) => `${st.id}:${st.isTrue ? "T" : "F"}`).join(",")
+          : q.format === "short_answer"
+            ? q.shortAnswerValue || ""
+            : q.correctOptionId || "";
+      const res = await solveQuestionNowEdge({
+        questionId: q.id,
+        content: q.content,
+        format: q.format || "mcq",
+        options: q.options,
+        statements: q.statements,
+        teacherAnswerKey: teacherKey,
+        grade: 12,
+        topic: q.topic || q.chapter || "",
+      });
+      setAiSolutionMap((prev) => ({ ...prev, [q.id]: res.solution }));
+    } catch (err) {
+      setSolveNowErrors((prev) => ({
+        ...prev,
+        [q.id]: err instanceof Error ? err.message : "Chưa thể gọi AI giải câu này.",
+      }));
+    } finally {
+      setSolvingNowIds((prev) => ({ ...prev, [q.id]: false }));
+    }
   }
 
   async function handleAskAi(q: MultipleChoiceQuestion, followUpMsg?: string) {
@@ -2650,6 +2685,23 @@ export default function ToanKhaiSangArenaModule({
                           : "Hỏi Gia sư AI giải thích sâu hơn"}
                       </span>
                     </button>
+                    {(isSubmitted || executionMode === "chill_step") && (
+                      <button
+                        type="button"
+                        disabled={Boolean(solvingNowIds[q.id])}
+                        onClick={() => void handleSolveNowWithAi(q)}
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/40 px-3.5 py-1.5 text-xs font-extrabold text-indigo-800 dark:text-indigo-200 hover:bg-indigo-100 disabled:opacity-60 cursor-pointer"
+                      >
+                        <Sparkles className="h-3.5 w-3.5" />
+                        <span>
+                          {solvingNowIds[q.id]
+                            ? "Đang giải chi tiết..."
+                            : aiSolutionMap[q.id]
+                              ? "Cập nhật lời giải AI"
+                              : "Giải ngay bằng AI"}
+                        </span>
+                      </button>
+                    )}
                     {executionMode === "chill_step" && !isSubmitted && (
                       <button
                         type="button"
@@ -2664,6 +2716,26 @@ export default function ToanKhaiSangArenaModule({
                       </button>
                     )}
                   </div>
+
+                  {solveNowErrors[q.id] && (
+                    <div className="text-xs font-semibold text-red-700 dark:text-red-400">
+                      {solveNowErrors[q.id]}
+                    </div>
+                  )}
+
+                  {showExplanationNow && aiSolutionMap[q.id] && (
+                    <div className="rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/40 dark:bg-indigo-950/25 p-3.5 text-xs space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-extrabold text-indigo-900 dark:text-indigo-200">
+                        <span>Kho Lời Giải Chi Tiết AI (On-Demand Cache)</span>
+                        <span className="font-mono text-[11px]">
+                          Đáp án AI: {aiSolutionMap[q.id].aiAnswerKey} · {aiSolutionMap[q.id].modelUsed}
+                        </span>
+                      </div>
+                      <div className="text-slate-800 dark:text-slate-200 leading-relaxed">
+                        <MathRenderer text={aiSolutionMap[q.id].solutionMarkdown} />
+                      </div>
+                    </div>
+                  )}
 
                   {/* 4-Step Visual Explanation (Toán Khai Sáng) */}
                   {showExplanationNow && (
