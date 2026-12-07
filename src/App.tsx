@@ -69,6 +69,7 @@ import {
   auth,
   clearWorkspaceAccessToken,
   db,
+  formatFirebaseAuthErrorVi,
   googleProvider,
   handleFirestoreError,
   OperationType,
@@ -567,8 +568,7 @@ export default function App() {
       }
       setShowAccountModal(false);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Đăng nhập Google chưa thành công.";
-      setAuthError(msg);
+      setAuthError(formatFirebaseAuthErrorVi(err));
       setShowAccountModal(true);
     }
   };

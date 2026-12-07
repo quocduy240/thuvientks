@@ -848,7 +848,7 @@ export const MoetMatrixExamBuilder: React.FC<MoetMatrixExamBuilderProps> = ({
                     </button>
                   </div>
                 </div>
-                <div className="text-sm text-slate-900 dark:text-slate-100">
+                <div className="tks-math-scroll text-sm text-slate-900 dark:text-slate-100">
                   <MathRenderer text={q.stem} />
                 </div>
               </div>

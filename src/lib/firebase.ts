@@ -42,6 +42,7 @@ function createFirestoreClient(): Firestore {
 export const db = createFirestoreClient();
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: "select_account" });
 
 export const WORKSPACE_SCOPES = [
   "https://www.googleapis.com/auth/calendar.events",
@@ -84,8 +85,26 @@ export const WORKSPACE_SCOPES = [
   "https://www.googleapis.com/auth/classroom.topics.readonly",
 ] as const;
 
+export const workspaceGoogleProvider = new GoogleAuthProvider();
+workspaceGoogleProvider.setCustomParameters({ prompt: "consent" });
 for (const scope of WORKSPACE_SCOPES) {
-  googleProvider.addScope(scope);
+  workspaceGoogleProvider.addScope(scope);
+}
+
+export function formatFirebaseAuthErrorVi(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err || "");
+  if (raw.includes("auth/unauthorized-domain")) {
+    const host =
+      typeof window !== "undefined" ? window.location.hostname : "tên miền hiện tại";
+    return `Tên miền "${host}" chưa được cấp phép trong Firebase Auth (auth/unauthorized-domain). Hãy tải lại trang nếu vừa đồng bộ AI Studio, hoặc vào Firebase Console → Authentication → Settings → Authorized domains và thêm "${host}".`;
+  }
+  if (raw.includes("auth/popup-closed-by-user")) {
+    return "Bạn đã đóng cửa sổ đăng nhập Google trước khi hoàn tất.";
+  }
+  if (raw.includes("auth/popup-blocked")) {
+    return "Trình duyệt đang chặn cửa sổ bật lên (Popup). Vui lòng cho phép popup cho trang này rồi thử lại.";
+  }
+  return raw || "Đăng nhập Google chưa thành công.";
 }
 
 // In-memory only cache for Google Workspace OAuth token (never stored in localStorage/sessionStorage)
@@ -113,7 +132,7 @@ export async function connectGoogleWorkspacePopup(): Promise<{
   user: User;
   accessToken: string;
 }> {
-  const result = await signInWithPopup(auth, googleProvider);
+  const result = await signInWithPopup(auth, workspaceGoogleProvider);
   const credential = GoogleAuthProvider.credentialFromResult(result);
   if (!credential?.accessToken) {
     throw new Error("Không lấy được mã truy cập Google Workspace. Vui lòng thử lại.");

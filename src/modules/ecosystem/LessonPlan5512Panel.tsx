@@ -1192,7 +1192,7 @@ export const LessonPlan5512Panel: React.FC<LessonPlan5512PanelProps> = ({
                             />
                           </div>
                         </div>
-                        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                        <div className="tks-interactive-canvas overflow-hidden rounded-lg border border-slate-200 bg-white">
                           <Mafs
                             height={240}
                             viewBox={{

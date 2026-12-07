@@ -17,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { signInWithPopup } from "firebase/auth";
-import { auth, googleProvider } from "../lib/firebase";
+import { auth, formatFirebaseAuthErrorVi, googleProvider } from "../lib/firebase";
 import { isRootAdminEmail } from "../services/firestoreEcosystem";
 
 const LEGACY_ADMIN_SESSION_KEY = "tks_edge_admin_token";
@@ -229,9 +229,7 @@ export const EdgeAdminWarehouseModal: React.FC<EdgeAdminWarehouseModalProps> = (
         `Đã xác thực Google Auth thành công (${json.googleAdminEmail || cred.user.email}). Đã mở khóa Kho học liệu & Đa phương tiện.`,
       );
     } catch (err) {
-      setAuthError(
-        err instanceof Error ? err.message : "Đăng nhập Gmail Quản trị chưa thành công.",
-      );
+      setAuthError(formatFirebaseAuthErrorVi(err));
     } finally {
       setGoogleAuthLoading(false);
     }

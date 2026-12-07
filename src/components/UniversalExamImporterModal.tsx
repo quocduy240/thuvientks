@@ -582,7 +582,7 @@ export const UniversalExamImporterModal: React.FC<UniversalExamImporterModalProp
                         </div>
                       </div>
 
-                      <div className="text-sm leading-relaxed text-slate-900 dark:text-slate-100">
+                      <div className="tks-math-scroll text-sm leading-relaxed text-slate-900 dark:text-slate-100">
                         <MathRenderer text={activeQuestion.stem} />
                       </div>
 
@@ -604,14 +604,14 @@ export const UniversalExamImporterModal: React.FC<UniversalExamImporterModalProp
                                     })),
                                   });
                                 }}
-                                className={`flex items-start gap-2 rounded-lg border p-2 text-left text-xs transition cursor-pointer ${
+                                className={`flex min-h-[44px] items-start gap-2 rounded-lg border p-2 text-left text-xs transition cursor-pointer ${
                                   isAns
                                     ? "border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-950 dark:text-emerald-100 font-bold"
                                     : "border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900"
                                 }`}
                               >
                                 <span className="font-mono font-extrabold">{opt.id}.</span>
-                                <span className="flex-1">
+                                <span className="tks-math-scroll min-w-0 flex-1">
                                   <MathRenderer text={opt.text} />
                                 </span>
                               </button>

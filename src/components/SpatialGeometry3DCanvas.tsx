@@ -1624,7 +1624,7 @@ export const SpatialGeometry3DCanvas = forwardRef<
     <div
       ref={containerRef}
       style={{ height: `${height}px` }}
-      className="w-full relative select-none overflow-hidden bg-[#F4F7FB]"
+      className="tks-interactive-canvas w-full relative select-none overflow-hidden bg-[#F4F7FB]"
       aria-label="Không gian mô phỏng hình học 3D WebGL"
     />
   );

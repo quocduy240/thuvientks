@@ -2,14 +2,17 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ArrowLeft,
   Bot,
+  Check,
   CheckCircle2,
   Clock,
   EyeOff,
+  LayoutGrid,
   Loader2,
   Play,
   Send,
   ShieldAlert,
   Sparkles,
+  X,
 } from "lucide-react";
 import {
   fetchOnlineExamRoomEdge,
@@ -27,6 +30,28 @@ export interface OnlineExamRoomViewProps {
   displayName: string;
   onExitToHome: () => void;
   onFallbackToCatalog?: (codeOrSlug: string) => void;
+}
+
+const QUICK_MATH_SYMBOLS = ["-", ",", ".", "/", "√", "π", "^"] as const;
+
+interface CbtDraftPayload {
+  answers: Record<string, unknown>;
+  studentName?: string;
+  studentClass?: string;
+  tabSwitchCount?: number;
+  savedAt: number;
+}
+
+function getDraftStorageKey(accessCode: string, variantCode: string): string {
+  return `tks_cbt_draft_${accessCode.trim().toUpperCase()}_${variantCode || "101"}`;
+}
+
+function countDraftAnswers(ans: Record<string, unknown>): number {
+  return Object.values(ans).filter((val) => {
+    if (val === undefined || val === null || val === "") return false;
+    if (typeof val === "object") return Object.keys(val as Record<string, unknown>).length > 0;
+    return true;
+  }).length;
 }
 
 function formatClockSeconds(sec: number): string {
@@ -53,10 +78,12 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
   const [phase, setPhase] = useState<"gate" | "taking" | "submitted">("gate");
 
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
+  const [restoredDraftCount, setRestoredDraftCount] = useState<number>(0);
   const [remainingSeconds, setRemainingSeconds] = useState<number>(0);
   const [tabSwitchCount, setTabSwitchCount] = useState<number>(0);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [confirmSubmitOpen, setConfirmSubmitOpen] = useState<boolean>(false);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [result, setResult] = useState<{
@@ -77,28 +104,90 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
     `sub_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
   );
 
+  const activeVariantCode = room?.variant?.variantCode || selectedVariant || "101";
+
+  const restoreDraftForVariant = useCallback(
+    (code: string, variantCode: string) => {
+      try {
+        const raw = window.localStorage.getItem(getDraftStorageKey(code, variantCode));
+        if (!raw) {
+          setRestoredDraftCount(0);
+          return;
+        }
+        const parsed = JSON.parse(raw) as CbtDraftPayload;
+        if (parsed && parsed.answers && typeof parsed.answers === "object") {
+          const cnt = countDraftAnswers(parsed.answers);
+          if (cnt > 0) {
+            setAnswers(parsed.answers);
+            setRestoredDraftCount(cnt);
+          } else {
+            setRestoredDraftCount(0);
+          }
+          if (parsed.studentName && !studentName) setStudentName(parsed.studentName);
+          if (parsed.studentClass) setStudentClass(parsed.studentClass);
+          if (typeof parsed.tabSwitchCount === "number") setTabSwitchCount(parsed.tabSwitchCount);
+        }
+      } catch {
+        setRestoredDraftCount(0);
+      }
+    },
+    [studentName],
+  );
+
   const loadRoom = useCallback(
     async (variantOverride?: string) => {
       setLoading(true);
       setErrorMsg(null);
       const data = await fetchOnlineExamRoomEdge(accessCode, variantOverride);
       setRoom(data);
-      if (data?.variant?.variantCode) {
-        setSelectedVariant(data.variant.variantCode);
-      } else if (data?.availableVariantCodes?.[0]) {
-        setSelectedVariant(data.availableVariantCodes[0]);
-      }
+      const resolvedVar =
+        data?.variant?.variantCode || data?.availableVariantCodes?.[0] || variantOverride || "101";
+      setSelectedVariant(resolvedVar);
       if (data?.durationMinutes) {
         setRemainingSeconds(Math.max(60, data.durationMinutes * 60));
       }
+      if (data) {
+        restoreDraftForVariant(data.accessCode, resolvedVar);
+      }
       setLoading(false);
     },
-    [accessCode],
+    [accessCode, restoreDraftForVariant],
   );
 
   useEffect(() => {
     void loadRoom();
   }, [loadRoom]);
+
+  // Persist localStorage draft automatically while taking exam
+  useEffect(() => {
+    if (phase !== "taking" || !room) return;
+    try {
+      const payload: CbtDraftPayload = {
+        answers,
+        studentName: studentName.trim(),
+        studentClass: studentClass.trim(),
+        tabSwitchCount,
+        savedAt: Date.now(),
+      };
+      window.localStorage.setItem(
+        getDraftStorageKey(room.accessCode, activeVariantCode),
+        JSON.stringify(payload),
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [phase, room, activeVariantCode, answers, studentName, studentClass, tabSwitchCount]);
+
+  const clearSavedDraft = () => {
+    if (!room) return;
+    try {
+      window.localStorage.removeItem(getDraftStorageKey(room.accessCode, activeVariantCode));
+    } catch {
+      // ignore
+    }
+    setAnswers({});
+    setRestoredDraftCount(0);
+  };
 
   const questions = useMemo(() => room?.variant?.questions || [], [room]);
 
@@ -106,6 +195,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
     if (!room || submitting || phase === "submitted") return;
     setSubmitting(true);
     setConfirmSubmitOpen(false);
+    setMobileSheetOpen(false);
     setErrorMsg(null);
     try {
       const elapsedSec = Math.max(1, Math.round((Date.now() - startedAtRef.current) / 1000));
@@ -118,6 +208,13 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
         timeSpentSeconds: elapsedSec,
         idempotencyKey: idempotencyKeyRef.current,
       });
+      try {
+        window.localStorage.removeItem(
+          getDraftStorageKey(room.accessCode, room.variant?.variantCode || selectedVariant || "101"),
+        );
+      } catch {
+        // ignore
+      }
       setResult(res);
       setPhase("submitted");
     } catch (err) {
@@ -166,6 +263,8 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
   }, [phase, room?.antiCheat?.trackTabSwitch]);
 
   const handleVariantSwitch = async (code: string) => {
+    setAnswers({});
+    setRestoredDraftCount(0);
     setSelectedVariant(code);
     await loadRoom(code);
   };
@@ -220,6 +319,14 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
     return true;
   };
 
+  const scrollToQuestionIndex = (idx: number) => {
+    setMobileSheetOpen(false);
+    const el = document.getElementById(`room-q-${idx + 1}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  };
+
   const answeredCount = questions.filter((q) => isQuestionAnswered(q.uid)).length;
 
   if (loading) {
@@ -235,8 +342,8 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
 
   if (!room) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-6 flex items-center justify-center">
-        <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-4 sm:p-6 flex items-center justify-center">
+        <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-4">
           <div className="text-xs font-mono font-bold text-amber-700 dark:text-amber-400">
             MÃ PHÒNG THI: {accessCode}
           </div>
@@ -250,7 +357,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
             <button
               type="button"
               onClick={onExitToHome}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
             >
               <ArrowLeft className="h-4 w-4" />
               <span>Về Trang chủ</span>
@@ -259,7 +366,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
               <button
                 type="button"
                 onClick={() => onFallbackToCatalog(accessCode)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 font-extrabold text-white hover:bg-blue-800 cursor-pointer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 font-extrabold text-white hover:bg-blue-800 cursor-pointer"
               >
                 <span>Tìm trong Kho Đề 2.067 →</span>
               </button>
@@ -281,36 +388,36 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
     >
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-3 sm:px-4">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={onExitToHome}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
+              className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0 whitespace-nowrap"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Thoát</span>
+              <span className="hidden sm:inline">Thoát</span>
             </button>
             <div className="min-w-0">
               <div className="truncate text-sm font-extrabold text-slate-900 dark:text-slate-100">
                 {room.title}
               </div>
-              <div className="text-[11px] font-mono text-slate-500">
-                Mã phòng: {room.accessCode} · Mã đề: {room.variant?.variantCode || selectedVariant} · GV: {room.teacherName}
+              <div className="truncate text-[11px] font-mono text-slate-500">
+                Mã {room.accessCode} · Đề {activeVariantCode} · {room.teacherName}
               </div>
             </div>
           </div>
 
           {phase === "taking" && (
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               {room.antiCheat?.trackTabSwitch && tabSwitchCount > 0 && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-amber-700 dark:text-amber-400">
+                <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono font-bold text-amber-700 dark:text-amber-400">
                   <EyeOff className="h-3.5 w-3.5" />
                   Rời tab: {tabSwitchCount}
                 </span>
               )}
               <div
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-sm font-extrabold tabular-nums ${
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 sm:px-3 py-1.5 font-mono text-sm font-extrabold tabular-nums ${
                   remainingSeconds <= 180
                     ? "border-red-300 bg-red-50 text-red-700 dark:border-red-800 dark:bg-red-950/50 dark:text-red-300"
                     : "border-slate-200 bg-slate-50 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
@@ -323,7 +430,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                 type="button"
                 disabled={submitting}
                 onClick={() => setConfirmSubmitOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-emerald-700 disabled:opacity-60 cursor-pointer"
+                className="hidden lg:inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-emerald-700 disabled:opacity-60 cursor-pointer whitespace-nowrap"
               >
                 <Send className="h-3.5 w-3.5" />
                 <span>{submitting ? "Đang nộp..." : "Nộp bài"}</span>
@@ -333,7 +440,11 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6">
+      <main
+        className={`mx-auto max-w-6xl px-3 sm:px-4 pt-5 ${
+          phase === "taking" ? "pb-24 lg:pb-8" : "pb-8"
+        }`}
+      >
         {errorMsg && (
           <div className="mb-4 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 px-4 py-3 text-xs font-bold text-red-800 dark:text-red-200">
             {errorMsg}
@@ -342,10 +453,10 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
 
         {/* PHASE 1: PRE-START GATE */}
         {phase === "gate" && (
-          <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
-            <div className="space-y-1 border-b border-slate-100 dark:border-slate-800 pb-4">
+          <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 space-y-5">
+            <div className="space-y-1.5 border-b border-slate-100 dark:border-slate-800 pb-4">
               <div className="text-[11px] font-mono font-bold text-blue-700 dark:text-blue-400">
-                PHÒNG THI TRỰC TUYẾN CHUẨN BGD 2025 · THUVIEN.TOANKHAISANG.APP
+                Phòng thi trực tuyến chuẩn BGD 2025 · thuvien.toankhaisang.app
               </div>
               <h1 className="text-xl font-extrabold text-slate-900 dark:text-slate-100">
                 {room.title}
@@ -354,6 +465,21 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                 {questions.length} câu hỏi · {room.durationMinutes} phút · Giáo viên: {room.teacherName}
               </div>
             </div>
+
+            {restoredDraftCount > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/30 px-3.5 py-2.5 text-xs text-blue-900 dark:text-blue-200">
+                <span className="font-semibold">
+                  Đã khôi phục {restoredDraftCount}/{questions.length} câu đã làm từ phiên trước trên máy này.
+                </span>
+                <button
+                  type="button"
+                  onClick={clearSavedDraft}
+                  className="font-extrabold text-blue-700 dark:text-blue-300 underline cursor-pointer"
+                >
+                  Làm mới từ đầu
+                </button>
+              </div>
+            )}
 
             <form onSubmit={handleStartExam} className="space-y-4 text-xs">
               <div className="grid gap-3 sm:grid-cols-2">
@@ -366,7 +492,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                     value={studentName}
                     onChange={(e) => setStudentName(e.target.value)}
                     placeholder="Nguyễn Văn An"
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 font-semibold"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm sm:text-xs font-semibold"
                   />
                 </div>
                 <div>
@@ -377,7 +503,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                     value={studentClass}
                     onChange={(e) => setStudentClass(e.target.value)}
                     placeholder="12A1"
-                    className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 font-semibold"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm sm:text-xs font-semibold"
                   />
                 </div>
               </div>
@@ -393,8 +519,8 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                         key={code}
                         type="button"
                         onClick={() => void handleVariantSwitch(code)}
-                        className={`rounded-lg border px-3 py-1.5 font-mono font-bold cursor-pointer ${
-                          (room.variant?.variantCode || selectedVariant) === code
+                        className={`min-h-[44px] rounded-lg border px-3.5 py-2 font-mono font-bold cursor-pointer ${
+                          activeVariantCode === code
                             ? "border-blue-700 bg-blue-50 text-blue-800 dark:border-blue-500 dark:bg-blue-950/60 dark:text-blue-200"
                             : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
                         }`}
@@ -423,10 +549,14 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
               <button
                 type="submit"
                 disabled={questions.length === 0}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-extrabold text-white hover:bg-blue-800 disabled:opacity-50 cursor-pointer"
+                className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-extrabold text-white hover:bg-blue-800 disabled:opacity-50 cursor-pointer"
               >
                 <Play className="h-4 w-4" />
-                <span>Bắt đầu làm bài ({room.durationMinutes} phút)</span>
+                <span>
+                  {restoredDraftCount > 0
+                    ? `Tiếp tục làm bài (${restoredDraftCount}/${questions.length} câu)`
+                    : `Bắt đầu làm bài (${room.durationMinutes} phút)`}
+                </span>
               </button>
             </form>
           </div>
@@ -435,14 +565,14 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
         {/* PHASE 2: TAKING EXAM */}
         {phase === "taking" && (
           <div className="grid gap-5 lg:grid-cols-12 items-start">
-            <div className="lg:col-span-9 space-y-4">
+            <div className="lg:col-span-9 space-y-4 min-w-0">
               {questions.map((q, idx) => {
                 const picked = answers[q.uid];
                 return (
                   <div
                     key={q.uid}
                     id={`room-q-${idx + 1}`}
-                    className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3"
+                    className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3 min-w-0"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="font-mono font-extrabold text-blue-800 dark:text-blue-300">
@@ -460,7 +590,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                       </span>
                     </div>
 
-                    <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-relaxed">
+                    <div className="tks-math-scroll text-sm font-semibold text-slate-900 dark:text-slate-100 leading-relaxed">
                       <MathRenderer text={q.stem} />
                     </div>
 
@@ -476,16 +606,16 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                               onClick={() =>
                                 setAnswers((prev) => ({ ...prev, [q.uid]: opt.id }))
                               }
-                              className={`flex items-center gap-2.5 rounded-xl border p-3 text-left text-xs transition cursor-pointer ${
+                              className={`flex min-h-[48px] items-center gap-2.5 rounded-xl border p-3 text-left text-xs transition cursor-pointer ${
                                 active
                                   ? "border-blue-600 bg-blue-50 text-blue-950 font-bold dark:border-blue-500 dark:bg-blue-950/60 dark:text-blue-100"
                                   : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 hover:border-blue-400"
                               }`}
                             >
-                              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md border border-current font-mono font-extrabold">
+                              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-current font-mono font-extrabold">
                                 {opt.id}
                               </span>
-                              <span className="leading-relaxed">
+                              <span className="tks-math-scroll min-w-0 flex-1 leading-relaxed">
                                 <MathRenderer text={opt.text} />
                               </span>
                             </button>
@@ -494,83 +624,177 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                       </div>
                     )}
 
-                    {/* Part II: True/False 4 statements */}
+                    {/* Part II: True/False 4 statements — Responsive Smartphone Cards + Desktop Table */}
                     {q.questionType === "true_false" && Array.isArray(q.statements) && (
-                      <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-                        <table className="w-full text-xs">
-                          <thead className="bg-slate-100 dark:bg-slate-800 font-extrabold text-slate-700 dark:text-slate-200">
-                            <tr>
-                              <th className="p-2.5 text-left">MỆNH ĐỀ</th>
-                              <th className="p-2.5 text-center w-20">ĐÚNG</th>
-                              <th className="p-2.5 text-center w-20">SAI</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                            {q.statements.map((st) => {
-                              const tfMap = (picked as Record<string, string>) || {};
-                              const val = tfMap[st.id];
-                              return (
-                                <tr key={st.id}>
-                                  <td className="p-2.5">
-                                    <strong className="mr-1.5 text-blue-700 dark:text-blue-400">
-                                      {st.id})
-                                    </strong>
-                                    <MathRenderer text={st.text} />
-                                  </td>
-                                  <td className="p-2.5 text-center">
-                                    <input
-                                      type="radio"
-                                      name={`tf_${q.uid}_${st.id}`}
-                                      checked={val === "T"}
-                                      onChange={() =>
-                                        setAnswers((prev) => ({
-                                          ...prev,
-                                          [q.uid]: {
-                                            ...((prev[q.uid] as Record<string, string>) || {}),
-                                            [st.id]: "T",
-                                          },
-                                        }))
-                                      }
-                                    />
-                                  </td>
-                                  <td className="p-2.5 text-center">
-                                    <input
-                                      type="radio"
-                                      name={`tf_${q.uid}_${st.id}`}
-                                      checked={val === "F"}
-                                      onChange={() =>
-                                        setAnswers((prev) => ({
-                                          ...prev,
-                                          [q.uid]: {
-                                            ...((prev[q.uid] as Record<string, string>) || {}),
-                                            [st.id]: "F",
-                                          },
-                                        }))
-                                      }
-                                    />
-                                  </td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
-                      </div>
+                      <>
+                        {/* Smartphone Touch Cards (< 768px) */}
+                        <div className="space-y-2.5 md:hidden">
+                          {q.statements.map((st) => {
+                            const tfMap = (picked as Record<string, string>) || {};
+                            const val = tfMap[st.id];
+                            const setStmtVal = (choice: "T" | "F") =>
+                              setAnswers((prev) => ({
+                                ...prev,
+                                [q.uid]: {
+                                  ...((prev[q.uid] as Record<string, string>) || {}),
+                                  [st.id]: choice,
+                                },
+                              }));
+                            return (
+                              <div
+                                key={st.id}
+                                className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/60 p-3 space-y-2.5"
+                              >
+                                <div className="tks-math-scroll text-xs font-medium leading-relaxed text-slate-900 dark:text-slate-100">
+                                  <strong className="mr-1.5 font-mono text-blue-700 dark:text-blue-400">
+                                    {st.id})
+                                  </strong>
+                                  <MathRenderer text={st.text} />
+                                </div>
+                                <div className="grid grid-cols-2 gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => setStmtVal("T")}
+                                    className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-extrabold transition cursor-pointer ${
+                                      val === "T"
+                                        ? "border-emerald-600 bg-emerald-600 text-white"
+                                        : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200"
+                                    }`}
+                                  >
+                                    {val === "T" && <Check className="h-3.5 w-3.5" />}
+                                    <span>ĐÚNG</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setStmtVal("F")}
+                                    className={`inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-extrabold transition cursor-pointer ${
+                                      val === "F"
+                                        ? "border-rose-600 bg-rose-600 text-white"
+                                        : "border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200"
+                                    }`}
+                                  >
+                                    {val === "F" && <X className="h-3.5 w-3.5" />}
+                                    <span>SAI</span>
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {/* Desktop & Tablet Table (>= 768px) */}
+                        <div className="hidden md:block overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
+                          <table className="w-full text-xs">
+                            <thead className="bg-slate-100 dark:bg-slate-800 font-extrabold text-slate-700 dark:text-slate-200">
+                              <tr>
+                                <th className="p-2.5 text-left">MỆNH ĐỀ</th>
+                                <th className="p-2.5 text-center w-20">ĐÚNG</th>
+                                <th className="p-2.5 text-center w-20">SAI</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                              {q.statements.map((st) => {
+                                const tfMap = (picked as Record<string, string>) || {};
+                                const val = tfMap[st.id];
+                                return (
+                                  <tr key={st.id}>
+                                    <td className="p-2.5">
+                                      <strong className="mr-1.5 text-blue-700 dark:text-blue-400">
+                                        {st.id})
+                                      </strong>
+                                      <MathRenderer text={st.text} />
+                                    </td>
+                                    <td className="p-2.5 text-center">
+                                      <input
+                                        type="radio"
+                                        name={`tf_${q.uid}_${st.id}`}
+                                        checked={val === "T"}
+                                        onChange={() =>
+                                          setAnswers((prev) => ({
+                                            ...prev,
+                                            [q.uid]: {
+                                              ...((prev[q.uid] as Record<string, string>) || {}),
+                                              [st.id]: "T",
+                                            },
+                                          }))
+                                        }
+                                      />
+                                    </td>
+                                    <td className="p-2.5 text-center">
+                                      <input
+                                        type="radio"
+                                        name={`tf_${q.uid}_${st.id}`}
+                                        checked={val === "F"}
+                                        onChange={() =>
+                                          setAnswers((prev) => ({
+                                            ...prev,
+                                            [q.uid]: {
+                                              ...((prev[q.uid] as Record<string, string>) || {}),
+                                              [st.id]: "F",
+                                            },
+                                          }))
+                                        }
+                                      />
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      </>
                     )}
 
-                    {/* Part III: Short answer */}
+                    {/* Part III: Short answer + Smartphone Quick Math Keypad */}
                     {q.questionType === "short_answer" && (
-                      <div className="flex flex-wrap items-center gap-3 text-xs">
-                        <label className="font-bold text-slate-700 dark:text-slate-300">
-                          Đáp số:
-                        </label>
-                        <input
-                          value={String(picked || "")}
-                          onChange={(e) =>
-                            setAnswers((prev) => ({ ...prev, [q.uid]: e.target.value }))
-                          }
-                          placeholder="VD: 12 hoặc -2.5"
-                          className="w-44 rounded-lg border border-blue-400 dark:border-blue-600 bg-white dark:bg-slate-950 px-3 py-1.5 font-mono text-sm font-bold"
-                        />
+                      <div className="space-y-2.5 text-xs">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <label className="font-bold text-slate-700 dark:text-slate-300">
+                            Đáp số:
+                          </label>
+                          <input
+                            inputMode="text"
+                            value={String(picked || "")}
+                            onChange={(e) =>
+                              setAnswers((prev) => ({ ...prev, [q.uid]: e.target.value }))
+                            }
+                            placeholder="VD: 12 hoặc -2.5"
+                            className="w-full sm:w-52 min-h-[44px] rounded-xl border border-blue-400 dark:border-blue-600 bg-white dark:bg-slate-950 px-3 py-2 font-mono text-sm font-bold"
+                          />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[11px] font-semibold text-slate-500 mr-1">
+                            Ký hiệu nhanh:
+                          </span>
+                          {QUICK_MATH_SYMBOLS.map((sym) => (
+                            <button
+                              key={sym}
+                              type="button"
+                              onClick={() =>
+                                setAnswers((prev) => ({
+                                  ...prev,
+                                  [q.uid]: `${String(prev[q.uid] || "")}${sym}`,
+                                }))
+                              }
+                              className="min-h-[40px] min-w-[40px] sm:min-h-[34px] sm:min-w-[34px] rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2 font-mono text-sm font-bold text-slate-800 dark:text-slate-100 hover:bg-blue-50 dark:hover:bg-blue-950/60 cursor-pointer"
+                            >
+                              {sym}
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            aria-label="Xóa 1 ký tự"
+                            onClick={() =>
+                              setAnswers((prev) => ({
+                                ...prev,
+                                [q.uid]: String(prev[q.uid] || "").slice(0, -1),
+                              }))
+                            }
+                            className="min-h-[40px] min-w-[44px] sm:min-h-[34px] rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 font-mono text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 cursor-pointer"
+                          >
+                            ⌫
+                          </button>
+                        </div>
                       </div>
                     )}
 
@@ -583,7 +807,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                           setAnswers((prev) => ({ ...prev, [q.uid]: e.target.value }))
                         }
                         placeholder="Nhập lời giải tóm tắt hoặc phương pháp giải của em..."
-                        className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 p-3 text-xs"
+                        className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 p-3 text-sm sm:text-xs"
                       />
                     )}
                   </div>
@@ -591,8 +815,8 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
               })}
             </div>
 
-            {/* Sticky Question Navigator */}
-            <aside className="lg:col-span-3 lg:sticky lg:top-20 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+            {/* Desktop Sticky Question Navigator */}
+            <aside className="hidden lg:block lg:col-span-3 lg:sticky lg:top-20 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
               <div className="flex items-center justify-between text-xs font-extrabold">
                 <span>Phiếu trả lời</span>
                 <span className="font-mono tabular-nums text-blue-700 dark:text-blue-400">
@@ -606,7 +830,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                     <a
                       key={q.uid}
                       href={`#room-q-${idx + 1}`}
-                      className={`grid h-8 place-items-center rounded-lg border font-mono text-xs font-bold tabular-nums ${
+                      className={`grid h-9 place-items-center rounded-lg border font-mono text-xs font-bold tabular-nums ${
                         done
                           ? "border-blue-600 bg-blue-600 text-white"
                           : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-blue-400"
@@ -621,7 +845,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                 type="button"
                 disabled={submitting}
                 onClick={() => setConfirmSubmitOpen(true)}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-700 cursor-pointer"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-700 cursor-pointer"
               >
                 <Send className="h-3.5 w-3.5" />
                 <span>Nộp bài &amp; Chấm điểm</span>
@@ -637,18 +861,20 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
               <div className="space-y-1">
                 <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 dark:text-emerald-400">
                   <CheckCircle2 className="h-4 w-4" />
-                  <span>ĐÃ NỘP BÀI THÀNH CÔNG · CHẤM CHUẨN THANG ĐIỂM BGD 2025</span>
+                  <span>Đã nộp bài thành công · Chấm chuẩn thang điểm BGD 2025</span>
                 </div>
                 <h2 className="text-lg font-extrabold text-slate-900 dark:text-slate-100">
-                  {studentName} ({studentClass}) · Mã đề {room.variant?.variantCode || selectedVariant}
+                  {studentName} ({studentClass}) · Mã đề {activeVariantCode}
                 </h2>
-                <div className="text-xs text-slate-500 font-mono">
+                <div className="text-xs text-slate-500 font-mono tabular-nums">
                   Mã bài nộp: {result.submissionId} · Tổng điểm đạt: {result.totalEarned}/
                   {result.totalPossible} · Rời tab: {tabSwitchCount}
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[11px] font-bold uppercase text-slate-500">Điểm quy đổi (Hệ 10)</div>
+                <div className="text-[11px] font-bold uppercase text-slate-500">
+                  Điểm quy đổi (Hệ 10)
+                </div>
                 <div className="font-mono text-4xl font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">
                   {result.score10.toFixed(2)}
                 </div>
@@ -665,7 +891,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                 return (
                   <div
                     key={q.uid}
-                    className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3"
+                    className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3 min-w-0"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2 text-xs">
                       <span className="font-mono font-extrabold text-slate-900 dark:text-slate-100">
@@ -686,7 +912,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                       )}
                     </div>
 
-                    <div className="text-sm text-slate-900 dark:text-slate-100 leading-relaxed">
+                    <div className="tks-math-scroll text-sm text-slate-900 dark:text-slate-100 leading-relaxed">
                       <MathRenderer text={q.stem} />
                     </div>
 
@@ -702,7 +928,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                           type="button"
                           disabled={isSolving}
                           onClick={() => void handleSolveQuestionWithAi(q, detail)}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 font-extrabold text-white hover:bg-indigo-700 disabled:opacity-60 cursor-pointer"
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 font-extrabold text-white hover:bg-indigo-700 disabled:opacity-60 cursor-pointer whitespace-nowrap"
                         >
                           {isSolving ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -737,7 +963,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                             Đáp án AI: {aiSol.aiAnswerKey} · {aiSol.modelUsed}
                           </span>
                         </div>
-                        <div className="text-slate-800 dark:text-slate-200 leading-relaxed">
+                        <div className="tks-math-scroll text-slate-800 dark:text-slate-200 leading-relaxed">
                           <MathRenderer text={aiSol.solutionMarkdown} />
                         </div>
                       </div>
@@ -749,6 +975,102 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
           </div>
         )}
       </main>
+
+      {/* Smartphone Thumb-Zone Sticky Bottom Bar (< 1024px) */}
+      {phase === "taking" && (
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-3 pt-2 tks-mobile-bottom-bar">
+          <div className="mx-auto flex max-w-6xl items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMobileSheetOpen(true)}
+              className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs font-extrabold text-slate-800 dark:text-slate-100 cursor-pointer whitespace-nowrap"
+            >
+              <LayoutGrid className="h-4 w-4 text-blue-700 dark:text-blue-400" />
+              <span className="font-mono tabular-nums">
+                Phiếu câu ({answeredCount}/{questions.length})
+              </span>
+            </button>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => setConfirmSubmitOpen(true)}
+              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2 text-xs font-extrabold text-white hover:bg-emerald-700 disabled:opacity-60 cursor-pointer whitespace-nowrap"
+            >
+              <Send className="h-3.5 w-3.5" />
+              <span>{submitting ? "Đang nộp..." : "Nộp bài"}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Smartphone Bottom-Sheet Question Navigator Drawer */}
+      {phase === "taking" && mobileSheetOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-40 flex items-end bg-slate-950/60 backdrop-blur-xs"
+          onClick={() => setMobileSheetOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Phiếu câu hỏi"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-h-[75vh] overflow-y-auto rounded-t-3xl border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 pt-2.5 tks-mobile-bottom-bar space-y-4"
+          >
+            <div className="mx-auto h-1.5 w-10 rounded-full bg-slate-300 dark:bg-slate-700" />
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                  Phiếu trả lời ({answeredCount}/{questions.length} câu)
+                </h3>
+                <p className="text-[11px] text-slate-500">
+                  Chạm số câu để cuộn nhanh đến câu hỏi cần làm hoặc kiểm tra.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Đóng phiếu câu hỏi"
+                onClick={() => setMobileSheetOpen(false)}
+                className="min-h-[44px] min-w-[44px] grid place-items-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-5 gap-2">
+              {questions.map((q, idx) => {
+                const done = isQuestionAnswered(q.uid);
+                return (
+                  <button
+                    key={q.uid}
+                    type="button"
+                    onClick={() => scrollToQuestionIndex(idx)}
+                    className={`min-h-[44px] rounded-xl border font-mono text-xs font-extrabold tabular-nums cursor-pointer ${
+                      done
+                        ? "border-blue-600 bg-blue-600 text-white"
+                        : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200"
+                    }`}
+                  >
+                    {idx + 1}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => {
+                setMobileSheetOpen(false);
+                setConfirmSubmitOpen(true);
+              }}
+              className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-extrabold text-white hover:bg-emerald-700 cursor-pointer"
+            >
+              <Send className="h-4 w-4" />
+              <span>Nộp bài &amp; Chấm điểm ngay</span>
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Confirm Submit Dialog */}
       {confirmSubmitOpen && (
@@ -766,7 +1088,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                 </h3>
                 <p className="text-slate-600 dark:text-slate-300">
                   Bạn đã trả lời{" "}
-                  <strong className="font-mono">
+                  <strong className="font-mono tabular-nums">
                     {answeredCount}/{questions.length}
                   </strong>{" "}
                   câu hỏi. Sau khi nộp hệ thống sẽ chấm điểm ngay lập tức.
@@ -777,7 +1099,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmSubmitOpen(false)}
-                className="rounded-xl border border-slate-300 dark:border-slate-700 px-3.5 py-2 font-bold cursor-pointer"
+                className="min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 font-bold cursor-pointer"
               >
                 Làm tiếp
               </button>
@@ -785,7 +1107,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                 type="button"
                 disabled={submitting}
                 onClick={() => void executeSubmit()}
-                className="rounded-xl bg-emerald-600 px-4 py-2 font-extrabold text-white hover:bg-emerald-700 cursor-pointer"
+                className="min-h-[44px] rounded-xl bg-emerald-600 px-4 py-2 font-extrabold text-white hover:bg-emerald-700 cursor-pointer"
               >
                 {submitting ? "Đang nộp..." : "Nộp bài ngay"}
               </button>

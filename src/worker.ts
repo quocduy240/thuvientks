@@ -210,6 +210,15 @@ function isSafeHttpsExternalUrl(raw: string): boolean {
   }
 }
 
+const DEFAULT_ALLOWED_ORIGINS = new Set([
+  "https://thuvien.toankhaisang.app",
+  "https://toankhaisang.app",
+  "https://www.toankhaisang.app",
+  "http://localhost:3000",
+  "http://localhost:5173",
+  "http://127.0.0.1:3000",
+]);
+
 function buildCorsHeaders(request: Request, env: Env): Record<string, string> {
   const origin = request.headers.get("Origin") || "";
   const allowed = (env.ALLOWED_ORIGINS || "")
@@ -224,7 +233,7 @@ function buildCorsHeaders(request: Request, env: Env): Record<string, string> {
   };
   if (
     origin &&
-    (origin === "https://thuvien.toankhaisang.app" ||
+    (DEFAULT_ALLOWED_ORIGINS.has(origin) ||
       allowed.includes(origin) ||
       origin.endsWith(".run.app") ||
       origin.endsWith(".workers.dev") ||

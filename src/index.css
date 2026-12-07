@@ -104,7 +104,25 @@ html.dark select {
 
 .katex-display {
   margin: 0.65rem 0;
+  max-width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.25rem 0;
+}
+
+/* Quy tắc chuẩn hóa hiển thị toán & cảm ứng cho mọi thiết bị */
+.tks-math-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.tks-interactive-canvas {
+  touch-action: none;
+  user-select: none;
+}
+
+.tks-mobile-bottom-bar {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
 }
