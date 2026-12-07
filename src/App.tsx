@@ -37,9 +37,21 @@ import {
 import { TeacherStudentHandbookModal } from "./components/TeacherStudentHandbookModal";
 import { SharedResourceViewerModal } from "./components/SharedResourceViewerModal";
 import { EdgeAdminWarehouseModal } from "./components/EdgeAdminWarehouseModal";
+import {
+  MemberRegistrationModal,
+  PendingOrRevokedGateCard,
+} from "./components/MemberRegistrationModal";
+import { PersonalizedProgressDashboard } from "./components/PersonalizedProgressDashboard";
 import { ParentReportViewer } from "./modules/ecosystem/ParentReportViewer";
 import { reconcileLibraryWithSeed } from "./modules/vinatest/vinatest-importer";
 import seedDataRaw from "./modules/vinatest/vinatest-seed-data.json";
+import {
+  DEFAULT_FEATURE_ENTITLEMENTS,
+  evaluateFeatureAccess,
+  type FeatureEntitlementConfig,
+  type FeatureKey,
+} from "./core/feature-entitlements";
+import { fetchFeatureEntitlementConfigEdge } from "./adapters/cloudflareEdgeClient";
 import type {
   CanonicalQuestionDoc,
   ClassroomDoc,
@@ -73,6 +85,7 @@ import {
   subscribeCanonicalQuestions,
   subscribeCommunityHelpers,
   subscribeEnrolledClasses,
+  subscribeFeatureEntitlements,
   subscribeHelpTickets,
   subscribePersonalVault,
   subscribeSubmissionsForRole,
@@ -126,6 +139,16 @@ const EurekaTeacherClassroomLMS = lazyWithRetry(() =>
     default: m.EurekaTeacherClassroomLMS,
   })),
 );
+const StandaloneExamStudioPage = lazyWithRetry(() =>
+  import("./components/StandaloneExamStudioPage").then((m) => ({
+    default: m.StandaloneExamStudioPage,
+  })),
+);
+
+function isExamStudioHashRoute(hashStr: string): boolean {
+  const normalized = (hashStr || "").replace(/^#\/?/, "").split("?")[0].toLowerCase();
+  return normalized === "exam-studio" || normalized === "soan-de";
+}
 
 const seedLibrary = seedDataRaw as unknown as VinaTestDataLibrary;
 
@@ -200,6 +223,13 @@ export default function App() {
   const [showAccountModal, setShowAccountModal] = useState(false);
   const [showHandbookModal, setShowHandbookModal] = useState(false);
   const [showEdgeAdminModal, setShowEdgeAdminModal] = useState(false);
+  const [showRegistrationModal, setShowRegistrationModal] = useState(false);
+  const [featureConfig, setFeatureConfig] = useState<FeatureEntitlementConfig>(
+    DEFAULT_FEATURE_ENTITLEMENTS,
+  );
+  const [examStudioRouteActive, setExamStudioRouteActive] = useState<boolean>(() =>
+    typeof window !== "undefined" ? isExamStudioHashRoute(window.location.hash) : false,
+  );
   const [toastNotice, setToastNotice] = useState<string | null>(null);
 
   // Viral Colleague Share Deep-Link (?share=<slug>) & Direct Cockpit Routing
@@ -252,10 +282,58 @@ export default function App() {
     loadUserDatabase("guest-ks-student"),
   );
 
-  // Test Firestore connectivity once on boot
+  // Test Firestore connectivity & hydrate feature entitlement config once on boot
   useEffect(() => {
     testFirestoreConnection();
+    const unsubCfg = subscribeFeatureEntitlements((cfg) => setFeatureConfig(cfg));
+    void fetchFeatureEntitlementConfigEdge().then((edgeCfg) => {
+      if (edgeCfg) setFeatureConfig(edgeCfg);
+    });
+    const onHashChange = () => {
+      setExamStudioRouteActive(isExamStudioHashRoute(window.location.hash));
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => {
+      unsubCfg();
+      window.removeEventListener("hashchange", onHashChange);
+    };
   }, []);
+
+  const checkFeature = useCallback(
+    (featureKey: FeatureKey) =>
+      evaluateFeatureAccess({
+        featureKey,
+        profile: userProfile
+          ? {
+              personaMode: userProfile.personaMode || activePersona,
+              accountStatus: userProfile.accountStatus,
+              accessStatus: userProfile.accessStatus,
+              planTier: userProfile.planTier,
+            }
+          : {
+              personaMode: activePersona,
+              accountStatus: "active",
+              accessStatus: "approved",
+              planTier: "free",
+            },
+        isAdmin,
+        config: featureConfig,
+      }),
+    [userProfile, activePersona, isAdmin, featureConfig],
+  );
+
+  // Prompt registration modal once when a signed-in non-admin member has not completed identity registration
+  useEffect(() => {
+    if (
+      firebaseUser &&
+      userProfile &&
+      !isAdmin &&
+      userProfile.registrationCompleted !== true &&
+      userProfile.accessStatus !== "approved"
+    ) {
+      setShowRegistrationModal(true);
+    }
+  }, [firebaseUser, userProfile, isAdmin]);
 
   // Listen to Firebase Auth state
   useEffect(() => {
@@ -839,6 +917,31 @@ export default function App() {
     ];
   }, [activePersona, isAdmin]);
 
+  if (examStudioRouteActive) {
+    return (
+      <Suspense
+        fallback={
+          <div className="min-h-screen grid place-items-center bg-slate-50 dark:bg-slate-950 p-6 text-xs font-bold text-slate-500">
+            Đang khởi chạy Trình Soạn Thảo Đề Chuẩn BGD (#exam-studio)...
+          </div>
+        }
+      >
+        <StandaloneExamStudioPage
+          authUser={firebaseUser}
+          isVerifiedAdmin={isAdmin}
+          onBackToLibrary={() => {
+            try {
+              window.location.hash = "";
+            } catch {
+              // Ignore hash clear error
+            }
+            setExamStudioRouteActive(false);
+          }}
+        />
+      </Suspense>
+    );
+  }
+
   // If URL has ?report=<reportId>, render the shareable Parent Report card
   if (reportIdParam) {
     return (
@@ -1180,14 +1283,27 @@ export default function App() {
               )}
 
               {firebaseUser && (
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="inline-flex w-full min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 py-2.5 font-extrabold text-red-700 dark:text-red-300 hover:bg-red-100 cursor-pointer"
-                >
-                  <LogOut className="h-4 w-4" />
-                  <span>Đăng xuất tài khoản</span>
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAccountModal(false);
+                      setShowRegistrationModal(true);
+                    }}
+                    className="inline-flex w-full min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950/40 py-2 font-extrabold text-indigo-800 dark:text-indigo-200 hover:bg-indigo-100 cursor-pointer"
+                  >
+                    <ShieldCheck className="h-4 w-4" />
+                    <span>Hồ sơ Đăng ký &amp; Xác minh Danh tính</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="inline-flex w-full min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 py-2.5 font-extrabold text-red-700 dark:text-red-300 hover:bg-red-100 cursor-pointer"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    <span>Đăng xuất tài khoản</span>
+                  </button>
+                </>
               )}
             </div>
           </div>
@@ -1196,18 +1312,27 @@ export default function App() {
 
       {/* Main Content */}
       <main className={showHandbookModal ? "print:hidden pb-20 md:pb-12" : "pb-20 md:pb-12"}>
-        {userProfile?.accountStatus === "suspended" && !isAdmin ? (
-          <div className="mx-auto max-w-3xl p-6">
-            <div className="rounded-3xl border border-red-200 dark:border-red-900 bg-white dark:bg-slate-900 p-8 text-center space-y-3">
-              <h2 className="text-lg font-extrabold text-red-700 dark:text-red-300">
-                Tài khoản hiện đang tạm khóa bởi Quản trị viên
-              </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                Tài khoản <strong>{displayName}</strong> đang tạm thời bị hạn chế quyền truy cập.
-                Vui lòng liên hệ Ban Điều hành Toán Khai Sáng để được hỗ trợ mở khóa.
-              </p>
-            </div>
-          </div>
+        {!isAdmin &&
+        firebaseUser &&
+        userProfile &&
+        (userProfile.accountStatus === "suspended" ||
+          userProfile.accessStatus === "revoked" ||
+          (userProfile.accessStatus === "pending" && userProfile.registrationCompleted)) ? (
+          <PendingOrRevokedGateCard
+            mode={
+              userProfile.accountStatus === "suspended"
+                ? "suspended"
+                : userProfile.accessStatus === "revoked"
+                  ? "revoked"
+                  : "pending"
+            }
+            displayName={displayName}
+            email={firebaseUser.email || null}
+            userProfile={userProfile}
+            onEditRegistration={() => setShowRegistrationModal(true)}
+            onRefreshStatus={() => window.location.reload()}
+            onSignOut={handleSignOut}
+          />
         ) : (
           <>
             {activeTab === "overview" && (
@@ -1713,6 +1838,15 @@ export default function App() {
                           <Layers className="h-3.5 w-3.5" />
                           <span>Kho Chuẩn v2 &amp; Nạp Đề Cũ</span>
                         </button>
+                        <a
+                          href="/#exam-studio?draftId=tks-active-draft"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-xl border border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/50 px-3 py-2 text-[11px] font-extrabold text-blue-900 dark:text-blue-200 hover:border-blue-500"
+                        >
+                          <Wand2 className="h-3.5 w-3.5" />
+                          <span>Soạn thảo Đề Chuẩn BGD (Cửa sổ riêng)</span>
+                        </a>
                       </div>
                     </div>
                   </div>
@@ -1778,6 +1912,25 @@ export default function App() {
                 </p>
               </button>
             </section>
+
+            {/* Personalized Progress Analytics & Licensed Tier Overview */}
+            <PersonalizedProgressDashboard
+              uid={firebaseUser?.uid || null}
+              displayName={displayName}
+              email={firebaseUser?.email || null}
+              isAdmin={isAdmin}
+              activePersona={activePersona}
+              userProfile={userProfile}
+              featureConfig={featureConfig}
+              userDb={userDb}
+              submissions={submissions}
+              vaultItems={vaultItems}
+              canonicalQuestions={canonicalQuestions}
+              teacherClassrooms={teacherClassrooms}
+              onLaunchPractice5={launchQuick5Questions}
+              onNavigateTab={(tab) => setActiveTab(tab)}
+              onOpenRegistration={() => setShowRegistrationModal(true)}
+            />
           </div>
         )}
 
@@ -1828,6 +1981,7 @@ export default function App() {
                 onOpenTeacherStudio={() => setActiveTab("studio")}
                 onOpenClassrooms={() => setActiveTab("classrooms")}
                 onExamStateChange={setInArenaExam}
+                checkFeature={checkFeature}
               />
             </div>
           )}
@@ -1849,6 +2003,7 @@ export default function App() {
               initialStudioMode={studioInitialMode}
               remixedLessonPlan={remixedLessonPlan}
               remixedExamSeed={remixedExamSeed}
+              checkFeature={checkFeature}
             />
           )}
 
@@ -1867,6 +2022,7 @@ export default function App() {
               onOpenHandbook={() => setShowHandbookModal(true)}
               initialSubTab={classroomInitialSubTab}
               subTabNonce={classroomSubTabNonce}
+              checkFeature={checkFeature}
             />
           )}
 
@@ -1885,6 +2041,7 @@ export default function App() {
                 setExternalCustomExam({ title, questions, nonce: Date.now() });
                 setActiveTab("arena");
               }}
+              checkFeature={checkFeature}
             />
           )}
 
@@ -1979,10 +2136,28 @@ export default function App() {
         onRemixToStudio={handleRemixSharedResource}
       />
 
-      {/* Edge Admin Token Login + D1/KV/R2 CRUD Modal */}
+      {/* Edge Admin Google Auth / Token + D1/KV/R2 CRUD Modal */}
       <EdgeAdminWarehouseModal
         open={showEdgeAdminModal}
         onClose={() => setShowEdgeAdminModal(false)}
+        googleEmail={firebaseUser?.email || null}
+        googleEmailVerified={Boolean(firebaseUser?.emailVerified)}
+        isGoogleAdmin={isAdmin}
+      />
+
+      {/* Member Registration & Real-Identity Verification Modal */}
+      <MemberRegistrationModal
+        open={showRegistrationModal}
+        blocking={false}
+        firebaseUser={firebaseUser}
+        userProfile={userProfile}
+        onGoogleSignIn={handleGoogleSignIn}
+        onSignOut={handleSignOut}
+        onClose={() => setShowRegistrationModal(false)}
+        onSubmitted={() => {
+          setShowRegistrationModal(false);
+          showToast("Đã gửi hồ sơ đăng ký & xác minh danh tính thành công!");
+        }}
       />
     </div>
   );

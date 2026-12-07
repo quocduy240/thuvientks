@@ -863,5 +863,206 @@ export async function adminReviewMemberAccessEdge(input: {
   }
 }
 
+export interface AiAlternativeSolutionMethod {
+  title: string;
+  approachTag: string;
+  contentMarkdown: string;
+  modelUsed: string;
+  createdAt: string;
+}
+
+export interface AiQuestionSolutionRecord {
+  id: string;
+  questionId: string;
+  examId?: string | null;
+  popularityScore: number;
+  attemptCount: number;
+  aiAnswerKey: string;
+  teacherAnswerKey: string;
+  isKeyAligned: boolean;
+  solutionMarkdown: string;
+  alternativeMethods: AiAlternativeSolutionMethod[];
+  modelUsed: string;
+  revisionNumber: number;
+  r2ObjectKey?: string | null;
+  quotaDate: string;
+  lastSolvedAt: string;
+}
+
+export interface AiSolverConfig {
+  enabled: boolean;
+  dailyFreeQuotaCap: number;
+  batchSizePerRun: number;
+  primaryModel: string;
+  fallbackModel: string;
+  refreshPopularAfterHours: number;
+  maxAlternativeMethods: number;
+}
+
+export interface AiSolverRunRecord {
+  id: string;
+  triggerSource: string;
+  runPhase: string;
+  processedCount: number;
+  alignedCount: number;
+  mismatchCount: number;
+  quotaUsedToday: number;
+  quotaLimitToday: number;
+  modelUsed: string;
+  status: string;
+  summary: string;
+  createdAt: string;
+}
+
+export interface AiLibraryStatsResponse {
+  ok: boolean;
+  config: AiSolverConfig;
+  quota: {
+    date: string;
+    usedToday: number;
+    remainingToday: number;
+    dailyCap: number;
+    cooldownUntil?: string | null;
+  };
+  coverage: {
+    totalQuestionsInLibrary: number;
+    solvedQuestionsCount: number;
+    unsolvedQuestionsCount: number;
+    coveragePercent: number;
+    alignedCount: number;
+    mismatchCount: number;
+    alignmentRatePercent: number;
+    totalExamsCount: number;
+  };
+  topPopularExams: Array<{
+    id: string;
+    title: string;
+    grade: number;
+    subjectId: string;
+    attemptCount: number;
+    questionCount: number;
+    aiSolvedCount: number;
+    aiAlignedCount: number;
+  }>;
+  recentSolutions: AiQuestionSolutionRecord[];
+  recentRuns: AiSolverRunRecord[];
+}
+
+export async function fetchAiLibraryStatsEdge(): Promise<AiLibraryStatsResponse | null> {
+  try {
+    const res = await fetch(apiUrl("/api/cf/ai-library/stats"), {
+      credentials: "same-origin",
+      headers: await authHeaders(false),
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as AiLibraryStatsResponse;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchAiQuestionSolutionEdge(
+  questionId: string,
+): Promise<AiQuestionSolutionRecord | null> {
+  if (!questionId) return null;
+  try {
+    const res = await fetch(
+      apiUrl(`/api/cf/ai-library/question/${encodeURIComponent(questionId)}`),
+      { credentials: "same-origin" },
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as { solution?: AiQuestionSolutionRecord | null };
+    return data.solution || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchAiExamSolutionsEdge(examId: string): Promise<{
+  solutions: AiQuestionSolutionRecord[];
+  solutionsByQuestionId: Record<string, AiQuestionSolutionRecord>;
+  alignedCount: number;
+  totalSolved: number;
+} | null> {
+  if (!examId) return null;
+  try {
+    const res = await fetch(apiUrl(`/api/cf/ai-library/exam/${encodeURIComponent(examId)}`), {
+      credentials: "same-origin",
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as {
+      solutions: AiQuestionSolutionRecord[];
+      solutionsByQuestionId: Record<string, AiQuestionSolutionRecord>;
+      alignedCount: number;
+      totalSolved: number;
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function trackLibraryAttemptEdge(input: {
+  examId?: string;
+  questionIds?: string[];
+}): Promise<void> {
+  try {
+    await fetch(apiUrl("/api/cf/library/track-attempt"), {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+  } catch {
+    // Non-blocking telemetry
+  }
+}
+
+export async function triggerAiSolverBatchEdge(input?: {
+  maxItems?: number;
+  mode?: "auto" | "initial_coverage" | "popular_refresh";
+}): Promise<{
+  ok: boolean;
+  run?: AiSolverRunRecord;
+  message?: string;
+  error?: string;
+}> {
+  const res = await fetch(apiUrl("/api/cf/admin/ai-solver/run-batch"), {
+    method: "POST",
+    credentials: "same-origin",
+    headers: await authHeaders(),
+    body: JSON.stringify(input || {}),
+  });
+  const data = (await res.json().catch(() => ({}))) as {
+    ok?: boolean;
+    run?: AiSolverRunRecord;
+    message?: string;
+    error?: string;
+  };
+  if (!res.ok) {
+    throw new Error(data.error || "Không thể kích hoạt AI Solver chạy lô ưu tiên.");
+  }
+  return { ok: true, run: data.run, message: data.message };
+}
+
+export async function saveAiSolverConfigEdge(
+  config: Partial<AiSolverConfig>,
+): Promise<AiSolverConfig> {
+  const res = await fetch(apiUrl("/api/cf/admin/ai-solver/config"), {
+    method: "PUT",
+    credentials: "same-origin",
+    headers: await authHeaders(),
+    body: JSON.stringify(config),
+  });
+  const data = (await res.json().catch(() => ({}))) as {
+    config?: AiSolverConfig;
+    error?: string;
+  };
+  if (!res.ok || !data.config) {
+    throw new Error(data.error || "Không thể lưu cấu hình AI Solver.");
+  }
+  return data.config;
+}
+
+
 
 

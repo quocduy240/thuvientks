@@ -331,6 +331,8 @@ export interface UserProfileDoc {
   schoolName?: string;
   gradeOrSubject?: string;
   identityNote?: string;
+  email?: string;
+  emailVerified?: boolean;
   googleEmailVerified?: boolean;
   registeredAt?: unknown;
   approvedBy?: string;

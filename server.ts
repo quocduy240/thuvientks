@@ -11,6 +11,10 @@ import {
   type ParityLibraryStore,
 } from "./src/infrastructure/cloudflare/libraryParityExpress";
 import {
+  registerParityAiSolutionAndStudioRoutes,
+  type ParityAiAndStudioStore,
+} from "./src/infrastructure/cloudflare/aiSolutionAndStudioExpress";
+import {
   AI_GUARDRAIL_SYSTEM_RULE,
   isSafeHttpOrRelativeUrl,
   isValidEmailAddress,
@@ -249,6 +253,7 @@ interface EdgeParityStore {
     created_at: string;
   }>;
   canonicalLibrary?: ParityLibraryStore;
+  aiStudioParity?: ParityAiAndStudioStore;
   featureConfig?: FeatureEntitlementConfig;
   registeredMembers?: Record<
     string,
@@ -1023,6 +1028,37 @@ async function startServer() {
       if (check.configured && check.valid) return true;
       return isVerifiedRootAdmin(user);
     },
+  });
+
+  // Autonomous AI Solution Library & Exam Studio Parity Routes
+  registerParityAiSolutionAndStudioRoutes({
+    app,
+    getLibraryStore: () => {
+      if (!edgeStore.canonicalLibrary) {
+        edgeStore.canonicalLibrary = {
+          exams: [],
+          questions: [],
+          links: [],
+          batches: [],
+          bootstrapped: false,
+        };
+      }
+      return edgeStore.canonicalLibrary;
+    },
+    getStudioStore: () => {
+      if (!edgeStore.aiStudioParity) {
+        edgeStore.aiStudioParity = {};
+      }
+      return edgeStore.aiStudioParity;
+    },
+    saveStore: () => saveEdgeStore(edgeStore),
+    verifyUser: verifyBearerUser,
+    isAdminTokenOrUser: (req, user) => {
+      const check = checkLocalAdminToken(req);
+      if (check.configured && check.valid) return true;
+      return isVerifiedRootAdmin(user);
+    },
+    getAiClient: getGeminiClient,
   });
 
   // Live Classroom Sessions (Google Meet / Zoom / Livestream)

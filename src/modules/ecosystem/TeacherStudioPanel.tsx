@@ -78,6 +78,8 @@ import {
   type WorkspaceDriveFile,
 } from "../../services/googleWorkspace";
 
+import type { FeatureAccessEvaluation, FeatureKey } from "../../core/feature-entitlements";
+
 export interface TeacherStudioPanelProps {
   uid: string | null;
   displayName: string;
@@ -91,6 +93,7 @@ export interface TeacherStudioPanelProps {
   initialStudioMode?: "exam_bank" | "lesson_5512" | "standard_library";
   remixedLessonPlan?: LessonPlan5512 | null;
   remixedExamSeed?: { title: string; questionIds: string[]; nonce: number } | null;
+  checkFeature?: (key: FeatureKey) => FeatureAccessEvaluation;
 }
 
 const FORMAT_LABELS: Record<ExamQuestionFormat, string> = {
@@ -228,6 +231,7 @@ export const TeacherStudioPanel: React.FC<TeacherStudioPanelProps> = ({
   initialStudioMode,
   remixedLessonPlan,
   remixedExamSeed,
+  checkFeature,
 }) => {
   const validSeeds = useMemo(
     () => seedQuestions.filter((q) => isValidQuestionContent(q)),
@@ -436,7 +440,18 @@ export const TeacherStudioPanel: React.FC<TeacherStudioPanelProps> = ({
     setStatusMessage(null);
   };
 
+  const requireGate = (key: FeatureKey): boolean => {
+    if (!checkFeature) return true;
+    const ev = checkFeature(key);
+    if (!ev.allowed) {
+      setStatusMessage({ type: "err", text: ev.reason });
+      return false;
+    }
+    return true;
+  };
+
   const handleAiRemix = async () => {
+    if (!requireGate("teacher_ai_remix")) return;
     setIsRemixing(true);
     setStatusMessage(null);
     try {
@@ -1091,7 +1106,10 @@ export const TeacherStudioPanel: React.FC<TeacherStudioPanelProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setStudioMode("lesson_5512")}
+            onClick={() => {
+              if (!requireGate("teacher_ai_lesson_5512")) return;
+              setStudioMode("lesson_5512");
+            }}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-extrabold transition cursor-pointer ${
               studioMode === "lesson_5512"
                 ? "bg-indigo-700 text-white shadow-xs"
@@ -1103,7 +1121,10 @@ export const TeacherStudioPanel: React.FC<TeacherStudioPanelProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setStudioMode("standard_library")}
+            onClick={() => {
+              if (!requireGate("teacher_import_legacy")) return;
+              setStudioMode("standard_library");
+            }}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 font-extrabold transition cursor-pointer ${
               studioMode === "standard_library"
                 ? "bg-emerald-700 text-white shadow-xs"
@@ -1996,7 +2017,10 @@ export const TeacherStudioPanel: React.FC<TeacherStudioPanelProps> = ({
                 <button
                   type="button"
                   disabled={curatedQuestionsList.length === 0}
-                  onClick={() => downloadExamAsWordFile(examTitle, curatedQuestionsList, true)}
+                  onClick={() => {
+                    if (!requireGate("teacher_export_docx_pdf")) return;
+                    downloadExamAsWordFile(examTitle, curatedQuestionsList, true);
+                  }}
                   className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
                 >
                   <FileDown className="h-3.5 w-3.5 text-blue-700" />
@@ -2005,7 +2029,10 @@ export const TeacherStudioPanel: React.FC<TeacherStudioPanelProps> = ({
                 <button
                   type="button"
                   disabled={curatedQuestionsList.length === 0}
-                  onClick={() => openExamPrintablePdfWindow(examTitle, curatedQuestionsList, true)}
+                  onClick={() => {
+                    if (!requireGate("teacher_export_docx_pdf")) return;
+                    openExamPrintablePdfWindow(examTitle, curatedQuestionsList, true);
+                  }}
                   className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-50 cursor-pointer"
                 >
                   <Printer className="h-3.5 w-3.5 text-emerald-700" />
@@ -2014,7 +2041,10 @@ export const TeacherStudioPanel: React.FC<TeacherStudioPanelProps> = ({
                 <button
                   type="button"
                   disabled={curatedQuestionsList.length === 0 || workspaceBusy}
-                  onClick={requestExportExamToGoogleDocs}
+                  onClick={() => {
+                    if (!requireGate("teacher_workspace_sync")) return;
+                    requestExportExamToGoogleDocs();
+                  }}
                   className="inline-flex items-center gap-1 rounded-xl border border-sky-300 bg-sky-50 px-2.5 py-1.5 text-xs font-bold text-sky-900 hover:bg-sky-100 disabled:opacity-50 cursor-pointer"
                 >
                   <FolderOpen className="h-3.5 w-3.5" />
@@ -2023,7 +2053,10 @@ export const TeacherStudioPanel: React.FC<TeacherStudioPanelProps> = ({
                 <button
                   type="button"
                   disabled={curatedQuestionsList.length === 0 || workspaceBusy}
-                  onClick={requestExportExamToGoogleForms}
+                  onClick={() => {
+                    if (!requireGate("teacher_workspace_sync")) return;
+                    requestExportExamToGoogleForms();
+                  }}
                   className="inline-flex items-center gap-1 rounded-xl border border-purple-300 bg-purple-50 px-2.5 py-1.5 text-xs font-bold text-purple-900 hover:bg-purple-100 disabled:opacity-50 cursor-pointer"
                 >
                   <FileSpreadsheet className="h-3.5 w-3.5" />
@@ -2032,7 +2065,10 @@ export const TeacherStudioPanel: React.FC<TeacherStudioPanelProps> = ({
                 <button
                   type="button"
                   disabled={curatedQuestionsList.length === 0 || workspaceBusy}
-                  onClick={handleOpenClassroomPublisher}
+                  onClick={() => {
+                    if (!requireGate("teacher_workspace_sync")) return;
+                    handleOpenClassroomPublisher();
+                  }}
                   className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-2.5 py-1.5 text-xs font-extrabold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
                 >
                   <CloudUpload className="h-3.5 w-3.5" />

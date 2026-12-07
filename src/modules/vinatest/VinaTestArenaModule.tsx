@@ -35,10 +35,14 @@ import {
   X,
 } from "lucide-react";
 import {
+  fetchAiQuestionSolutionEdge,
   gradePracticeExamWithAiEdge,
   previewOrCommitLibraryImportEdge,
   queryLibraryQuestionsEdge,
+  trackLibraryAttemptEdge,
+  type AiQuestionSolutionRecord,
 } from "../../adapters/cloudflareEdgeClient";
+import type { FeatureAccessEvaluation, FeatureKey } from "../../core/feature-entitlements";
 import { ToanKhaiSangCatalogBrowser } from "../toankhaisang/ToanKhaiSangCatalogBrowser";
 import { canonicalQuestionToMcq } from "../toankhaisang/toankhaisang-mappers";
 import { MathRenderer, QuestionImage } from "./MathRenderer";
@@ -111,6 +115,8 @@ export interface ToanKhaiSangArenaProps {
   onOpenClassrooms?: () => void;
   /** Báo cho App shell biết khi học sinh đang vào phòng thi CBT Zen */
   onExamStateChange?: (inExam: boolean) => void;
+  /** Kiểm tra quyền sử dụng tính năng theo gói Miễn phí / Đóng phí */
+  checkFeature?: (key: FeatureKey) => FeatureAccessEvaluation;
 }
 
 interface AiChatMessage {
@@ -203,6 +209,7 @@ export default function ToanKhaiSangArenaModule({
   onOpenTeacherStudio,
   onOpenClassrooms,
   onExamStateChange,
+  checkFeature,
 }: ToanKhaiSangArenaProps) {
   const defaultGoal: StudyGoalConfig = {
     targetExamName: initialLibrary.defaultStudyGoal?.targetExamName || "Kỳ thi Tốt nghiệp THPT & ĐGNL 2027",
@@ -260,6 +267,7 @@ export default function ToanKhaiSangArenaModule({
   const [remainingSeconds, setRemainingSeconds] = useState<number>(0);
   const [submissionReport, setSubmissionReport] = useState<SubmissionDualGradeSnapshot | null>(null);
   const [practiceAiGrade, setPracticeAiGrade] = useState<PracticeAiGradeResult>({ status: "idle" });
+  const [aiSolutionMap, setAiSolutionMap] = useState<Record<string, AiQuestionSolutionRecord>>({});
 
   // Socratic RAG AI Tutor chat state per question
   const [aiChats, setAiChats] = useState<Record<string, AiChatMessage[]>>({});
@@ -560,6 +568,22 @@ export default function ToanKhaiSangArenaModule({
     customTitle?: string,
     prefetchedPool?: MultipleChoiceQuestion[],
   ) {
+    if (checkFeature) {
+      if (mode === "pvp_battle") {
+        const ev = checkFeature("student_pvp_battle");
+        if (!ev.allowed) {
+          setSessionNotice(ev.reason);
+          return;
+        }
+      }
+      if (mode === "mock_exam" && execMode === "serious_timed") {
+        const ev = checkFeature("student_mock_exam_timed");
+        if (!ev.allowed) {
+          setSessionNotice(ev.reason);
+          return;
+        }
+      }
+    }
     const targetSubId = customSubjectId || currentSubject.id;
     setSessionNotice("");
 
@@ -679,6 +703,13 @@ export default function ToanKhaiSangArenaModule({
   }
 
   async function runAiPracticeGrading(snapshot: SubmissionDualGradeSnapshot) {
+    if (checkFeature) {
+      const ev = checkFeature("student_ai_dual_grade");
+      if (!ev.allowed) {
+        setPracticeAiGrade({ status: "error", error: ev.reason });
+        return;
+      }
+    }
     setPracticeAiGrade({ status: "loading" });
     try {
       const aiRes = await gradePracticeExamWithAiEdge({
@@ -843,6 +874,26 @@ export default function ToanKhaiSangArenaModule({
       ...prev,
     ]);
 
+    // Track attempt popularity on Cloudflare D1 to prioritize AI background solver queue
+    const activeQIds = activeQuestions.map((q) => q.id).filter(Boolean);
+    void trackLibraryAttemptEdge({ questionIds: activeQIds });
+    Promise.all(
+      activeQIds.slice(0, 12).map(async (qid) => {
+        const sol = await fetchAiQuestionSolutionEdge(qid);
+        return sol ? ([qid, sol] as const) : null;
+      }),
+    )
+      .then((entries) => {
+        const nextMap: Record<string, AiQuestionSolutionRecord> = {};
+        for (const item of entries) {
+          if (item) nextMap[item[0]] = item[1];
+        }
+        if (Object.keys(nextMap).length > 0) {
+          setAiSolutionMap((prev) => ({ ...prev, ...nextMap }));
+        }
+      })
+      .catch(() => {});
+
     void runAiPracticeGrading(snapshot);
   }
 
@@ -869,6 +920,16 @@ export default function ToanKhaiSangArenaModule({
   }
 
   async function handleAskAi(q: MultipleChoiceQuestion, followUpMsg?: string) {
+    if (checkFeature) {
+      const ev = checkFeature("student_ai_socratic_tutor");
+      if (!ev.allowed) {
+        setAiChats((prev) => ({
+          ...prev,
+          [q.id]: [...(prev[q.id] || []), { role: "assistant", text: `⚠️ ${ev.reason}` }],
+        }));
+        return;
+      }
+    }
     const studentAns = getStudentAnswerText(q);
     const ragPrompt = buildSocraticRagTutorPrompt(q, studentAns);
     const prevHistory = aiChats[q.id] || [];
@@ -943,6 +1004,13 @@ export default function ToanKhaiSangArenaModule({
   }
 
   function startCustomMatrixSession(categoryKw?: string) {
+    if (checkFeature) {
+      const ev = checkFeature("student_custom_matrix");
+      if (!ev.allowed) {
+        setSessionNotice(ev.reason);
+        return;
+      }
+    }
     const customQs = buildCustomMatrixExam(library.questions, {
       subjectId: currentSubject.id,
       grade: matrixGrade || undefined,
@@ -2241,6 +2309,59 @@ export default function ToanKhaiSangArenaModule({
                         </div>
                       </div>
                     )}
+                </div>
+              )}
+
+              {/* Pre-Solved Autonomous AI Solution Library Comparison */}
+              {activeQuestions.some((q) => aiSolutionMap[q.id]) && (
+                <div className="rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900/90 p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700 pb-2">
+                    <div className="text-xs font-extrabold uppercase tracking-wide text-indigo-800 dark:text-indigo-300">
+                      Kho Bài Giải AI Riêng &amp; Đối Chiếu Đáp Án Chuẩn Thầy/Cô
+                    </div>
+                    <span className="font-mono text-[11px] font-bold text-slate-500">
+                      {activeQuestions.filter((q) => aiSolutionMap[q.id]).length}/{activeQuestions.length} câu đã có lời giải AI
+                    </span>
+                  </div>
+                  <div className="space-y-2.5">
+                    {activeQuestions.map((q, idx) => {
+                      const aiSol = aiSolutionMap[q.id];
+                      if (!aiSol) return null;
+                      return (
+                        <details
+                          key={`aisol-${q.id}`}
+                          className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 p-3 text-xs"
+                        >
+                          <summary className="flex flex-wrap items-center justify-between gap-2 font-bold cursor-pointer">
+                            <span>
+                              Câu {idx + 1} · Đáp án AI: <span className="font-mono text-indigo-700 dark:text-indigo-300">{aiSol.aiAnswerKey}</span> vs Thầy/Cô: <span className="font-mono text-emerald-700 dark:text-emerald-300">{aiSol.teacherAnswerKey || getTeacherCanonicalAnswerText(q)}</span>
+                            </span>
+                            <span className={`font-mono text-[11px] ${aiSol.isKeyAligned ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300"}`}>
+                              {aiSol.isKeyAligned ? "Khớp đáp án · " : "Cần lưu ý · "}v{aiSol.revisionNumber} ({aiSol.modelUsed})
+                            </span>
+                          </summary>
+                          <div className="mt-2.5 space-y-2 border-t border-slate-200 dark:border-slate-700 pt-2.5 text-slate-800 dark:text-slate-200 leading-relaxed">
+                            <MathRenderer text={aiSol.solutionMarkdown} />
+                            {aiSol.alternativeMethods.length > 0 && (
+                              <div className="space-y-1.5 border-t border-dashed border-slate-300 dark:border-slate-600 pt-2">
+                                <div className="font-extrabold text-indigo-700 dark:text-indigo-300">
+                                  Cách giải bổ sung ({aiSol.alternativeMethods.length}):
+                                </div>
+                                {aiSol.alternativeMethods.map((alt, aIdx) => (
+                                  <div key={aIdx} className="rounded-lg bg-white dark:bg-slate-900 p-2.5 border border-slate-200 dark:border-slate-700">
+                                    <div className="font-bold text-slate-900 dark:text-slate-100 mb-1">
+                                      {alt.title} ({alt.approachTag})
+                                    </div>
+                                    <MathRenderer text={alt.contentMarkdown} />
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </details>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </section>

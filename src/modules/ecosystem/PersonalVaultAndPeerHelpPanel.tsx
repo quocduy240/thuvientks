@@ -40,6 +40,8 @@ import {
   toggleVaultMastered,
 } from "../../services/firestoreEcosystem";
 
+import type { FeatureAccessEvaluation, FeatureKey } from "../../core/feature-entitlements";
+
 export interface PersonalVaultAndPeerHelpPanelProps {
   uid: string | null;
   displayName: string;
@@ -51,6 +53,7 @@ export interface PersonalVaultAndPeerHelpPanelProps {
   seedQuestions: MultipleChoiceQuestion[];
   onRequireSignIn: () => void;
   onPracticeQuestions?: (title: string, questions: MultipleChoiceQuestion[]) => void;
+  checkFeature?: (key: FeatureKey) => FeatureAccessEvaluation;
 }
 
 export const PersonalVaultAndPeerHelpPanel: React.FC<PersonalVaultAndPeerHelpPanelProps> = ({
@@ -64,6 +67,7 @@ export const PersonalVaultAndPeerHelpPanel: React.FC<PersonalVaultAndPeerHelpPan
   seedQuestions,
   onRequireSignIn,
   onPracticeQuestions,
+  checkFeature,
 }) => {
   const [section, setSection] = useState<"vault" | "peer_help">("peer_help");
 
@@ -159,6 +163,13 @@ export const PersonalVaultAndPeerHelpPanel: React.FC<PersonalVaultAndPeerHelpPan
 
   const handleAddVaultItem = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (checkFeature) {
+      const ev = checkFeature("student_spaced_vault");
+      if (!ev.allowed) {
+        setBanner({ type: "err", text: ev.reason });
+        return;
+      }
+    }
     if (!vaultTitle.trim()) return;
     try {
       await savePersonalVaultItem(uid, {
@@ -183,6 +194,13 @@ export const PersonalVaultAndPeerHelpPanel: React.FC<PersonalVaultAndPeerHelpPan
 
   const handleOpenTicket = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (checkFeature) {
+      const ev = checkFeature("student_peer_help");
+      if (!ev.allowed) {
+        setBanner({ type: "err", text: ev.reason });
+        return;
+      }
+    }
     const chosenQ = ticketQuestionId ? questionById.get(ticketQuestionId) : undefined;
     const stem = ticketCustomStem.trim() || chosenQ?.content || "";
     if (!stem) {

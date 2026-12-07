@@ -10,6 +10,11 @@ import {
   type LibraryWorkerBindings,
 } from "./infrastructure/cloudflare/libraryWorkerRoutes";
 import {
+  handleAiSolutionAndStudioWorkerRoutes,
+  runAutonomousAiSolverBatch,
+  type AiAndStudioBindings,
+} from "./infrastructure/cloudflare/aiSolutionAndStudioWorkerRoutes";
+import {
   AI_GUARDRAIL_SYSTEM_RULE,
   isSafeHttpOrRelativeUrl,
   isValidEmailAddress,
@@ -620,7 +625,9 @@ function requireMutationAuth(
   if (
     pathname === "/api/cf/webhooks/vietqr" ||
     pathname === "/api/auth/verify" ||
-    pathname === "/api/auth/logout"
+    pathname === "/api/auth/logout" ||
+    pathname === "/api/cf/library/track-attempt" ||
+    pathname === "/api/exam-studio/submissions"
   ) {
     return null;
   }
@@ -1263,6 +1270,45 @@ export default {
     if (authBlock) return authBlock;
 
     const user = authCtx.firebaseUser;
+
+    if (
+      pathname === "/api/cf/library/track-attempt" ||
+      pathname.startsWith("/api/cf/ai-library/") ||
+      pathname.startsWith("/api/cf/admin/ai-solver/") ||
+      pathname.startsWith("/api/exam-studio/") ||
+      pathname === "/api/library" ||
+      pathname === "/api/library/resources" ||
+      pathname === "/api/platform/config"
+    ) {
+      const adminOk = await isAdminAuthorized(env, authCtx);
+      let staffOk = adminOk;
+      if (!staffOk && user && user.emailVerified) {
+        const uRow = await env.DB.prepare(
+          "SELECT persona_mode, access_status FROM users WHERE uid = ?",
+        )
+          .bind(user.uid)
+          .first<{ persona_mode?: string; access_status?: string }>()
+          .catch(() => null);
+        staffOk = Boolean(
+          !uRow ||
+            ((uRow.persona_mode === "teacher" || uRow.persona_mode === "volunteer") &&
+              uRow.access_status !== "revoked"),
+        );
+      }
+      const aiStudioResp = await handleAiSolutionAndStudioWorkerRoutes({
+        request,
+        pathname,
+        url,
+        env: env as unknown as AiAndStudioBindings,
+        ctx,
+        cors,
+        user: user ? { uid: user.uid, email: user.email, name: user.name } : null,
+        isAdmin: adminOk,
+        isStaff: staffOk,
+        jsonResponse,
+      });
+      if (aiStudioResp) return aiStudioResp;
+    }
 
     if (pathname.startsWith("/api/cf/library")) {
       const adminOk = await isAdminAuthorized(env, authCtx);
@@ -3197,5 +3243,14 @@ Trả về JSON: { "title": "...", "periodLabel": "...", "executiveSummary": "..
     }
 
     return jsonResponse({ error: "Edge endpoint not found" }, 404, cors);
+  },
+
+  async scheduled(_controller: unknown, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(
+      runAutonomousAiSolverBatch(env as unknown as AiAndStudioBindings, {
+        triggerSource: "cron",
+        mode: "auto",
+      }).catch(() => undefined),
+    );
   },
 };

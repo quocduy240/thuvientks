@@ -96,6 +96,8 @@ import {
   saveCrossDeviceSyncMapUseCase,
 } from "../../application/use-cases/examAndClassroomUseCases";
 
+import type { FeatureAccessEvaluation, FeatureKey } from "../../core/feature-entitlements";
+
 export interface ClassroomEcosystemPanelProps {
   uid: string | null;
   displayName: string;
@@ -116,6 +118,7 @@ export interface ClassroomEcosystemPanelProps {
     | "live_workspace"
     | "gradebook_reports";
   subTabNonce?: number;
+  checkFeature?: (key: FeatureKey) => FeatureAccessEvaluation;
 }
 
 function calcTrueFalsePoints(correctCount: number): number {
@@ -144,6 +147,7 @@ export const ClassroomEcosystemPanel: React.FC<ClassroomEcosystemPanelProps> = (
   onOpenHandbook,
   initialSubTab,
   subTabNonce,
+  checkFeature,
 }) => {
   const [filterYear, setFilterYear] = useState<string>("all");
   const [filterSemester, setFilterSemester] = useState<string>("all");
@@ -504,6 +508,13 @@ export const ClassroomEcosystemPanel: React.FC<ClassroomEcosystemPanelProps> = (
 
   const handleJoinByCode = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (checkFeature) {
+      const ev = checkFeature("student_classroom_join");
+      if (!ev.allowed) {
+        setBanner({ type: "err", text: ev.reason });
+        return;
+      }
+    }
     if (!joinCodeInput.trim()) return;
     setBanner(null);
     try {
@@ -643,6 +654,13 @@ export const ClassroomEcosystemPanel: React.FC<ClassroomEcosystemPanelProps> = (
   };
 
   const handleRequestAiGrading = async (sub: ExamSubmissionDoc) => {
+    if (checkFeature) {
+      const ev = checkFeature("teacher_ai_grading");
+      if (!ev.allowed) {
+        setBanner({ type: "err", text: ev.reason });
+        return;
+      }
+    }
     const asg = assignments.find((a) => a.id === sub.assignmentId);
     const qIds = asg?.questionIds || Object.keys(sub.answersMap || {});
     const questions = qIds
@@ -2519,86 +2537,109 @@ export const ClassroomEcosystemPanel: React.FC<ClassroomEcosystemPanelProps> = (
               )}
 
               {/* SUBTAB 5: LIVE CLASSROOM (MEET / ZOOM) & GOOGLE WORKSPACE */}
-              {subTab === "live_workspace" && (
-                <LiveWorkspaceClassroomHub
-                  tenantId="tks-national"
-                  classroomId={activeClassSummary.id}
-                  classroomName={`${activeClassSummary.name} (${activeClassSummary.academicYear} · ${activeClassSummary.semester})`}
-                  canManage={isClassTeacher}
-                  currentUser={{
-                    uid,
-                    displayName,
-                  }}
-                  sheetsExportData={
-                    isClassTeacher && (roster.length > 0 || classSubmissions.length > 0)
-                      ? {
-                          spreadsheetTitle: `Toán Khai Sáng — Bảng điểm ${activeClassSummary.name}`,
-                          sheetTitle: "BangDiemLop",
-                          headers: [
-                            "Họ và tên",
-                            "Nhóm học tập",
-                            "Số bài đã nộp",
-                            "Điểm TB (/10)",
-                            "Email Phụ huynh",
-                          ],
-                          rows: roster.map((m) => {
-                            const stuSubs = classSubmissions.filter(
-                              (s) => s.studentId === m.studentId,
-                            );
-                            const avg =
-                              stuSubs.length > 0
-                                ? Number(
-                                    (
-                                      stuSubs.reduce((acc, s) => acc + s.finalScore10, 0) /
-                                      stuSubs.length
-                                    ).toFixed(2),
-                                  )
-                                : 0;
-                            return [
-                              m.studentName,
-                              m.targetGroup,
-                              stuSubs.length,
-                              avg,
-                              m.parentEmail || "",
-                            ];
-                          }),
-                        }
-                      : undefined
+              {subTab === "live_workspace" &&
+                (() => {
+                  const wsGate = checkFeature ? checkFeature("teacher_workspace_sync") : { allowed: true, reason: "" };
+                  if (isClassTeacher && !wsGate.allowed) {
+                    return (
+                      <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-5 text-xs font-bold text-amber-900 dark:text-amber-200">
+                        {wsGate.reason}
+                      </div>
+                    );
                   }
-                  driveBackupData={
-                    isClassTeacher
-                      ? {
-                          filename: `baocao-${activeClassSummary.code || activeClassSummary.id}-${new Date().toISOString().slice(0, 10)}.json`,
-                          mimeType: "application/json",
-                          content: JSON.stringify(
-                            {
-                              classroom: activeClassSummary,
-                              rosterCount: roster.length,
-                              submissionsCount: classSubmissions.length,
-                              exportedAt: new Date().toISOString(),
-                            },
-                            null,
-                            2,
-                          ),
-                        }
-                      : undefined
-                  }
-                />
-              )}
+                  return (
+                    <LiveWorkspaceClassroomHub
+                      tenantId="tks-national"
+                      classroomId={activeClassSummary.id}
+                      classroomName={`${activeClassSummary.name} (${activeClassSummary.academicYear} · ${activeClassSummary.semester})`}
+                      canManage={isClassTeacher}
+                      currentUser={{
+                        uid,
+                        displayName,
+                      }}
+                      sheetsExportData={
+                        isClassTeacher && (roster.length > 0 || classSubmissions.length > 0)
+                          ? {
+                              spreadsheetTitle: `Toán Khai Sáng — Bảng điểm ${activeClassSummary.name}`,
+                              sheetTitle: "BangDiemLop",
+                              headers: [
+                                "Họ và tên",
+                                "Nhóm học tập",
+                                "Số bài đã nộp",
+                                "Điểm TB (/10)",
+                                "Email Phụ huynh",
+                              ],
+                              rows: roster.map((m) => {
+                                const stuSubs = classSubmissions.filter(
+                                  (s) => s.studentId === m.studentId,
+                                );
+                                const avg =
+                                  stuSubs.length > 0
+                                    ? Number(
+                                        (
+                                          stuSubs.reduce((acc, s) => acc + s.finalScore10, 0) /
+                                          stuSubs.length
+                                        ).toFixed(2),
+                                      )
+                                    : 0;
+                                return [
+                                  m.studentName,
+                                  m.targetGroup,
+                                  stuSubs.length,
+                                  avg,
+                                  m.parentEmail || "",
+                                ];
+                              }),
+                            }
+                          : undefined
+                      }
+                      driveBackupData={
+                        isClassTeacher
+                          ? {
+                              filename: `baocao-${activeClassSummary.code || activeClassSummary.id}-${new Date().toISOString().slice(0, 10)}.json`,
+                              mimeType: "application/json",
+                              content: JSON.stringify(
+                                {
+                                  classroom: activeClassSummary,
+                                  rosterCount: roster.length,
+                                  submissionsCount: classSubmissions.length,
+                                  exportedAt: new Date().toISOString(),
+                                },
+                                null,
+                                2,
+                              ),
+                            }
+                          : undefined
+                      }
+                    />
+                  );
+                })()}
 
               {/* SUBTAB 6: DIGITAL GRADEBOOK (TT22/TT27/TT70/TT89) & ADMIN REPORTS */}
-              {subTab === "gradebook_reports" && isClassTeacher && (
-                <AdminReportAndDigitalGradebookPanel
-                  classroomId={activeClassId}
-                  classroomName={activeClassSummary.name}
-                  academicYear={activeClassSummary.academicYear}
-                  semester={activeClassSummary.semester}
-                  teacherName={displayName}
-                  roster={roster}
-                  submissions={classSubmissions}
-                  linkedGcCourseId={activeLinkedGcCourse?.courseId}
-                />
-              )}
+              {subTab === "gradebook_reports" &&
+                isClassTeacher &&
+                (() => {
+                  const rptGate = checkFeature ? checkFeature("teacher_ai_admin_report") : { allowed: true, reason: "" };
+                  if (!rptGate.allowed) {
+                    return (
+                      <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-5 text-xs font-bold text-amber-900 dark:text-amber-200">
+                        {rptGate.reason}
+                      </div>
+                    );
+                  }
+                  return (
+                    <AdminReportAndDigitalGradebookPanel
+                      classroomId={activeClassId}
+                      classroomName={activeClassSummary.name}
+                      academicYear={activeClassSummary.academicYear}
+                      semester={activeClassSummary.semester}
+                      teacherName={displayName}
+                      roster={roster}
+                      submissions={classSubmissions}
+                      linkedGcCourseId={activeLinkedGcCourse?.courseId}
+                    />
+                  );
+                })()}
             </div>
           )}
         </section>

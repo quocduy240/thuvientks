@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "thuvientoankhaisang",
+  "name": "thuvientks",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -20,26 +20,29 @@
   },
   "vars": {
     "GOOGLE_FIREBASE_PROJECT_ID": "gen-lang-client-0581314937",
-    "ALLOWED_ORIGINS": "https://toankhaisang.app,https://thuvientoankhaisang.toankhaisangadmin.workers.dev",
+    "ALLOWED_ORIGINS": "https://toankhaisang.app,https://thuvientks.toankhaisangadmin.workers.dev,https://thuvientoankhaisang.toankhaisangadmin.workers.dev",
     "R2_PUBLIC_BASE_URL": ""
   },
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "thuvientoankhaisang-db",
-      "database_id": "58e6b93e-1cf6-418a-8243-124fa6a3b579"
+      "database_name": "thuvientks-db",
+      "database_id": "269cc835-4151-4c2a-8296-22dd1ad038d5"
     }
   ],
   "kv_namespaces": [
     {
       "binding": "KV",
-      "id": "707246ffeebc4335a1cac5ff6e4de9ec"
+      "id": "cf9e098f05a44897ad7e88a1070052d2"
     }
   ],
   "r2_buckets": [
     {
       "binding": "R2",
-      "bucket_name": "thuvientoankhaisang-r2"
+      "bucket_name": "thuvientks-r2"
     }
-  ]
+  ],
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  }
 }

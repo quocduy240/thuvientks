@@ -241,6 +241,9 @@ export function buildDefaultFeatureEntitlements(): FeatureEntitlementConfig {
   };
 }
 
+export const createDefaultFeatureEntitlementConfig =
+  buildDefaultFeatureEntitlements;
+
 export const DEFAULT_FEATURE_ENTITLEMENTS: FeatureEntitlementConfig =
   buildDefaultFeatureEntitlements();
 
@@ -311,7 +314,7 @@ export interface FeatureAccessEvaluation {
     | "suspended"
     | "paid_required"
     | "feature_disabled";
-  reason?: string;
+  reason: string;
 }
 
 export function evaluateFeatureAccess(params: {
@@ -332,6 +335,7 @@ export function evaluateFeatureAccess(params: {
       allowed: true,
       tierRequired,
       userTier: "paid",
+      reason: "",
     };
   }
 
@@ -358,6 +362,7 @@ export function evaluateFeatureAccess(params: {
       allowed: true,
       tierRequired,
       userTier: "free",
+      reason: "",
     };
   }
 
@@ -417,5 +422,6 @@ export function evaluateFeatureAccess(params: {
     allowed: true,
     tierRequired,
     userTier,
+    reason: "",
   };
 }

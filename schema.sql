@@ -486,10 +486,110 @@ CREATE TABLE IF NOT EXISTS items (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
--- 17. Global System Settings (Feature Entitlements Free/Paid Config)
+-- 17. Global System Settings (Feature Entitlements Free/Paid Config + AI Solver Config)
 CREATE TABLE IF NOT EXISTS system_settings (
   setting_key TEXT PRIMARY KEY,
   value_json TEXT NOT NULL,
   updated_by TEXT,
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
+
+-- 18. Autonomous AI Solution Library (Linked to Original Exams & Questions)
+CREATE TABLE IF NOT EXISTS ai_question_solutions (
+  id TEXT PRIMARY KEY,
+  question_id TEXT NOT NULL UNIQUE,
+  exam_id TEXT,
+  content_hash TEXT NOT NULL,
+  popularity_score REAL NOT NULL DEFAULT 0,
+  attempt_count INTEGER NOT NULL DEFAULT 0,
+  ai_answer_key TEXT NOT NULL,
+  teacher_answer_key TEXT NOT NULL DEFAULT '',
+  is_key_aligned INTEGER NOT NULL DEFAULT 1,
+  solution_markdown TEXT NOT NULL,
+  alternative_methods_json TEXT NOT NULL DEFAULT '[]',
+  model_used TEXT NOT NULL DEFAULT 'gemini-3.1-flash-lite',
+  revision_number INTEGER NOT NULL DEFAULT 1,
+  r2_object_key TEXT,
+  quota_date TEXT NOT NULL,
+  last_solved_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS idx_ai_sol_exam ON ai_question_solutions(exam_id);
+CREATE INDEX IF NOT EXISTS idx_ai_sol_popularity ON ai_question_solutions(popularity_score DESC, revision_number ASC);
+CREATE INDEX IF NOT EXISTS idx_ai_sol_refresh ON ai_question_solutions(last_solved_at ASC);
+
+CREATE TABLE IF NOT EXISTS ai_solver_runs (
+  id TEXT PRIMARY KEY,
+  trigger_source TEXT NOT NULL,
+  run_phase TEXT NOT NULL,
+  processed_count INTEGER NOT NULL DEFAULT 0,
+  aligned_count INTEGER NOT NULL DEFAULT 0,
+  mismatch_count INTEGER NOT NULL DEFAULT 0,
+  quota_used_today INTEGER NOT NULL DEFAULT 0,
+  quota_limit_today INTEGER NOT NULL DEFAULT 180,
+  model_used TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'completed',
+  summary TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS idx_ai_solver_runs_created ON ai_solver_runs(created_at DESC);
+
+-- 19. Portable MOET Exam Studio (Templates, Print Profiles, Assignments & Submissions)
+CREATE TABLE IF NOT EXISTS tks_exam_templates (
+  id TEXT PRIMARY KEY,
+  author_uid TEXT NOT NULL,
+  author_name TEXT NOT NULL,
+  title TEXT NOT NULL,
+  grade TEXT NOT NULL DEFAULT 'Lớp 12',
+  subject TEXT NOT NULL DEFAULT 'Toán học',
+  folder_id TEXT NOT NULL DEFAULT 'de_thi',
+  duration_minutes INTEGER NOT NULL DEFAULT 90,
+  raw_markdown TEXT NOT NULL,
+  figures_json TEXT NOT NULL DEFAULT '[]',
+  print_profile_json TEXT NOT NULL DEFAULT '{}',
+  visibility TEXT NOT NULL DEFAULT 'private',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS idx_tks_exam_templates_author ON tks_exam_templates(author_uid, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS exam_print_templates (
+  id TEXT PRIMARY KEY,
+  owner_uid TEXT NOT NULL,
+  name TEXT NOT NULL,
+  profile_json TEXT NOT NULL,
+  is_default INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS idx_exam_print_templates_owner ON exam_print_templates(owner_uid);
+
+CREATE TABLE IF NOT EXISTS tks_exam_assignments (
+  id TEXT PRIMARY KEY,
+  teacher_uid TEXT NOT NULL,
+  teacher_name TEXT NOT NULL,
+  title TEXT NOT NULL,
+  duration_minutes INTEGER NOT NULL DEFAULT 90,
+  raw_markdown TEXT NOT NULL,
+  figures_json TEXT NOT NULL DEFAULT '[]',
+  answer_key_json TEXT NOT NULL DEFAULT '{}',
+  status TEXT NOT NULL DEFAULT 'published',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS idx_tks_exam_assignments_teacher ON tks_exam_assignments(teacher_uid, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS tks_exam_submissions (
+  id TEXT PRIMARY KEY,
+  assignment_id TEXT NOT NULL,
+  student_uid TEXT,
+  student_name TEXT NOT NULL,
+  student_class TEXT NOT NULL DEFAULT '',
+  answers_json TEXT NOT NULL DEFAULT '{}',
+  score10 REAL NOT NULL DEFAULT 0,
+  graded_details_json TEXT NOT NULL DEFAULT '{}',
+  submitted_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  FOREIGN KEY (assignment_id) REFERENCES tks_exam_assignments(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_tks_exam_submissions_asg ON tks_exam_submissions(assignment_id, submitted_at DESC);
+

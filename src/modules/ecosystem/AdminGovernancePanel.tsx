@@ -5,6 +5,7 @@ import {
   Award,
   BarChart3,
   BookCheck,
+  Bot,
   CheckCircle2,
   ClipboardList,
   Cloud,
@@ -12,6 +13,7 @@ import {
   Copy,
   Database,
   Download,
+  Eye,
   FileSpreadsheet,
   FileText,
   Filter,
@@ -25,21 +27,41 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  Sliders,
+  Sparkles,
   Trash2,
   Unlock,
   UserCheck,
   Users,
+  XCircle,
 } from "lucide-react";
 import {
+  adminReviewMemberAccessEdge,
   createQrInviteToken,
+  fetchAiLibraryStatsEdge,
   fetchEdgeSnapshot,
   generateSignedEmbedConfig,
   previewOrCommitLibraryImportEdge,
+  saveAiSolverConfigEdge,
+  saveFeatureEntitlementConfigEdge,
   triggerAdminMirrorMediaR2,
   triggerAdminSeedD1,
+  triggerAiSolverBatchEdge,
+  type AiLibraryStatsResponse,
 } from "../../adapters/cloudflareEdgeClient";
 import { LiveWorkspaceClassroomHub } from "../../components/LiveWorkspaceClassroomHub";
 import { buildEmbedSnippetHtml } from "../../core/embed-sdk";
+import {
+  STUDENT_FEATURE_CATALOG,
+  TEACHER_FEATURE_CATALOG,
+  createDefaultFeatureEntitlementConfig,
+  normalizeFeatureEntitlementConfig,
+  type FeatureAccessTier,
+  type FeatureEntitlementConfig,
+  type FeatureKey,
+  type StudentFeatureKey,
+  type TeacherFeatureKey,
+} from "../../core/feature-entitlements";
 import type {
   CloudflareEdgeSnapshot,
   EmbedWidgetConfig,
@@ -52,20 +74,27 @@ import type {
   CanonicalQuestionDoc,
   ClassroomDoc,
   ExamSubmissionDoc,
+  IdentityVerificationStatus,
+  MemberAccessStatus,
+  MemberPlanTier,
   MultipleChoiceQuestion,
   ParentReportDoc,
   PeerHelpTicketDoc,
   PersonaMode,
+  UserPrivateContactDoc,
   UserProfileDoc,
 } from "../vinatest/vinatest-types";
 import {
   adminDeleteQuestionFromBank,
+  adminReviewMemberAccess,
   adminSetAdminRole,
   adminTriageHelpTicket,
   adminUpdateQuestionApproval,
   adminUpdateUserGovernance,
+  getPrivateContact,
   isRootAdminEmail,
   logAdminAction,
+  saveFeatureEntitlementsConfig,
   subscribeAdminAuditLogs,
   subscribeAllAdminsForAdmin,
   subscribeAllCanonicalQuestionsForAdmin,
@@ -73,6 +102,7 @@ import {
   subscribeAllParentReportsForAdmin,
   subscribeAllSubmissionsForAdmin,
   subscribeAllUsersForAdmin,
+  subscribeFeatureEntitlements,
   type AdminActorContext,
 } from "../../services/firestoreEcosystem";
 
@@ -86,7 +116,14 @@ export interface AdminGovernancePanelProps {
   onRequireSignIn: () => void;
 }
 
-type AdminWorkspaceTab = "executive" | "rbac" | "triage" | "analytics" | "reports" | "cloudflare";
+type AdminWorkspaceTab =
+  | "executive"
+  | "rbac"
+  | "entitlements"
+  | "triage"
+  | "analytics"
+  | "reports"
+  | "cloudflare";
 
 const SUBJECT_NAMES: Record<string, string> = {
   math: "Toán học",
@@ -171,10 +208,29 @@ export const AdminGovernancePanel: React.FC<AdminGovernancePanelProps> = ({
   const [allReports, setAllReports] = useState<ParentReportDoc[]>([]);
   const [auditLogs, setAuditLogs] = useState<AdminAuditLogDoc[]>([]);
 
-  // RBAC filters
+  // RBAC filters & Member Access Review
   const [userSearch, setUserSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<"all" | PersonaMode | "admin">("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "suspended">("all");
+  const [accessFilter, setAccessFilter] = useState<"all" | MemberAccessStatus>("all");
+  const [planFilter, setPlanFilter] = useState<"all" | MemberPlanTier>("all");
+  const [inspectEvidence, setInspectEvidence] = useState<{
+    user: UserProfileDoc;
+    contact: UserPrivateContactDoc | null;
+    loading: boolean;
+  } | null>(null);
+
+  // Feature Entitlements Config (Free vs Paid)
+  const [entitlementDraft, setEntitlementDraft] = useState<FeatureEntitlementConfig>(() =>
+    createDefaultFeatureEntitlementConfig(),
+  );
+  const [savingEntitlements, setSavingEntitlements] = useState(false);
+
+  // Autonomous AI Solution Library State
+  const [aiLibraryStats, setAiLibraryStats] = useState<AiLibraryStatsResponse | null>(null);
+  const [aiSolverBusy, setAiSolverBusy] = useState(false);
+  const [aiQuotaCapDraft, setAiQuotaCapDraft] = useState<number>(180);
+  const [aiBatchSizeDraft, setAiBatchSizeDraft] = useState<number>(5);
 
   // Triage filters
   const [triageSubTab, setTriageSubTab] = useState<"tickets" | "questions">("tickets");
@@ -225,8 +281,18 @@ export const AdminGovernancePanel: React.FC<AdminGovernancePanelProps> = ({
       subscribeAllCanonicalQuestionsForAdmin(setAllQuestions),
       subscribeAllParentReportsForAdmin(setAllReports),
       subscribeAdminAuditLogs(setAuditLogs),
+      subscribeFeatureEntitlements((cfg) => setEntitlementDraft(normalizeFeatureEntitlementConfig(cfg))),
     ];
     fetchEdgeSnapshot().then(setEdgeSnapshot).catch(() => {});
+    fetchAiLibraryStatsEdge()
+      .then((stats) => {
+        if (stats) {
+          setAiLibraryStats(stats);
+          setAiQuotaCapDraft(stats.config.dailyFreeQuotaCap);
+          setAiBatchSizeDraft(stats.config.batchSizePerRun);
+        }
+      })
+      .catch(() => {});
     return () => {
       unsubs.forEach((u) => u());
     };
@@ -430,6 +496,14 @@ export const AdminGovernancePanel: React.FC<AdminGovernancePanelProps> = ({
     return Array.from(s).sort().reverse();
   }, [allClassrooms]);
 
+  const pendingMembersCount = useMemo(
+    () =>
+      allUsers.filter(
+        (u) => !adminUidSet.has(u.uid) && (u.accessStatus || "approved") === "pending",
+      ).length,
+    [allUsers, adminUidSet],
+  );
+
   // Filtered users for RBAC table
   const filteredUsers = useMemo(() => {
     const kw = userSearch.trim().toLowerCase();
@@ -440,13 +514,28 @@ export const AdminGovernancePanel: React.FC<AdminGovernancePanelProps> = ({
       if (roleFilter !== "all" && roleFilter !== "admin" && u.personaMode !== roleFilter) return false;
       const st = u.accountStatus || "active";
       if (statusFilter !== "all" && st !== statusFilter) return false;
+      const acc = (u.accessStatus || (isUserAdmin ? "approved" : "approved")) as MemberAccessStatus;
+      if (accessFilter !== "all" && acc !== accessFilter) return false;
+      const plan = (u.planTier || "free") as MemberPlanTier;
+      if (planFilter !== "all" && plan !== planFilter) return false;
       if (kw) {
-        const hay = `${u.displayName} ${u.uid} ${adminEmailByUid.get(u.uid) || ""}`.toLowerCase();
+        const hay = `${u.displayName} ${u.uid} ${u.email || ""} ${u.schoolName || ""} ${adminEmailByUid.get(u.uid) || ""}`.toLowerCase();
         if (!hay.includes(kw)) return false;
       }
       return true;
     });
-  }, [allUsers, adminUidSet, adminEmailByUid, uid, email, userSearch, roleFilter, statusFilter]);
+  }, [
+    allUsers,
+    adminUidSet,
+    adminEmailByUid,
+    uid,
+    email,
+    userSearch,
+    roleFilter,
+    statusFilter,
+    accessFilter,
+    planFilter,
+  ]);
 
   // Filtered tickets
   const filteredTickets = useMemo(() => {
@@ -556,6 +645,152 @@ export const AdminGovernancePanel: React.FC<AdminGovernancePanelProps> = ({
       setNotice({ type: "err", text: err instanceof Error ? err.message : "Không thể thay đổi quyền Admin." });
     } finally {
       setBusyId(null);
+    }
+  };
+
+  const handleReviewMemberAccess = async (
+    user: UserProfileDoc,
+    patch: {
+      accessStatus?: MemberAccessStatus;
+      planTier?: MemberPlanTier;
+      identityStatus?: IdentityVerificationStatus;
+      personaMode?: PersonaMode;
+    },
+    successMsg: string,
+  ) => {
+    if (!actor) return;
+    setBusyId(user.uid);
+    setNotice(null);
+    try {
+      await adminReviewMemberAccess({
+        targetUid: user.uid,
+        targetName: user.displayName,
+        accessStatus: patch.accessStatus,
+        planTier: patch.planTier,
+        identityStatus: patch.identityStatus,
+        personaMode: patch.personaMode,
+        actor,
+      });
+      await adminReviewMemberAccessEdge({
+        targetUid: user.uid,
+        targetName: user.displayName,
+        targetEmail: user.email || adminEmailByUid.get(user.uid),
+        accessStatus: patch.accessStatus,
+        planTier: patch.planTier,
+        identityStatus: patch.identityStatus,
+        personaMode: patch.personaMode === "volunteer" ? "volunteer" : patch.personaMode,
+      });
+      setNotice({ type: "ok", text: successMsg });
+    } catch (err) {
+      setNotice({
+        type: "err",
+        text: err instanceof Error ? err.message : "Không thể cập nhật quyền thành viên.",
+      });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleOpenEvidenceModal = async (user: UserProfileDoc) => {
+    setInspectEvidence({ user, contact: null, loading: true });
+    try {
+      const contact = await getPrivateContact(user.uid);
+      setInspectEvidence({ user, contact, loading: false });
+    } catch {
+      setInspectEvidence({ user, contact: null, loading: false });
+    }
+  };
+
+  const handleSaveEntitlementConfig = async (nextConfig: FeatureEntitlementConfig) => {
+    if (!actor) return;
+    setSavingEntitlements(true);
+    setNotice(null);
+    try {
+      const savedFs = await saveFeatureEntitlementsConfig(nextConfig, actor);
+      await saveFeatureEntitlementConfigEdge(savedFs);
+      setEntitlementDraft(normalizeFeatureEntitlementConfig(savedFs));
+      setNotice({
+        type: "ok",
+        text: "Đã lưu & đồng bộ cấu hình Miễn phí / Đóng phí lên Firestore & Cloudflare Edge.",
+      });
+    } catch (err) {
+      setNotice({
+        type: "err",
+        text: err instanceof Error ? err.message : "Không thể lưu cấu hình tính năng.",
+      });
+    } finally {
+      setSavingEntitlements(false);
+    }
+  };
+
+  const handleRunAiSolverBatch = async (mode: "auto" | "initial_coverage" | "popular_refresh") => {
+    setAiSolverBusy(true);
+    setNotice(null);
+    try {
+      const res = await triggerAiSolverBatchEdge({ maxItems: aiBatchSizeDraft, mode });
+      const stats = await fetchAiLibraryStatsEdge();
+      if (stats) setAiLibraryStats(stats);
+      setNotice({
+        type: "ok",
+        text: res.message || res.run?.summary || "AI Solver đã hoàn tất lô xử lý ưu tiên.",
+      });
+    } catch (err) {
+      setNotice({
+        type: "err",
+        text: err instanceof Error ? err.message : "Lỗi chạy AI Background Solver.",
+      });
+    } finally {
+      setAiSolverBusy(false);
+    }
+  };
+
+  const handleToggleAiSolverEnabled = async () => {
+    if (!aiLibraryStats) return;
+    setAiSolverBusy(true);
+    try {
+      await saveAiSolverConfigEdge({
+        enabled: !aiLibraryStats.config.enabled,
+        dailyFreeQuotaCap: aiQuotaCapDraft,
+        batchSizePerRun: aiBatchSizeDraft,
+      });
+      const stats = await fetchAiLibraryStatsEdge();
+      if (stats) setAiLibraryStats(stats);
+      setNotice({
+        type: "ok",
+        text: !aiLibraryStats.config.enabled
+          ? "Đã BẬT tiến trình AI chạy ngầm giải đề theo lịch Cloudflare Cron."
+          : "Đã TẠM DỪNG tiến trình AI chạy ngầm tự động.",
+      });
+    } catch (err) {
+      setNotice({
+        type: "err",
+        text: err instanceof Error ? err.message : "Không thể lưu cấu hình AI Solver.",
+      });
+    } finally {
+      setAiSolverBusy(false);
+    }
+  };
+
+  const handleSaveAiSolverBudget = async () => {
+    setAiSolverBusy(true);
+    try {
+      await saveAiSolverConfigEdge({
+        dailyFreeQuotaCap: aiQuotaCapDraft,
+        batchSizePerRun: aiBatchSizeDraft,
+      });
+      const stats = await fetchAiLibraryStatsEdge();
+      if (stats) setAiLibraryStats(stats);
+      setNotice({
+        type: "ok",
+        text: `Đã cập nhật ngân sách Free-Tier (${aiQuotaCapDraft} lượt/ngày · lô ${aiBatchSizeDraft} câu).`,
+      });
+    } catch (err) {
+      setNotice({
+        type: "err",
+        text: err instanceof Error ? err.message : "Lỗi cập nhật ngân sách AI.",
+      });
+    } finally {
+      setAiSolverBusy(false);
     }
   };
 
@@ -1045,8 +1280,13 @@ export const AdminGovernancePanel: React.FC<AdminGovernancePanelProps> = ({
             { id: "executive" as AdminWorkspaceTab, label: "Tổng quan Điều hành", icon: Activity },
             {
               id: "rbac" as AdminWorkspaceTab,
-              label: `Phân quyền & Nhân sự (${metrics.totalUsers})`,
+              label: `Thành viên & Duyệt quyền (${metrics.totalUsers}${pendingMembersCount > 0 ? ` · ${pendingMembersCount} chờ` : ""})`,
               icon: UserCheck,
+            },
+            {
+              id: "entitlements" as AdminWorkspaceTab,
+              label: "Cấu hình Miễn phí / Đóng phí",
+              icon: Sliders,
             },
             {
               id: "triage" as AdminWorkspaceTab,
@@ -1061,7 +1301,7 @@ export const AdminGovernancePanel: React.FC<AdminGovernancePanelProps> = ({
             },
             {
               id: "cloudflare" as AdminWorkspaceTab,
-              label: "Dữ liệu & Live",
+              label: "Cloudflare, AI Solver & Live",
               icon: Cloud,
             },
           ].map((tab) => {
@@ -1300,11 +1540,10 @@ export const AdminGovernancePanel: React.FC<AdminGovernancePanelProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
             <div>
               <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
-                Quản Trị Phân Quyền (RBAC) &amp; Trạng Thái Tài Khoản
+                Quản Trị Thành Viên, Xác Minh Danh Tính &amp; Gói Miễn phí / Đóng phí
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Chuyển đổi vai trò Học sinh / Giáo viên / Tình nguyện viên, cấp quyền Quản trị viên
-                và khóa/mở khóa tài khoản theo chuẩn bảo mật Firestore.
+                Duyệt tài khoản Gmail mới đăng ký, kiểm tra minh chứng danh tính thật, cấp/hủy quyền truy cập và nâng cấp gói Đóng phí (Pro).
               </p>
             </div>
             <div className="font-mono text-xs font-bold text-slate-600 dark:text-slate-300 tabular-nums">
@@ -1312,36 +1551,74 @@ export const AdminGovernancePanel: React.FC<AdminGovernancePanelProps> = ({
             </div>
           </div>
 
+          {pendingMembersCount > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-xs">
+              <div className="font-bold text-amber-900 dark:text-amber-200">
+                Hiện có <span className="font-mono text-sm font-black">{pendingMembersCount}</span> hồ sơ thành viên mới đăng ký qua Gmail đang chờ Admin duyệt &amp; xác minh danh tính.
+              </div>
+              <button
+                type="button"
+                onClick={() => setAccessFilter("pending")}
+                className="rounded-lg bg-amber-700 px-3 py-1.5 font-extrabold text-white hover:bg-amber-800 cursor-pointer"
+              >
+                Lọc hồ sơ Chờ duyệt
+              </button>
+            </div>
+          )}
+
           {/* Search & Filters */}
           <div className="grid gap-2.5 md:grid-cols-12">
-            <div className="relative md:col-span-6">
+            <div className="relative md:col-span-4">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <input
                 type="text"
                 value={userSearch}
                 onChange={(e) => setUserSearch(e.target.value)}
-                placeholder="Tìm theo tên hiển thị, UID hoặc email Admin..."
+                placeholder="Tìm tên, Gmail, trường học, UID..."
                 className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 pl-9 pr-3 py-2 text-xs text-slate-900 dark:text-slate-100 focus:border-blue-600 focus:outline-none"
               />
             </div>
-            <div className="md:col-span-3">
+            <div className="md:col-span-2">
               <select
                 value={roleFilter}
                 onChange={(e) => setRoleFilter(e.target.value as "all" | PersonaMode | "admin")}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200"
               >
-                <option value="all">Tất cả vai trò</option>
+                <option value="all">Mọi vai trò</option>
                 <option value="student">Học sinh</option>
                 <option value="teacher">Giáo viên</option>
                 <option value="volunteer">Tình nguyện viên</option>
                 <option value="admin">Có quyền Admin</option>
               </select>
             </div>
-            <div className="md:col-span-3">
+            <div className="md:col-span-2">
+              <select
+                value={accessFilter}
+                onChange={(e) => setAccessFilter(e.target.value as "all" | MemberAccessStatus)}
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200"
+              >
+                <option value="all">Mọi quyền truy cập</option>
+                <option value="pending">Chờ duyệt ({pendingMembersCount})</option>
+                <option value="approved">Đã cấp quyền</option>
+                <option value="revoked">Đã hủy quyền</option>
+              </select>
+            </div>
+            <div className="md:col-span-2">
+              <select
+                value={planFilter}
+                onChange={(e) => setPlanFilter(e.target.value as "all" | MemberPlanTier)}
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200"
+              >
+                <option value="all">Mọi gói</option>
+                <option value="free">Miễn phí (Free)</option>
+                <option value="paid">Đóng phí (Pro)</option>
+              </select>
+            </div>
+            <div className="md:col-span-2">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as "all" | "active" | "suspended")}
-                className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200"
               >
                 <option value="all">Mọi trạng thái</option>
                 <option value="active">Đang hoạt động</option>
@@ -1355,21 +1632,27 @@ export const AdminGovernancePanel: React.FC<AdminGovernancePanelProps> = ({
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
-                  <th className="py-2.5 pr-3 font-bold">Thành viên</th>
-                  <th className="py-2.5 px-3 font-bold">Chỉ số học tập</th>
-                  <th className="py-2.5 px-3 font-bold">Vai trò hệ sinh thái</th>
-                  <th className="py-2.5 px-3 font-bold">Quyền Admin</th>
-                  <th className="py-2.5 pl-3 font-bold text-right">Trạng thái</th>
+                  <th className="py-2.5 pr-3 font-bold">Thành viên &amp; Gmail</th>
+                  <th className="py-2.5 px-3 font-bold">Danh tính &amp; Trường</th>
+                  <th className="py-2.5 px-3 font-bold">Vai trò &amp; Gói</th>
+                  <th className="py-2.5 px-3 font-bold">Quyền truy cập</th>
+                  <th className="py-2.5 pl-3 font-bold text-right">Thao tác quản trị</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {filteredUsers.map((user) => {
                   const isRoot = user.uid === uid && isRootAdminEmail(email);
-                  const isUserAdmin = isRoot || adminUidSet.has(user.uid);
+                  const isUserAdmin = isRoot || adminUidSet.has(user.uid) || isRootAdminEmail(user.email);
                   const isSuspended = user.accountStatus === "suspended";
+                  const accStatus: MemberAccessStatus = isUserAdmin
+                    ? "approved"
+                    : user.accessStatus || "approved";
+                  const idStatus: IdentityVerificationStatus =
+                    user.identityStatus || (isUserAdmin ? "verified" : "unverified");
+                  const planTier: MemberPlanTier = user.planTier || "free";
                   return (
-                    <tr key={user.uid} className={isSuspended ? "opacity-65" : ""}>
-                      <td className="py-3 pr-3">
+                    <tr key={user.uid} className={isSuspended || accStatus === "revoked" ? "opacity-70" : ""}>
+                      <td className="py-3 pr-3 align-top">
                         <div className="font-bold text-slate-900 dark:text-slate-100">
                           {user.displayName}
                           {user.uid === uid && (
@@ -1378,76 +1661,379 @@ export const AdminGovernancePanel: React.FC<AdminGovernancePanelProps> = ({
                             </span>
                           )}
                         </div>
-                        <div className="font-mono text-[10px] text-slate-400">
-                          {user.uid}
-                          {adminEmailByUid.get(user.uid) ? ` · ${adminEmailByUid.get(user.uid)}` : ""}
+                        <div className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
+                          {user.email || adminEmailByUid.get(user.uid) || user.uid}
+                          {user.emailVerified ? " · Gmail xác thực" : ""}
+                        </div>
+                        <div className="font-mono text-[10px] text-slate-400 tabular-nums mt-0.5">
+                          {user.xp || 0} XP · {user.stars || 0}★ · M-XP {user.mentorXp || 0}
                         </div>
                       </td>
-                      <td className="py-3 px-3 font-mono tabular-nums text-slate-700 dark:text-slate-300">
-                        {user.xp || 0} XP · {user.stars || 0}★ · M-XP {user.mentorXp || 0}
+                      <td className="py-3 px-3 align-top space-y-1">
+                        <div className="font-semibold text-slate-800 dark:text-slate-200">
+                          {user.schoolName || "Chưa khai báo trường"}
+                        </div>
+                        {user.gradeOrSubject && (
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {user.gradeOrSubject}
+                          </div>
+                        )}
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className={`text-[10px] font-extrabold ${
+                              idStatus === "verified"
+                                ? "text-emerald-700 dark:text-emerald-400"
+                                : idStatus === "pending_review"
+                                  ? "text-amber-700 dark:text-amber-400"
+                                  : idStatus === "rejected"
+                                    ? "text-rose-700 dark:text-rose-400"
+                                    : "text-slate-500"
+                            }`}
+                          >
+                            {idStatus === "verified"
+                              ? "Danh tính: Đã xác minh"
+                              : idStatus === "pending_review"
+                                ? "Danh tính: Chờ đối chiếu"
+                                : idStatus === "rejected"
+                                  ? "Danh tính: Từ chối"
+                                  : "Danh tính: Chưa gửi"}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => void handleOpenEvidenceModal(user)}
+                            className="inline-flex items-center gap-1 rounded border border-slate-300 dark:border-slate-600 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                          >
+                            <Eye className="h-2.5 w-2.5" />
+                            <span>Xem minh chứng</span>
+                          </button>
+                        </div>
                       </td>
-                      <td className="py-3 px-3">
+                      <td className="py-3 px-3 align-top space-y-1.5">
                         <select
                           aria-label={`Vai trò của ${user.displayName}`}
                           disabled={busyId === user.uid}
                           value={user.personaMode}
                           onChange={(e) => handleRoleChange(user, e.target.value as PersonaMode)}
-                          className="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-100"
+                          className="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-2 py-1 text-[11px] font-bold text-slate-800 dark:text-slate-100"
                         >
                           <option value="student">Học sinh</option>
                           <option value="teacher">Giáo viên</option>
                           <option value="volunteer">Tình nguyện viên</option>
                         </select>
+                        <button
+                          type="button"
+                          disabled={busyId === user.uid || isUserAdmin}
+                          onClick={() =>
+                            void handleReviewMemberAccess(
+                              user,
+                              { planTier: planTier === "paid" ? "free" : "paid" },
+                              `Đã chuyển "${user.displayName}" sang gói ${
+                                planTier === "paid" ? "Miễn phí (Free)" : "Đóng phí (Pro)"
+                              }.`,
+                            )
+                          }
+                          className={`w-full rounded-lg px-2 py-1 text-[11px] font-extrabold border cursor-pointer disabled:opacity-50 ${
+                            planTier === "paid" || isUserAdmin
+                              ? "border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200"
+                              : "border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300"
+                          }`}
+                        >
+                          {isUserAdmin
+                            ? "Gói Pro (Admin)"
+                            : planTier === "paid"
+                              ? "Gói Đóng phí (Pro) ⇄"
+                              : "Gói Miễn phí (Free) ⇄"}
+                        </button>
                       </td>
-                      <td className="py-3 px-3">
-                        {isRoot || isRootAdminEmail(adminEmailByUid.get(user.uid)) ? (
-                          <span className="font-mono text-[11px] font-extrabold text-blue-700 dark:text-blue-400">
+                      <td className="py-3 px-3 align-top space-y-1.5">
+                        <div
+                          className={`text-[11px] font-extrabold ${
+                            accStatus === "approved"
+                              ? "text-emerald-700 dark:text-emerald-400"
+                              : accStatus === "pending"
+                                ? "text-amber-700 dark:text-amber-400"
+                                : "text-rose-700 dark:text-rose-400"
+                          }`}
+                        >
+                          {accStatus === "approved"
+                            ? "Đang cấp quyền"
+                            : accStatus === "pending"
+                              ? "Đang chờ duyệt"
+                              : "Đã hủy quyền"}
+                        </div>
+                        {isRoot || isRootAdminEmail(adminEmailByUid.get(user.uid)) || isRootAdminEmail(user.email) ? (
+                          <div className="font-mono text-[10px] font-extrabold text-blue-700 dark:text-blue-400">
                             Admin Gốc (Cố định)
-                          </span>
+                          </div>
                         ) : (
                           <button
                             type="button"
                             disabled={busyId === `adm-${user.uid}`}
                             onClick={() => handleToggleAdminGrant(user, isUserAdmin)}
-                            className={`rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold transition cursor-pointer ${
+                            className={`rounded-lg px-2 py-1 text-[10px] font-extrabold transition cursor-pointer ${
                               isUserAdmin
-                                ? "border border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200 hover:bg-blue-100"
-                                : "border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50"
+                                ? "border border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-200"
+                                : "border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300"
                             }`}
                           >
                             {isUserAdmin ? "Thu hồi Admin" : "Cấp quyền Admin"}
                           </button>
                         )}
                       </td>
-                      <td className="py-3 pl-3 text-right">
-                        <button
-                          type="button"
-                          disabled={busyId === user.uid || user.uid === uid}
-                          onClick={() => handleToggleAccountStatus(user)}
-                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-extrabold disabled:opacity-40 cursor-pointer ${
-                            isSuspended
-                              ? "border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-                              : "border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 hover:bg-red-100"
-                          }`}
-                        >
-                          {isSuspended ? (
-                            <>
-                              <Unlock className="h-3 w-3" />
-                              <span>Mở khóa</span>
-                            </>
-                          ) : (
-                            <>
-                              <Lock className="h-3 w-3" />
-                              <span>Tạm khóa</span>
-                            </>
+                      <td className="py-3 pl-3 align-top text-right space-y-1.5">
+                        {!isUserAdmin && (
+                          <div className="flex flex-wrap justify-end gap-1">
+                            {accStatus !== "approved" && (
+                              <button
+                                type="button"
+                                disabled={busyId === user.uid}
+                                onClick={() =>
+                                  void handleReviewMemberAccess(
+                                    user,
+                                    { accessStatus: "approved", identityStatus: "verified" },
+                                    `Đã duyệt & cấp quyền truy cập + xác minh danh tính cho "${user.displayName}".`,
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-2.5 py-1 text-[11px] font-extrabold text-white hover:bg-emerald-800 cursor-pointer"
+                              >
+                                <CheckCircle2 className="h-3 w-3" />
+                                <span>Duyệt &amp; Cấp quyền</span>
+                              </button>
+                            )}
+                            {accStatus !== "revoked" && (
+                              <button
+                                type="button"
+                                disabled={busyId === user.uid || user.uid === uid}
+                                onClick={() =>
+                                  void handleReviewMemberAccess(
+                                    user,
+                                    { accessStatus: "revoked" },
+                                    `Đã hủy quyền truy cập của "${user.displayName}".`,
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 rounded-lg border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 px-2.5 py-1 text-[11px] font-extrabold text-rose-700 dark:text-rose-300 hover:bg-rose-100 cursor-pointer"
+                              >
+                                <XCircle className="h-3 w-3" />
+                                <span>Hủy quyền</span>
+                              </button>
+                            )}
+                          </div>
+                        )}
+                        <div className="flex flex-wrap justify-end gap-1">
+                          {idStatus !== "verified" && !isUserAdmin && (
+                            <button
+                              type="button"
+                              disabled={busyId === user.uid}
+                              onClick={() =>
+                                void handleReviewMemberAccess(
+                                  user,
+                                  { identityStatus: "verified" },
+                                  `Đã xác minh danh tính thật cho "${user.displayName}".`,
+                                )
+                              }
+                              className="rounded-lg border border-emerald-300 px-2 py-1 text-[10px] font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-50 cursor-pointer"
+                            >
+                              Xác minh danh tính
+                            </button>
                           )}
-                        </button>
+                          <button
+                            type="button"
+                            disabled={busyId === user.uid || user.uid === uid}
+                            onClick={() => handleToggleAccountStatus(user)}
+                            className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-extrabold disabled:opacity-40 cursor-pointer ${
+                              isSuspended
+                                ? "border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                                : "border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50"
+                            }`}
+                          >
+                            {isSuspended ? (
+                              <>
+                                <Unlock className="h-3 w-3" />
+                                <span>Mở khóa</span>
+                              </>
+                            ) : (
+                              <>
+                                <Lock className="h-3 w-3" />
+                                <span>Tạm khóa</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
+          </div>
+        </section>
+      )}
+
+      {/* ===================================================================
+          2B. WORKSPACE: CẤU HÌNH TÍNH NĂNG MIỄN PHÍ / ĐÓNG PHÍ (GV & HS)
+      =================================================================== */}
+      {workspace === "entitlements" && (
+        <section className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div>
+              <h2 className="text-base font-extrabold text-slate-900 dark:text-slate-100">
+                Cấu Hình Tính Năng Miễn Phí / Đóng Phí Cho Giáo Viên &amp; Học Sinh
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Thay đổi được áp dụng tức thì trên cả giao diện người dùng (Firestore Realtime) và API Server Cloudflare Edge.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={savingEntitlements}
+                onClick={() => setEntitlementDraft(createDefaultFeatureEntitlementConfig())}
+                className="rounded-xl border border-slate-300 dark:border-slate-600 px-3 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer"
+              >
+                Khôi phục mặc định
+              </button>
+              <button
+                type="button"
+                disabled={savingEntitlements}
+                onClick={() => void handleSaveEntitlementConfig(entitlementDraft)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-xs font-extrabold text-white hover:bg-blue-800 disabled:opacity-50 cursor-pointer"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                <span>{savingEntitlements ? "Đang đồng bộ..." : "Lưu & Áp dụng Toàn hệ thống"}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            {/* Teacher Feature Catalog */}
+            <div className="rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-3">
+              <div className="flex items-center justify-between border-b border-indigo-200/80 dark:border-indigo-800 pb-2">
+                <h3 className="text-sm font-extrabold text-indigo-950 dark:text-indigo-200">
+                  Bộ Tính Năng Dành Cho Giáo Viên ({TEACHER_FEATURE_CATALOG.length})
+                </h3>
+                <span className="font-mono text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
+                  {
+                    TEACHER_FEATURE_CATALOG.filter(
+                      (f) => entitlementDraft.teacher[f.key as TeacherFeatureKey] === "free",
+                    ).length
+                  }{" "}
+                  Miễn phí ·{" "}
+                  {
+                    TEACHER_FEATURE_CATALOG.filter(
+                      (f) => entitlementDraft.teacher[f.key as TeacherFeatureKey] === "paid",
+                    ).length
+                  }{" "}
+                  Đóng phí
+                </span>
+              </div>
+              <div className="space-y-2.5">
+                {TEACHER_FEATURE_CATALOG.map((item) => {
+                  const tier = entitlementDraft.teacher[item.key as TeacherFeatureKey] || item.defaultTier;
+                  return (
+                    <div
+                      key={item.key}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-xs"
+                    >
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="font-extrabold text-slate-900 dark:text-slate-100">
+                          {item.label}
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {item.description}
+                        </div>
+                      </div>
+                      <select
+                        aria-label={`Quyền tính năng ${item.label}`}
+                        value={tier}
+                        onChange={(e) => {
+                          const nextTier = e.target.value as FeatureAccessTier;
+                          setEntitlementDraft((prev) => ({
+                            ...prev,
+                            teacher: { ...prev.teacher, [item.key as FeatureKey]: nextTier },
+                          }));
+                        }}
+                        className={`rounded-lg border px-2.5 py-1.5 text-xs font-extrabold ${
+                          tier === "free"
+                            ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200"
+                            : tier === "paid"
+                              ? "border-indigo-300 bg-indigo-50 text-indigo-800 dark:border-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-200"
+                              : "border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
+                        }`}
+                      >
+                        <option value="free">Miễn phí (Free)</option>
+                        <option value="paid">Đóng phí (Pro)</option>
+                        <option value="disabled">Tạm tắt</option>
+                      </select>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Student Feature Catalog */}
+            <div className="rounded-2xl border border-blue-200 dark:border-blue-800 bg-slate-50/70 dark:bg-slate-800/50 p-4 space-y-3">
+              <div className="flex items-center justify-between border-b border-blue-200/80 dark:border-blue-800 pb-2">
+                <h3 className="text-sm font-extrabold text-blue-950 dark:text-blue-200">
+                  Bộ Tính Năng Dành Cho Học Sinh ({STUDENT_FEATURE_CATALOG.length})
+                </h3>
+                <span className="font-mono text-[11px] font-bold text-blue-700 dark:text-blue-300">
+                  {
+                    STUDENT_FEATURE_CATALOG.filter(
+                      (f) => entitlementDraft.student[f.key as StudentFeatureKey] === "free",
+                    ).length
+                  }{" "}
+                  Miễn phí ·{" "}
+                  {
+                    STUDENT_FEATURE_CATALOG.filter(
+                      (f) => entitlementDraft.student[f.key as StudentFeatureKey] === "paid",
+                    ).length
+                  }{" "}
+                  Đóng phí
+                </span>
+              </div>
+              <div className="space-y-2.5">
+                {STUDENT_FEATURE_CATALOG.map((item) => {
+                  const tier = entitlementDraft.student[item.key as StudentFeatureKey] || item.defaultTier;
+                  return (
+                    <div
+                      key={item.key}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-xs"
+                    >
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="font-extrabold text-slate-900 dark:text-slate-100">
+                          {item.label}
+                        </div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {item.description}
+                        </div>
+                      </div>
+                      <select
+                        aria-label={`Quyền tính năng ${item.label}`}
+                        value={tier}
+                        onChange={(e) => {
+                          const nextTier = e.target.value as FeatureAccessTier;
+                          setEntitlementDraft((prev) => ({
+                            ...prev,
+                            student: { ...prev.student, [item.key as FeatureKey]: nextTier },
+                          }));
+                        }}
+                        className={`rounded-lg border px-2.5 py-1.5 text-xs font-extrabold ${
+                          tier === "free"
+                            ? "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-200"
+                            : tier === "paid"
+                              ? "border-indigo-300 bg-indigo-50 text-indigo-800 dark:border-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-200"
+                              : "border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-700 dark:bg-rose-950/60 dark:text-rose-200"
+                        }`}
+                      >
+                        <option value="free">Miễn phí (Free)</option>
+                        <option value="paid">Đóng phí (Pro)</option>
+                        <option value="disabled">Tạm tắt</option>
+                      </select>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </section>
       )}
@@ -2146,6 +2732,185 @@ export const AdminGovernancePanel: React.FC<AdminGovernancePanelProps> = ({
             )}
           </section>
 
+          {/* Autonomous Background AI Solution Library (D1 + KV + R2 + Free-Tier Scheduler) */}
+          <section className="rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div>
+                <h2 className="flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-slate-100">
+                  <Bot className="h-4.5 w-4.5 text-indigo-600 dark:text-indigo-400" />
+                  <span>AI Giải Đề Tự Động Chạy Ngầm &amp; Thư Viện Lời Giải Riêng (D1 + KV + R2)</span>
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Tự động ưu tiên giải đề phổ biến nhất trong thư viện, tiết kiệm quota Free-Tier, gắn kết đề gốc để đối chiếu đáp án Thầy/Cô và quay vòng cập nhật cách giải mới.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={aiSolverBusy || !aiLibraryStats}
+                  onClick={() => void handleToggleAiSolverEnabled()}
+                  className={`rounded-xl px-3 py-2 text-xs font-extrabold cursor-pointer ${
+                    aiLibraryStats?.config.enabled
+                      ? "border border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-200"
+                      : "border border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                  }`}
+                >
+                  {aiLibraryStats?.config.enabled ? "Cron 15p: Đang BẬT" : "Cron 15p: Đang TẮT"}
+                </button>
+                <button
+                  type="button"
+                  disabled={aiSolverBusy}
+                  onClick={() => void handleRunAiSolverBatch("auto")}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-700 px-3.5 py-2 text-xs font-extrabold text-white hover:bg-indigo-800 disabled:opacity-50 cursor-pointer"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>{aiSolverBusy ? "AI đang giải..." : "Chạy AI giải lô ưu tiên ngay"}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={aiSolverBusy}
+                  onClick={() => void handleRunAiSolverBatch("popular_refresh")}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/50 px-3 py-2 text-xs font-bold text-indigo-800 dark:text-indigo-200 cursor-pointer"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>Bổ sung cách giải mới (Đề Hot)</span>
+                </button>
+              </div>
+            </div>
+
+            {aiLibraryStats && (
+              <>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3.5 space-y-1">
+                    <div className="text-slate-500 dark:text-slate-400 font-bold">
+                      Độ phủ Kho Lời Giải AI
+                    </div>
+                    <div className="text-xl font-black font-mono tabular-nums text-indigo-700 dark:text-indigo-300">
+                      {aiLibraryStats.coverage.solvedQuestionsCount}/{aiLibraryStats.coverage.totalQuestionsInLibrary} câu ({aiLibraryStats.coverage.coveragePercent}%)
+                    </div>
+                    <div className="text-[11px] text-slate-600 dark:text-slate-300 font-mono tabular-nums">
+                      Còn chờ giải: {aiLibraryStats.coverage.unsolvedQuestionsCount} câu
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3.5 space-y-1">
+                    <div className="text-slate-500 dark:text-slate-400 font-bold">
+                      Đối chiếu Đáp Án Thầy/Cô
+                    </div>
+                    <div className="text-xl font-black font-mono tabular-nums text-emerald-700 dark:text-emerald-400">
+                      {aiLibraryStats.coverage.alignmentRatePercent}% khớp
+                    </div>
+                    <div className="text-[11px] text-slate-600 dark:text-slate-300 font-mono tabular-nums">
+                      {aiLibraryStats.coverage.alignedCount} khớp · {aiLibraryStats.coverage.mismatchCount} cần rà soát
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3.5 space-y-1">
+                    <div className="text-slate-500 dark:text-slate-400 font-bold">
+                      Ngân sách Free-Tier Hôm nay
+                    </div>
+                    <div className="text-xl font-black font-mono tabular-nums text-blue-700 dark:text-blue-400">
+                      {aiLibraryStats.quota.usedToday} / {aiLibraryStats.quota.dailyCap}
+                    </div>
+                    <div className="text-[11px] text-slate-600 dark:text-slate-300 font-mono tabular-nums">
+                      Còn {aiLibraryStats.quota.remainingToday} lượt · Model {aiLibraryStats.config.primaryModel}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3.5 space-y-2">
+                    <div className="text-slate-500 dark:text-slate-400 font-bold">
+                      Điều chỉnh Tiết kiệm Quota
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="number"
+                        min={10}
+                        max={2000}
+                        value={aiQuotaCapDraft}
+                        onChange={(e) => setAiQuotaCapDraft(Number(e.target.value) || 180)}
+                        className="w-20 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1 font-mono font-bold"
+                        aria-label="Giới hạn lượt AI miễn phí mỗi ngày"
+                      />
+                      <input
+                        type="number"
+                        min={1}
+                        max={15}
+                        value={aiBatchSizeDraft}
+                        onChange={(e) => setAiBatchSizeDraft(Number(e.target.value) || 5)}
+                        className="w-16 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1 font-mono font-bold"
+                        aria-label="Số câu mỗi lô"
+                      />
+                      <button
+                        type="button"
+                        disabled={aiSolverBusy}
+                        onClick={() => void handleSaveAiSolverBudget()}
+                        className="rounded-lg bg-slate-900 dark:bg-blue-700 px-2.5 py-1 font-bold text-white cursor-pointer"
+                      >
+                        Lưu
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 lg:grid-cols-2 text-xs">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-2">
+                    <div className="font-extrabold text-slate-800 dark:text-slate-200">
+                      Top Đề Thi Được Làm Nhiều Nhất (Ưu tiên giải trước &amp; làm mới cách giải)
+                    </div>
+                    {aiLibraryStats.topPopularExams.length === 0 ? (
+                      <div className="text-slate-500 py-3">Chưa có đề thi trong D1. Hãy bấm Đồng bộ Thư viện lên Đám mây.</div>
+                    ) : (
+                      <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                        {aiLibraryStats.topPopularExams.slice(0, 6).map((ex) => (
+                          <div key={ex.id} className="flex items-center justify-between gap-2 py-2">
+                            <div className="min-w-0">
+                              <div className="font-bold text-slate-900 dark:text-slate-100 truncate">
+                                {ex.title}
+                              </div>
+                              <div className="text-[11px] text-slate-500 font-mono">
+                                Khối {ex.grade} · {ex.attemptCount} lượt làm · {ex.questionCount} câu
+                              </div>
+                            </div>
+                            <div className="shrink-0 font-mono font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                              AI {ex.aiSolvedCount}/{ex.questionCount} ({ex.aiAlignedCount} khớp)
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-3.5 space-y-2">
+                    <div className="font-extrabold text-slate-800 dark:text-slate-200">
+                      Nhật Ký Chạy Ngầm Gần Đây (D1 Runs)
+                    </div>
+                    {aiLibraryStats.recentRuns.length === 0 ? (
+                      <div className="text-slate-500 py-3">Chưa có phiên chạy AI ngầm nào. Hãy bấm Chạy AI giải lô ưu tiên ngay.</div>
+                    ) : (
+                      <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                        {aiLibraryStats.recentRuns.slice(0, 6).map((run) => (
+                          <div key={run.id} className="py-2 space-y-0.5">
+                            <div className="flex items-center justify-between font-mono text-[11px]">
+                              <span className="font-bold text-indigo-700 dark:text-indigo-300">
+                                {run.triggerSource} · {run.runPhase}
+                              </span>
+                              <span className="text-slate-500">
+                                {run.processedCount} câu ({run.alignedCount} khớp) · {run.status}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-slate-600 dark:text-slate-300 truncate">
+                              {run.summary}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
+          </section>
+
           {/* Zero-OTP QR Invite & 3rd-party Embed SDK Generators */}
           <section className="grid gap-5 lg:grid-cols-2">
             <form
@@ -2426,6 +3191,109 @@ export const AdminGovernancePanel: React.FC<AdminGovernancePanelProps> = ({
               >
                 <Printer className="h-4 w-4" />
                 <span>In / Lưu PDF</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Inspect Identity Evidence Modal */}
+      {inspectEvidence && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
+        >
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-2xl space-y-4 text-xs">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div>
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                  Hồ sơ Xác minh Danh tính Thật
+                </h3>
+                <div className="text-[11px] text-slate-500">
+                  {inspectEvidence.user.displayName} · {inspectEvidence.user.email || inspectEvidence.user.uid}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInspectEvidence(null)}
+                className="rounded-lg px-2.5 py-1 font-bold text-slate-500 hover:bg-slate-100 cursor-pointer"
+              >
+                Đóng
+              </button>
+            </div>
+
+            {inspectEvidence.loading ? (
+              <div className="py-6 text-center text-slate-500">Đang tải thông tin minh chứng...</div>
+            ) : (
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-2.5">
+                    <div className="text-[10px] font-bold text-slate-500">Vai trò đăng ký</div>
+                    <div className="font-bold text-slate-900 dark:text-slate-100">
+                      {PERSONA_LABELS[inspectEvidence.user.personaMode] || inspectEvidence.user.personaMode}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-2.5">
+                    <div className="text-[10px] font-bold text-slate-500">Trường / Đơn vị</div>
+                    <div className="font-bold text-slate-900 dark:text-slate-100">
+                      {inspectEvidence.user.schoolName || "Chưa cập nhật"}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-2.5">
+                    <div className="text-[10px] font-bold text-slate-500">Khối / Môn phụ trách</div>
+                    <div className="font-bold text-slate-900 dark:text-slate-100">
+                      {inspectEvidence.user.gradeOrSubject || "—"}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-2.5">
+                    <div className="text-[10px] font-bold text-slate-500">SĐT / Liên hệ (Private)</div>
+                    <div className="font-mono font-bold text-slate-900 dark:text-slate-100">
+                      {inspectEvidence.contact?.phone || "Chưa cung cấp"}
+                    </div>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-3 space-y-1">
+                  <div className="text-[10px] font-bold text-slate-500">Mã GV/HS hoặc Minh chứng</div>
+                  <div className="font-mono font-bold text-slate-900 dark:text-slate-100">
+                    {inspectEvidence.contact?.nationalOrTeacherCode || "Không có mã"}
+                  </div>
+                  <div className="text-slate-700 dark:text-slate-300">
+                    {inspectEvidence.contact?.verificationDetail || "Không có ghi chú thêm."}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap justify-end gap-2 border-t border-slate-200 dark:border-slate-800 pt-3">
+              <button
+                type="button"
+                onClick={() => {
+                  const u = inspectEvidence.user;
+                  setInspectEvidence(null);
+                  void handleReviewMemberAccess(
+                    u,
+                    { accessStatus: "approved", identityStatus: "verified" },
+                    `Đã xác minh danh tính & cấp quyền cho "${u.displayName}".`,
+                  );
+                }}
+                className="rounded-xl bg-emerald-700 px-3.5 py-2 font-extrabold text-white hover:bg-emerald-800 cursor-pointer"
+              >
+                Xác minh &amp; Cấp quyền
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const u = inspectEvidence.user;
+                  setInspectEvidence(null);
+                  void handleReviewMemberAccess(
+                    u,
+                    { identityStatus: "rejected", accessStatus: "revoked" },
+                    `Đã từ chối minh chứng & tạm thu hồi quyền của "${u.displayName}".`,
+                  );
+                }}
+                className="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2 font-bold text-rose-700 hover:bg-rose-100 cursor-pointer"
+              >
+                Từ chối minh chứng
               </button>
             </div>
           </div>
