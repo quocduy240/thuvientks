@@ -55,7 +55,8 @@ export function registerParityLibraryRoutes(params: {
 
   const ensureBootstrapped = (): ParityLibraryStore => {
     const store = getStore();
-    if (store.bootstrapped && (store.exams.length > 0 || store.questions.length > 0)) {
+    const hasCatalog2067 = store.exams.some((e) => e.originSource === "dol_catalog");
+    if (store.bootstrapped && hasCatalog2067 && (store.exams.length > 0 || store.questions.length > 0)) {
       return store;
     }
 

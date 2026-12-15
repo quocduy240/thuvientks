@@ -1,10 +1,12 @@
 import React, { useState } from "react";
-import { CheckCircle2, FileUp, RefreshCw, ShieldAlert, Upload } from "lucide-react";
+import { CheckCircle2, Database, FileUp, RefreshCw, ShieldAlert, Upload } from "lucide-react";
 import type { ExamRecord, ImportBatchPayload } from "../../shared/types";
 import {
   adminImportBatch,
   adminListMissingR2,
+  adminSyncBundledCatalog,
   adminUploadExamPdfToR2,
+  fetchCv7991Health,
 } from "../cv7991ApiClient";
 
 interface AdminPageProps {
@@ -13,10 +15,102 @@ interface AdminPageProps {
 
 const BATCH_SIZE = 100;
 
+function extractImportQueues(rawParsed: unknown): Array<{
+  kind: ImportBatchPayload["kind"];
+  items: Array<Record<string, unknown>>;
+}> {
+  const queues: Array<{ kind: ImportBatchPayload["kind"]; items: Array<Record<string, unknown>> }> = [];
+
+  if (Array.isArray(rawParsed)) {
+    const arr = rawParsed.filter((x): x is Record<string, unknown> => Boolean(x && typeof x === "object"));
+    if (arr.length > 0) {
+      const sample = arr[0];
+      if ("yccd_brief" in sample || "part_code" in sample || "cognitive_level" in sample || "content" in sample) {
+        queues.push({ kind: "question_blueprint_items", items: arr });
+      } else {
+        queues.push({ kind: "exams_catalog", items: arr });
+      }
+    }
+    return queues;
+  }
+
+  if (!rawParsed || typeof rawParsed !== "object") return queues;
+  const root = rawParsed as Record<string, unknown>;
+  const obj =
+    root.data && typeof root.data === "object" && !Array.isArray(root.data)
+      ? (root.data as Record<string, unknown>)
+      : root;
+
+  const pickArray = (...keys: string[]): Array<Record<string, unknown>> => {
+    for (const k of keys) {
+      const val = obj[k];
+      if (Array.isArray(val) && val.length > 0) {
+        return val.filter((x): x is Record<string, unknown> => Boolean(x && typeof x === "object"));
+      }
+    }
+    return [];
+  };
+
+  const cats = pickArray("categories", "taxonomy_categories");
+  if (cats.length > 0) queues.push({ kind: "categories", items: cats });
+
+  const exams = pickArray(
+    "exams_catalog",
+    "exams_catalog_sample",
+    "matrix_exams",
+    "exams",
+    "documentRepository",
+  );
+  const catalog2067 = [
+    ...pickArray("thptExams"),
+    ...pickArray("dgnlExams"),
+  ];
+  const azotaLib = pickArray("examLibrary");
+
+  const combinedExams: Array<Record<string, unknown>> = [...exams, ...catalog2067];
+  const derivedBlueprints: Array<Record<string, unknown>> = [];
+
+  for (const ex of azotaLib) {
+    combinedExams.push(ex);
+    if (Array.isArray(ex.questions)) {
+      for (const q of ex.questions) {
+        if (q && typeof q === "object") {
+          derivedBlueprints.push({
+            ...(q as Record<string, unknown>),
+            exam_id: ex.azotaId ?? ex.id,
+            exam_title: ex.title,
+            exam_period: ex.purposeName,
+            grade: ex.gradeLevel ?? (q as Record<string, unknown>).grade,
+          });
+        }
+      }
+    }
+  }
+
+  if (combinedExams.length > 0) {
+    queues.push({ kind: "exams_catalog", items: combinedExams });
+  }
+
+  const bps = pickArray(
+    "question_blueprint_items",
+    "question_blueprint_items_sample",
+    "matrix_question_blueprints",
+    "blueprints",
+    "questions",
+  );
+  const allBps = [...bps, ...derivedBlueprints];
+  if (allBps.length > 0) {
+    queues.push({ kind: "question_blueprint_items", items: allBps });
+  }
+
+  return queues;
+}
+
 export const AdminPage: React.FC<AdminPageProps> = ({ onDataUpdated }) => {
   // Kept strictly in React state memory (never localStorage/sessionStorage)
   const [adminToken, setAdminToken] = useState("");
   const [importing, setImporting] = useState(false);
+  const [syncingBundled, setSyncingBundled] = useState(false);
   const [progressPercent, setProgressPercent] = useState(0);
   const [progressLabel, setProgressLabel] = useState("");
   const [importSummary, setImportSummary] = useState<string | null>(null);
@@ -26,6 +120,32 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onDataUpdated }) => {
   const [missingR2Exams, setMissingR2Exams] = useState<ExamRecord[]>([]);
   const [totalMissingR2, setTotalMissingR2] = useState<number | null>(null);
   const [uploadingExamId, setUploadingExamId] = useState<number | null>(null);
+
+  const handleSyncBundledCatalog = async () => {
+    setError(null);
+    setImportSummary(null);
+    if (!adminToken.trim()) {
+      setError("Vui lòng nhập ADMIN_TOKEN trước khi đồng bộ kho nội bộ.");
+      return;
+    }
+    setSyncingBundled(true);
+    try {
+      const res = await adminSyncBundledCatalog(adminToken);
+      const health = await fetchCv7991Health().catch(() => null);
+      setImportSummary(
+        `Đã đồng bộ kho nội bộ (${res.examsSeeded.toLocaleString("vi-VN")} đề · ${res.blueprintsSeeded.toLocaleString("vi-VN")} đặc tả). Tổng kho D1 hiện tại: ${
+          health
+            ? `${health.matrix_exams.toLocaleString("vi-VN")} đề · ${health.matrix_question_blueprints.toLocaleString("vi-VN")} đặc tả.`
+            : "đã cập nhật."
+        }`,
+      );
+      onDataUpdated();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Đồng bộ kho nội bộ thất bại.");
+    } finally {
+      setSyncingBundled(false);
+    }
+  };
 
   const handleJsonImportFile = async (file: File | null) => {
     if (!file) return;
@@ -42,38 +162,25 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onDataUpdated }) => {
 
     try {
       const text = await file.text();
-      const parsed = JSON.parse(text) as {
-        categories?: Array<Record<string, unknown>>;
-        exams_catalog?: Array<Record<string, unknown>>;
-        exams_catalog_sample?: Array<Record<string, unknown>>;
-        question_blueprint_items?: Array<Record<string, unknown>>;
-        question_blueprint_items_sample?: Array<Record<string, unknown>>;
-      };
-
-      const queues: Array<{ kind: ImportBatchPayload["kind"]; items: Array<Record<string, unknown>> }> = [];
-      const cats = parsed.categories || [];
-      const exams = parsed.exams_catalog || parsed.exams_catalog_sample || [];
-      const bps = parsed.question_blueprint_items || parsed.question_blueprint_items_sample || [];
-
-      if (cats.length > 0) queues.push({ kind: "categories", items: cats });
-      if (exams.length > 0) queues.push({ kind: "exams_catalog", items: exams });
-      if (bps.length > 0) queues.push({ kind: "question_blueprint_items", items: bps });
+      const parsed = JSON.parse(text) as unknown;
+      const queues = extractImportQueues(parsed);
 
       const totalItems = queues.reduce((s, q) => s + q.items.length, 0);
       if (totalItems === 0) {
         throw new Error(
-          "Không tìm thấy mảng categories, exams_catalog hoặc question_blueprint_items trong tệp JSON.",
+          "Không tìm thấy dữ liệu đề thi hoặc đặc tả hợp lệ (hỗ trợ exams_catalog, exams, examLibrary, thptExams/dgnlExams, question_blueprint_items, questions).",
         );
       }
 
       let processed = 0;
       let importedCount = 0;
+      let skippedCount = 0;
 
       for (const q of queues) {
         for (let i = 0; i < q.items.length; i += BATCH_SIZE) {
           const chunk = q.items.slice(i, i + BATCH_SIZE);
           setProgressLabel(
-            `Đang nạp ${q.kind}: ${Math.min(i + chunk.length, q.items.length)} / ${q.items.length}...`,
+            `Đang nạp ${q.kind}: ${Math.min(i + chunk.length, q.items.length).toLocaleString("vi-VN")} / ${q.items.length.toLocaleString("vi-VN")}...`,
           );
           const res = await adminImportBatch(adminToken, {
             kind: q.kind,
@@ -81,13 +188,21 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onDataUpdated }) => {
           });
           processed += chunk.length;
           importedCount += res.imported;
+          skippedCount += res.skipped || 0;
           setProgressPercent(Math.round((processed / totalItems) * 100));
         }
       }
 
+      const health = await fetchCv7991Health().catch(() => null);
       setProgressLabel("Hoàn tất đồng bộ lên Cloudflare D1.");
       setImportSummary(
-        `Đã đồng bộ thành công ${importedCount.toLocaleString("vi-VN")} bản ghi (batch 100/lần) và làm mới cache KV.`,
+        `Đã nạp ${importedCount.toLocaleString("vi-VN")} / ${totalItems.toLocaleString("vi-VN")} bản ghi${
+          skippedCount > 0 ? ` (bỏ qua ${skippedCount.toLocaleString("vi-VN")} dòng thiếu nội dung)` : ""
+        }. Tổng hiện tại trên D1: ${
+          health
+            ? `${health.matrix_exams.toLocaleString("vi-VN")} đề · ${health.matrix_question_blueprints.toLocaleString("vi-VN")} đặc tả`
+            : "đã cập nhật"
+        }.`,
       );
       onDataUpdated();
     } catch (err) {
@@ -193,24 +308,35 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onDataUpdated }) => {
         />
       </div>
 
-      {/* Batch JSON Importer (100 records/batch) */}
+      {/* Batch JSON Importer (100 records/batch) + Bundled Sync */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 space-y-4">
-        <div className="space-y-1">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-            Đồng bộ Hàng loạt `toanmath-exam-matrix-bank.json` lên D1
-          </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Hỗ trợ tệp JSON chứa `categories`, `exams_catalog` (14.118 đề) và `question_blueprint_items` (4.362+ đặc tả). Hệ thống tự chia từng batch 100 bản ghi và xóa cache KV.
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              Đồng bộ Hàng loạt Kho đề &amp; `toanmath-exam-matrix-bank.json` lên D1
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Hỗ trợ đa định dạng JSON (`exams_catalog`, `exams`, `examLibrary`, `thptExams/dgnlExams`, `question_blueprint_items`, `questions`). Tự động chuẩn hóa ID/slug và chia batch 100 bản ghi.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={syncingBundled || importing}
+            onClick={handleSyncBundledCatalog}
+            className="inline-flex items-center gap-2 rounded-lg border border-sky-300 dark:border-sky-700 bg-sky-50 dark:bg-sky-950/40 px-3.5 py-2 text-xs font-semibold text-sky-800 dark:text-sky-200 hover:bg-sky-100 dark:hover:bg-sky-900/50 disabled:opacity-50 cursor-pointer whitespace-nowrap min-h-[40px]"
+          >
+            <Database className={`h-3.5 w-3.5 ${syncingBundled ? "animate-pulse" : ""}`} />
+            <span>{syncingBundled ? "Đang đồng bộ kho nội bộ..." : "Đồng bộ Kho nội bộ (508 đề · 414 đặc tả)"}</span>
+          </button>
         </div>
 
         <label className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/50 p-6 text-center cursor-pointer hover:border-sky-500 transition-colors">
           <FileUp className="h-6 w-6 text-slate-500 dark:text-slate-400" />
           <span className="text-xs font-semibold text-slate-800 dark:text-slate-100">
-            Chọn hoặc kéo thả tệp JSON (`toanmath-exam-matrix-bank.json`)
+            Chọn hoặc kéo thả tệp JSON (`toanmath-exam-matrix-bank.json`, Azota, VinaTest...)
           </span>
           <span className="text-[11px] text-slate-500 dark:text-slate-400">
-            Tối đa 100 bản ghi / batch · Tự động cập nhật chỉ mục tìm kiếm FTS5
+            Tối đa 100 bản ghi / batch · Tự động chuẩn hóa trường thiếu &amp; cập nhật chỉ mục FTS5
           </span>
           <input
             type="file"
@@ -261,7 +387,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onDataUpdated }) => {
             type="button"
             disabled={checkingR2}
             onClick={handleLoadMissingR2}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer whitespace-nowrap min-h-[40px]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${checkingR2 ? "animate-spin" : ""}`} />
             <span>Kiểm tra đề chưa có R2</span>

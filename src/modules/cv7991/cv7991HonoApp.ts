@@ -11,6 +11,7 @@ import {
   listExams,
   listMatrixTemplates,
   saveMatrixTemplate,
+  syncBundledCv7991Catalog,
   type D1Like,
   type KvLike,
   type R2Like,
@@ -297,6 +298,19 @@ export function createCv7991HonoApp() {
         c,
         err instanceof Error ? err.message : "Lỗi import batch lên D1.",
         400,
+      );
+    }
+  });
+
+  app.post("/api/admin/sync-bundled", async (c) => {
+    try {
+      const result = await syncBundledCv7991Catalog(c.env.DB, c.env.KV);
+      return okResponse(c, result);
+    } catch (err) {
+      return errorResponse(
+        c,
+        err instanceof Error ? err.message : "Lỗi đồng bộ kho đề nội bộ.",
+        500,
       );
     }
   });

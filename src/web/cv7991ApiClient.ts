@@ -191,7 +191,12 @@ export async function exportMatrixDocument(
 export async function adminImportBatch(
   adminToken: string,
   payload: ImportBatchPayload,
-): Promise<{ imported: number; kind: ImportBatchPayload["kind"] }> {
+): Promise<{
+  imported: number;
+  skipped: number;
+  totalReceived: number;
+  kind: ImportBatchPayload["kind"];
+}> {
   const res = await fetch("/api/admin/import", {
     method: "POST",
     headers: {
@@ -200,7 +205,31 @@ export async function adminImportBatch(
     },
     body: JSON.stringify(payload),
   });
-  const env = await parseJsonEnvelope<{ imported: number; kind: ImportBatchPayload["kind"] }>(res);
+  const env = await parseJsonEnvelope<{
+    imported: number;
+    skipped: number;
+    totalReceived: number;
+    kind: ImportBatchPayload["kind"];
+  }>(res);
+  return env.data!;
+}
+
+export async function adminSyncBundledCatalog(adminToken: string): Promise<{
+  categoriesSeeded: number;
+  examsSeeded: number;
+  blueprintsSeeded: number;
+}> {
+  const res = await fetch("/api/admin/sync-bundled", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${adminToken.trim()}`,
+    },
+  });
+  const env = await parseJsonEnvelope<{
+    categoriesSeeded: number;
+    examsSeeded: number;
+    blueprintsSeeded: number;
+  }>(res);
   return env.data!;
 }
 

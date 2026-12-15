@@ -127,6 +127,16 @@ export function createParityCv7991Bindings(opts: {
     },
   };
 
+  let inBatch = false;
+  let batchDirty = false;
+  const markDirty = () => {
+    if (inBatch) {
+      batchDirty = true;
+    } else {
+      opts.persistStore();
+    }
+  };
+
   const executeSql = (sqlRaw: string, binds: unknown[]) => {
     const sql = sqlRaw.replace(/\s+/g, " ").trim();
     const store = opts.getStore();
@@ -166,21 +176,21 @@ export function createParityCv7991Bindings(opts: {
     // Categories
     if (sql.startsWith("INSERT OR IGNORE INTO categories")) {
       const [id, slug, name, parent_id, post_count] = binds as [number, string, string, number, number];
-      if (!store.categories.some((c) => c.id === id)) {
+      if (!store.categories.some((c) => c.id === id || c.slug === slug)) {
         store.categories.push({ id, slug, name, parent_id, post_count });
-        opts.persistStore();
+        markDirty();
       }
       return { results: [], success: true, meta: {} };
     }
     if (sql.startsWith("INSERT INTO categories")) {
       const [id, slug, name, parent_id, post_count] = binds as [number, string, string, number, number];
-      const existing = store.categories.find((c) => c.id === id);
+      const existing = store.categories.find((c) => c.id === id || c.slug === slug);
       if (existing) {
         Object.assign(existing, { slug, name, parent_id, post_count });
       } else {
         store.categories.push({ id, slug, name, parent_id, post_count });
       }
-      opts.persistStore();
+      markDirty();
       return { results: [], success: true, meta: {} };
     }
     if (sql.startsWith("SELECT id, slug, name, parent_id, post_count FROM categories")) {
@@ -219,11 +229,14 @@ export function createParityCv7991Bindings(opts: {
         string | null,
         string,
       ];
-      const existing = store.matrixExams.find((e) => e.id === id);
+      const isInsertIgnore = sql.startsWith("INSERT OR IGNORE");
+      const existing = store.matrixExams.find((e) => e.id === id || (isInsertIgnore && e.slug === slug));
       if (!existing) {
+        const slugOwner = store.matrixExams.find((e) => e.slug === slug);
+        const safeSlug = slugOwner ? `${slug}-${id}` : slug;
         store.matrixExams.push({
           id,
-          slug,
+          slug: safeSlug,
           title,
           published_at,
           grade,
@@ -236,10 +249,12 @@ export function createParityCv7991Bindings(opts: {
           r2_object_key,
           source_url,
         });
-        opts.persistStore();
+        markDirty();
       } else if (sql.includes("ON CONFLICT(id) DO UPDATE")) {
+        const slugOwner = store.matrixExams.find((e) => e.slug === slug && e.id !== id);
+        const safeSlug = slugOwner ? `${slug}-${id}` : slug;
         Object.assign(existing, {
-          slug,
+          slug: safeSlug,
           title,
           published_at,
           grade,
@@ -252,7 +267,7 @@ export function createParityCv7991Bindings(opts: {
           r2_object_key: existing.r2_object_key || r2_object_key,
           source_url,
         });
-        opts.persistStore();
+        markDirty();
       }
       return { results: [], success: true, meta: {} };
     }
@@ -262,7 +277,7 @@ export function createParityCv7991Bindings(opts: {
       const found = store.matrixExams.find((e) => e.id === id);
       if (found) {
         found.r2_object_key = key;
-        opts.persistStore();
+        markDirty();
       }
       return { results: [], success: true, meta: {} };
     }
@@ -338,7 +353,10 @@ export function createParityCv7991Bindings(opts: {
     }
 
     // Question Blueprints inserts
-    if (sql.startsWith("INSERT INTO matrix_question_blueprints ( id,")) {
+    if (
+      sql.startsWith("INSERT INTO matrix_question_blueprints ( id,") ||
+      sql.startsWith("INSERT OR IGNORE INTO matrix_question_blueprints ( id,")
+    ) {
       const [
         id,
         exam_id,
@@ -370,20 +388,23 @@ export function createParityCv7991Bindings(opts: {
       ];
       const existing = store.matrixBlueprints.find((b) => b.id === id);
       if (existing) {
-        Object.assign(existing, {
-          exam_id,
-          grade,
-          exam_period,
-          part_code,
-          question_no,
-          points,
-          strand,
-          topic,
-          cognitive_level,
-          is_real_world,
-          yccd_brief,
-          pdf_url,
-        });
+        if (sql.includes("ON CONFLICT(id) DO UPDATE")) {
+          Object.assign(existing, {
+            exam_id,
+            grade,
+            exam_period,
+            part_code,
+            question_no,
+            points,
+            strand,
+            topic,
+            cognitive_level,
+            is_real_world,
+            yccd_brief,
+            pdf_url,
+          });
+          markDirty();
+        }
       } else {
         store.matrixBlueprints.push({
           id,
@@ -401,12 +422,15 @@ export function createParityCv7991Bindings(opts: {
           pdf_url,
         });
         if (id >= store.nextBlueprintId) store.nextBlueprintId = id + 1;
+        markDirty();
       }
-      opts.persistStore();
       return { results: [], success: true, meta: { last_row_id: id } };
     }
 
-    if (sql.startsWith("INSERT INTO matrix_question_blueprints (")) {
+    if (
+      sql.startsWith("INSERT INTO matrix_question_blueprints (") ||
+      sql.startsWith("INSERT OR IGNORE INTO matrix_question_blueprints (")
+    ) {
       const [
         exam_id,
         grade,
@@ -450,7 +474,7 @@ export function createParityCv7991Bindings(opts: {
         yccd_brief,
         pdf_url,
       });
-      opts.persistStore();
+      markDirty();
       return { results: [], success: true, meta: { last_row_id: id } };
     }
 
@@ -550,7 +574,7 @@ export function createParityCv7991Bindings(opts: {
         created_at: new Date().toISOString(),
         slots: [],
       });
-      opts.persistStore();
+      markDirty();
       return { results: [], success: true, meta: { last_row_id: id } };
     }
     if (sql.startsWith("INSERT INTO matrix_template_slots")) {
@@ -586,7 +610,7 @@ export function createParityCv7991Bindings(opts: {
           points_per_question,
           selected_blueprint_ids_json,
         });
-        opts.persistStore();
+        markDirty();
       }
       return { results: [], success: true, meta: {} };
     }
@@ -628,8 +652,18 @@ export function createParityCv7991Bindings(opts: {
     },
     async batch<T = unknown>(statements: D1PreparedLike[]) {
       const out: Array<{ results: T[]; success: boolean; meta: Record<string, unknown> }> = [];
-      for (const s of statements) {
-        out.push(await s.run<T>());
+      inBatch = true;
+      batchDirty = false;
+      try {
+        for (const s of statements) {
+          out.push(await s.run<T>());
+        }
+      } finally {
+        inBatch = false;
+        if (batchDirty) {
+          batchDirty = false;
+          opts.persistStore();
+        }
       }
       return out;
     },

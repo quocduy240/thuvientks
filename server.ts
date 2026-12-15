@@ -372,7 +372,9 @@ function loadEdgeStore(): EdgeParityStore {
 function saveEdgeStore(store: EdgeParityStore): void {
   try {
     fs.mkdirSync(DATA_DIR, { recursive: true });
-    fs.writeFileSync(EDGE_STORE_PATH, JSON.stringify(store, null, 2), "utf-8");
+    const tmpPath = `${EDGE_STORE_PATH}.tmp`;
+    fs.writeFileSync(tmpPath, JSON.stringify(store), "utf-8");
+    fs.renameSync(tmpPath, EDGE_STORE_PATH);
   } catch (err) {
     console.warn("[EdgeStore] Failed to persist local edge store:", err);
   }
@@ -542,7 +544,7 @@ function getGeminiClient(): GoogleGenAI {
 
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: "2mb" }));
+  app.use(express.json({ limit: "10mb" }));
 
   const edgeStore = loadEdgeStore();
 

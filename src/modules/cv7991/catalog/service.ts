@@ -10,10 +10,10 @@ import type {
   QuestionBlueprint,
 } from "../../../shared/types";
 import {
-  CV7991_SAMPLE_BLUEPRINTS,
-  CV7991_SAMPLE_CATEGORIES,
-  CV7991_SAMPLE_EXAMS,
-} from "../../../shared/cv7991SampleSeed";
+  CV7991_BUNDLED_BLUEPRINTS,
+  CV7991_BUNDLED_CATEGORIES,
+  CV7991_BUNDLED_EXAMS,
+} from "../../../shared/cv7991BundledCatalog";
 
 export interface D1PreparedLike {
   bind(...values: unknown[]): D1PreparedLike;
@@ -52,6 +52,97 @@ export interface R2Like {
 }
 
 let schemaBootstrapped = false;
+let bundledCatalogEnsured = false;
+
+async function runChunkedBatch(db: D1Like, statements: D1PreparedLike[], chunkSize = 80): Promise<void> {
+  for (let i = 0; i < statements.length; i += chunkSize) {
+    await db.batch(statements.slice(i, i + chunkSize));
+  }
+}
+
+export async function syncBundledCv7991Catalog(
+  db: D1Like,
+  kv?: KvLike,
+): Promise<{
+  categoriesSeeded: number;
+  examsSeeded: number;
+  blueprintsSeeded: number;
+}> {
+  const catStmts = CV7991_BUNDLED_CATEGORIES.map((c) =>
+    db
+      .prepare(
+        "INSERT OR IGNORE INTO categories (id, slug, name, parent_id, post_count) VALUES (?, ?, ?, ?, ?)",
+      )
+      .bind(c.id, c.slug, c.name, c.parent_id, c.post_count),
+  );
+  await runChunkedBatch(db, catStmts, 80);
+
+  const examStmts = CV7991_BUNDLED_EXAMS.map((e) =>
+    db
+      .prepare(
+        `INSERT OR IGNORE INTO matrix_exams (
+          id, slug, title, published_at, grade, exam_period,
+          has_answer_key, has_cv7991_structure, parsed_question_count,
+          part_counts_json, pdf_urls_json, r2_object_key, source_url
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(
+        e.id,
+        e.slug,
+        e.title,
+        e.published_at,
+        e.grade,
+        e.exam_period,
+        e.has_answer_key,
+        e.has_cv7991_structure,
+        e.parsed_question_count,
+        e.part_counts_json,
+        e.pdf_urls_json,
+        e.r2_object_key,
+        e.source_url,
+      ),
+  );
+  await runChunkedBatch(db, examStmts, 80);
+
+  const bpStmts = CV7991_BUNDLED_BLUEPRINTS.map((bp) =>
+    db
+      .prepare(
+        `INSERT OR IGNORE INTO matrix_question_blueprints ( id,
+          exam_id, grade, exam_period, part_code, question_no, points,
+          strand, topic, cognitive_level, is_real_world, yccd_brief, pdf_url
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(
+        bp.id,
+        bp.exam_id,
+        bp.grade,
+        bp.exam_period,
+        bp.part_code,
+        bp.question_no,
+        bp.points,
+        bp.strand,
+        bp.topic,
+        bp.cognitive_level,
+        bp.is_real_world,
+        bp.yccd_brief,
+        bp.pdf_url,
+      ),
+  );
+  await runChunkedBatch(db, bpStmts, 80);
+
+  try {
+    await db.prepare("INSERT INTO blueprints_fts(blueprints_fts) VALUES('rebuild')").run();
+  } catch {
+    // Ignore if FTS5 table isn't provisioned yet
+  }
+  await invalidateCv7991ExamCache(kv);
+
+  return {
+    categoriesSeeded: CV7991_BUNDLED_CATEGORIES.length,
+    examsSeeded: CV7991_BUNDLED_EXAMS.length,
+    blueprintsSeeded: CV7991_BUNDLED_BLUEPRINTS.length,
+  };
+}
 
 export async function ensureCv7991SchemaAndSeed(db: D1Like): Promise<void> {
   if (!schemaBootstrapped) {
@@ -127,72 +218,17 @@ export async function ensureCv7991SchemaAndSeed(db: D1Like): Promise<void> {
     schemaBootstrapped = true;
   }
 
-  // Bootstrap starter sample data only when completely empty
-  const countRow = await db.prepare("SELECT COUNT(*) AS cnt FROM matrix_exams").first<{ cnt: number }>();
-  if ((countRow?.cnt ?? 0) === 0) {
-    const catStmts = CV7991_SAMPLE_CATEGORIES.map((c) =>
-      db
-        .prepare(
-          "INSERT OR IGNORE INTO categories (id, slug, name, parent_id, post_count) VALUES (?, ?, ?, ?, ?)",
-        )
-        .bind(c.id, c.slug, c.name, c.parent_id, c.post_count),
-    );
-    const examStmts = CV7991_SAMPLE_EXAMS.map((e) =>
-      db
-        .prepare(
-          `INSERT OR IGNORE INTO matrix_exams (
-            id, slug, title, published_at, grade, exam_period,
-            has_answer_key, has_cv7991_structure, parsed_question_count,
-            part_counts_json, pdf_urls_json, r2_object_key, source_url
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        )
-        .bind(
-          e.id,
-          e.slug,
-          e.title,
-          e.published_at,
-          e.grade,
-          e.exam_period,
-          e.has_answer_key,
-          e.has_cv7991_structure,
-          e.parsed_question_count,
-          e.part_counts_json,
-          e.pdf_urls_json,
-          e.r2_object_key,
-          e.source_url,
-        ),
-    );
-    await db.batch([...catStmts, ...examStmts]);
-
-    const bpCount = await db
-      .prepare("SELECT COUNT(*) AS cnt FROM matrix_question_blueprints")
-      .first<{ cnt: number }>();
-    if ((bpCount?.cnt ?? 0) === 0) {
-      const bpStmts = CV7991_SAMPLE_BLUEPRINTS.map((bp) =>
-        db
-          .prepare(
-            `INSERT INTO matrix_question_blueprints (
-              exam_id, grade, exam_period, part_code, question_no, points,
-              strand, topic, cognitive_level, is_real_world, yccd_brief, pdf_url
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          )
-          .bind(
-            bp.exam_id,
-            bp.grade,
-            bp.exam_period,
-            bp.part_code,
-            bp.question_no,
-            bp.points,
-            bp.strand,
-            bp.topic,
-            bp.cognitive_level,
-            bp.is_real_world,
-            bp.yccd_brief,
-            bp.pdf_url,
-          ),
-      );
-      await db.batch(bpStmts);
+  if (!bundledCatalogEnsured) {
+    const [examCountRow, bpCountRow] = await Promise.all([
+      db.prepare("SELECT COUNT(*) AS cnt FROM matrix_exams").first<{ cnt: number }>(),
+      db.prepare("SELECT COUNT(*) AS cnt FROM matrix_question_blueprints").first<{ cnt: number }>(),
+    ]);
+    const examCnt = examCountRow?.cnt ?? 0;
+    const bpCnt = bpCountRow?.cnt ?? 0;
+    if (examCnt < 50 || bpCnt < 100) {
+      await syncBundledCv7991Catalog(db);
     }
+    bundledCatalogEnsured = true;
   }
 }
 

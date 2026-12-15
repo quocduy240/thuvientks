@@ -6,7 +6,14 @@ import {
   type KvLike,
   type R2Like,
 } from "../catalog/service";
-import type { ExamRecord, ImportBatchPayload } from "../../../shared/types";
+import type {
+  CognitiveLevel,
+  ExamRecord,
+  GradeLevel,
+  ImportBatchPayload,
+  MathStrand,
+  PartCode,
+} from "../../../shared/types";
 
 const MAX_BATCH_SIZE = 100;
 
@@ -21,31 +28,120 @@ function isSafeToanmathPdfUrl(rawUrl: string): boolean {
   }
 }
 
+function stableNumericId(rawId: unknown, seedText: string): number | null {
+  if (typeof rawId === "number" && Number.isFinite(rawId) && rawId > 0) {
+    return Math.floor(rawId);
+  }
+  if (typeof rawId === "string" && /^\d+$/.test(rawId.trim())) {
+    const parsed = Number(rawId.trim());
+    if (Number.isFinite(parsed) && parsed > 0) return Math.floor(parsed);
+  }
+  const basis = String(rawId || seedText || "").trim();
+  if (!basis) return null;
+  let h = 2166136261;
+  for (let i = 0; i < basis.length; i++) {
+    h ^= basis.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return 700000 + ((h >>> 0) % 200000000);
+}
+
+function slugifyVietnamese(raw: string): string {
+  return raw
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 220);
+}
+
+function normalizeGradeValue(raw: unknown): GradeLevel {
+  const s = String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  if (s.includes("10")) return "Lop 10";
+  if (s.includes("11")) return "Lop 11";
+  if (s.includes("12") || s.includes("tn thpt") || s.includes("tot nghiep")) return "Lop 12";
+  if (s.includes("on thi") || s.includes("dgnl") || s.includes("dgtd")) return "THPT / On thi";
+  return "THPT Chung";
+}
+
+function normalizePartCodeValue(raw: unknown): PartCode {
+  const s = String(raw || "").toLowerCase();
+  if (s === "part_2_tf" || s.includes("true_false") || s.includes("dung") || s === "2") {
+    return "PART_2_TF";
+  }
+  if (s === "part_3_short" || s.includes("short") || s.includes("ngan") || s === "3") {
+    return "PART_3_SHORT";
+  }
+  if (s === "part_4_essay" || s.includes("essay") || s.includes("tu luan") || s === "4") {
+    return "PART_4_ESSAY";
+  }
+  return "PART_1_MCQ";
+}
+
+function normalizeCognitiveLevelValue(raw: unknown): CognitiveLevel {
+  const s = String(raw || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  if (s.includes("nhan_biet") || s === "biet" || s === "nb" || s === "1") return "Biet";
+  if (s.includes("van_dung") || s.includes("van dung") || s === "vd" || s === "vdc" || s === "3" || s === "4") {
+    return "Van dung";
+  }
+  return "Hieu";
+}
+
+function normalizeStrandValue(raw: unknown, topicText = ""): MathStrand {
+  const s = `${String(raw || "")} ${topicText}`
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  if (s.includes("xac suat") || s.includes("thong ke")) return "Thong ke va Xac suat";
+  if (s.includes("hinh hoc") || s.includes("do luong") || s.includes("oxyz") || s.includes("khong gian") || s.includes("vecto")) {
+    return "Hinh hoc va Do luong";
+  }
+  return "So, Dai so va Giai tich";
+}
+
 export async function runCv7991ImportBatch(
   db: D1Like,
   kv: KvLike | undefined,
   payload: ImportBatchPayload,
-): Promise<{ imported: number; kind: ImportBatchPayload["kind"] }> {
+): Promise<{
+  imported: number;
+  skipped: number;
+  totalReceived: number;
+  kind: ImportBatchPayload["kind"];
+}> {
   await ensureCv7991SchemaAndSeed(db);
 
   if (!payload || !Array.isArray(payload.items)) {
     throw new Error("Thiếu danh sách items để import.");
   }
   if (payload.items.length === 0) {
-    return { imported: 0, kind: payload.kind };
+    return { imported: 0, skipped: 0, totalReceived: 0, kind: payload.kind };
   }
   if (payload.items.length > MAX_BATCH_SIZE) {
     throw new Error(`Mỗi batch import tối đa ${MAX_BATCH_SIZE} bản ghi.`);
   }
 
   const statements: D1PreparedLike[] = [];
+  let skipped = 0;
 
   if (payload.kind === "categories") {
     for (const raw of payload.items) {
-      const id = Number(raw.id);
-      const slug = String(raw.slug || "").trim();
-      const name = String(raw.name || "").trim();
-      if (!Number.isFinite(id) || !slug || !name) continue;
+      const name = String(raw.name || raw.title || "").trim();
+      const id = stableNumericId(raw.id, name || String(raw.slug || ""));
+      const slug = String(raw.slug || "").trim() || (name ? slugifyVietnamese(name) : id ? `cat-${id}` : "");
+      if (!id || !slug || !name) {
+        skipped++;
+        continue;
+      }
       statements.push(
         db
           .prepare(
@@ -68,19 +164,29 @@ export async function runCv7991ImportBatch(
     }
   } else if (payload.kind === "exams_catalog") {
     for (const raw of payload.items) {
-      const id = Number(raw.id);
-      const slug = String(raw.slug || "").trim();
-      const title = String(raw.title || "").trim();
-      if (!Number.isFinite(id) || !slug || !title) continue;
+      const rawSlug = String(raw.slug || "").trim();
+      const title = String(raw.title || raw.name || raw.exam_title || rawSlug).trim();
+      const id = stableNumericId(raw.id ?? raw.azotaId ?? raw.exam_id, rawSlug || title);
+      const slug = rawSlug || (title ? `${slugifyVietnamese(title)}-${id}` : id ? `exam-${id}` : "");
+      if (!id || !slug || !title) {
+        skipped++;
+        continue;
+      }
 
       const partCountsJson =
         typeof raw.part_counts_json === "string"
           ? raw.part_counts_json
-          : JSON.stringify(raw.part_counts || {});
+          : JSON.stringify(raw.part_counts || raw.partCounts || {});
       const pdfUrlsJson =
         typeof raw.pdf_urls_json === "string"
           ? raw.pdf_urls_json
-          : JSON.stringify(Array.isArray(raw.pdf_urls) ? raw.pdf_urls : []);
+          : JSON.stringify(
+              Array.isArray(raw.pdf_urls)
+                ? raw.pdf_urls
+                : raw.pdfUrl || raw.pdfPageUrl
+                  ? [raw.pdfUrl || raw.pdfPageUrl]
+                  : [],
+            );
 
       statements.push(
         db
@@ -108,27 +214,45 @@ export async function runCv7991ImportBatch(
             id,
             slug.slice(0, 250),
             title.slice(0, 500),
-            String(raw.published_at || new Date().toISOString().slice(0, 10)).slice(0, 32),
-            String(raw.grade || "THPT Chung").slice(0, 64),
-            String(raw.exam_period || "Kiem tra khac").slice(0, 64),
-            raw.has_answer_key ? 1 : 0,
+            String(raw.published_at || raw.createdAt || new Date().toISOString()).slice(0, 10),
+            normalizeGradeValue(raw.grade ?? raw.gradeLevel ?? title),
+            String(raw.exam_period || raw.purposeName || "Kiem tra khac").slice(0, 64),
+            raw.has_answer_key === 0 ? 0 : 1,
             raw.has_cv7991_structure ? 1 : 0,
-            Number(raw.parsed_question_count) || 0,
+            Number(raw.parsed_question_count ?? raw.questionCount) || 0,
             partCountsJson,
             pdfUrlsJson,
             raw.r2_object_key ? String(raw.r2_object_key) : null,
-            String(raw.source_url || "").slice(0, 600),
+            String(raw.source_url || raw.pdfPageUrl || raw.pdfUrl || "").slice(0, 600),
           ),
       );
     }
   } else if (payload.kind === "question_blueprint_items") {
     for (const raw of payload.items) {
-      const examId = Number(raw.exam_id);
-      const yccdBrief = String(raw.yccd_brief || "").trim();
-      if (!Number.isFinite(examId) || !yccdBrief) continue;
+      const yccdBrief = String(
+        raw.yccd_brief || raw.yccd || raw.brief || raw.content || raw.description || raw.topic || "",
+      )
+        .replace(/\s+/g, " ")
+        .trim();
+      const examId =
+        stableNumericId(raw.exam_id ?? raw.examId ?? raw.azotaDocumentId, String(raw.exam_title || "bank")) ?? 38497;
+      if (!yccdBrief) {
+        skipped++;
+        continue;
+      }
 
-      const explicitId = raw.id !== undefined && raw.id !== null ? Number(raw.id) : null;
-      if (explicitId && Number.isFinite(explicitId)) {
+      const topicStr = String(raw.topic || raw.chapter || "Ham so & Dao ham").slice(0, 120);
+      const partCode = normalizePartCodeValue(raw.part_code ?? raw.format);
+      const cogLevel = normalizeCognitiveLevelValue(raw.cognitive_level ?? raw.difficulty);
+      const strand = normalizeStrandValue(raw.strand, `${topicStr} ${yccdBrief}`);
+      const grade = normalizeGradeValue(raw.grade ?? "Lop 12");
+
+      const explicitId =
+        raw.id !== undefined && raw.id !== null
+          ? stableNumericId(raw.id, `${examId}:${raw.question_no || ""}:${yccdBrief}`)
+          : null;
+
+      if (explicitId) {
         statements.push(
           db
             .prepare(
@@ -153,14 +277,14 @@ export async function runCv7991ImportBatch(
             .bind(
               explicitId,
               examId,
-              String(raw.grade || "Lop 12").slice(0, 64),
+              grade,
               String(raw.exam_period || "Kiem tra khac").slice(0, 64),
-              String(raw.part_code || "PART_1_MCQ").slice(0, 32),
-              Number(raw.question_no) || 1,
+              partCode,
+              Number(raw.question_no ?? raw.rawIndex) || 1,
               raw.points !== undefined && raw.points !== null ? Number(raw.points) : null,
-              String(raw.strand || "So, Dai so va Giai tich").slice(0, 120),
-              String(raw.topic || "Ham so & Dao ham").slice(0, 120),
-              String(raw.cognitive_level || "Hieu").slice(0, 32),
+              strand,
+              topicStr,
+              cogLevel,
               raw.is_real_world ? 1 : 0,
               yccdBrief.slice(0, 2000),
               String(raw.pdf_url || "").slice(0, 600),
@@ -177,14 +301,14 @@ export async function runCv7991ImportBatch(
             )
             .bind(
               examId,
-              String(raw.grade || "Lop 12").slice(0, 64),
+              grade,
               String(raw.exam_period || "Kiem tra khac").slice(0, 64),
-              String(raw.part_code || "PART_1_MCQ").slice(0, 32),
-              Number(raw.question_no) || 1,
+              partCode,
+              Number(raw.question_no ?? raw.rawIndex) || 1,
               raw.points !== undefined && raw.points !== null ? Number(raw.points) : null,
-              String(raw.strand || "So, Dai so va Giai tich").slice(0, 120),
-              String(raw.topic || "Ham so & Dao ham").slice(0, 120),
-              String(raw.cognitive_level || "Hieu").slice(0, 32),
+              strand,
+              topicStr,
+              cogLevel,
               raw.is_real_world ? 1 : 0,
               yccdBrief.slice(0, 2000),
               String(raw.pdf_url || "").slice(0, 600),
@@ -198,7 +322,6 @@ export async function runCv7991ImportBatch(
 
   if (statements.length > 0) {
     await db.batch(statements);
-    // Keep FTS5 index synchronized if present
     if (payload.kind === "question_blueprint_items") {
       try {
         await db.prepare("INSERT INTO blueprints_fts(blueprints_fts) VALUES('rebuild')").run();
@@ -209,7 +332,12 @@ export async function runCv7991ImportBatch(
     await invalidateCv7991ExamCache(kv);
   }
 
-  return { imported: statements.length, kind: payload.kind };
+  return {
+    imported: statements.length,
+    skipped,
+    totalReceived: payload.items.length,
+    kind: payload.kind,
+  };
 }
 
 export async function listExamsMissingR2(
