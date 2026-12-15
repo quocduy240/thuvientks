@@ -156,6 +156,7 @@ export interface CanonicalQuestionRecord {
   explanation: string;
   structuredExplanation?: StructuredStepExplanation;
   mediaUrls: string[];
+  r2VideoKey?: string;
 
   year?: number;
   sourceLabel?: string;

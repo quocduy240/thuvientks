@@ -10,6 +10,11 @@ import {
   sanitizePromptText,
   wrapUntrustedBlock,
 } from "../../core/ai-security";
+import {
+  VISUAL_SOLVER_RESPONSE_SCHEMA,
+  validateAndNormalizeVisualSpec,
+  type VisualSolverPayload,
+} from "../../core/visual-solver-schema";
 import { enforceWorkerFeatureAccess } from "../middleware/corsAndAuth";
 import type { Env, WorkerHonoVariables } from "../types";
 import { buildRemixPrompt, SOCRATIC_TUTOR_SYSTEM_PROMPT } from "../utils/aiPrompts";
@@ -50,6 +55,7 @@ export function createAiGatewayRouter() {
       studentAttempt?: string;
       studentAnswer?: string;
       stream?: boolean;
+      includeVisual?: boolean;
     };
     const basePrompt = sanitizePromptText(body.prompt, 4000);
     const followUp = sanitizePromptText(body.followUpMessage, 1500);
@@ -57,8 +63,10 @@ export function createAiGatewayRouter() {
       return jsonResponse({ error: "Thiếu nội dung câu hỏi hoặc prompt Gia sư AI." }, 400, cors);
     }
 
+    const wantsVisual = Boolean(body.includeVisual) && !followUp;
     const wantsStream =
-      Boolean(body.stream) || (c.req.header("Accept") || "").includes("text/event-stream");
+      !wantsVisual &&
+      (Boolean(body.stream) || (c.req.header("Accept") || "").includes("text/event-stream"));
     const safeQuestionId = sanitizePromptText(body.question?.id, 120);
     const visScope = String(
       body.question?.visibilityScope || body.question?.visibility_scope || "federated_global",
@@ -70,29 +78,91 @@ export function createAiGatewayRouter() {
       Boolean(sanitizePromptText(body.studentAttempt || body.studentAnswer, 200)) ||
       /bài làm của|câu trả lời của (em|học sinh)|đáp án em chọn/i.test(basePrompt);
     const isPublicCacheable = Boolean(safeQuestionId) && !isPrivateScope && !hasStudentAttemptContext;
-    const tutorKvKey = `ai_tutor:${fnv1aHashHex(`${safeQuestionId}:${basePrompt}`)}`;
-    const dbCacheKey = await sha256Hex(`${safeQuestionId}::${basePrompt}`);
+    const tutorKvKey = `ai_tutor:${wantsVisual ? "vis:" : ""}${fnv1aHashHex(`${safeQuestionId}:${basePrompt}`)}`;
+    const dbCacheKey = await sha256Hex(`${wantsVisual ? "vis::" : ""}${safeQuestionId}::${basePrompt}`);
+
+    if (wantsVisual && isPublicCacheable && safeQuestionId) {
+      const visualSpecRow = await c.env.DB.prepare(
+        "SELECT visual_type, geometry_3d_json, function_2d_json, mermaid_code, mermaid_r2_key, steps_markdown FROM question_visual_specs WHERE question_id = ?",
+      )
+        .bind(safeQuestionId)
+        .first<{
+          visual_type: string;
+          geometry_3d_json: string | null;
+          function_2d_json: string | null;
+          mermaid_code: string | null;
+          mermaid_r2_key: string | null;
+          steps_markdown: string | null;
+        }>()
+        .catch(() => null);
+
+      if (visualSpecRow && visualSpecRow.steps_markdown) {
+        const cachedVisual = validateAndNormalizeVisualSpec({
+          visualType: visualSpecRow.visual_type,
+          geometry3D: safeJsonParse(visualSpecRow.geometry_3d_json, undefined),
+          function2D: safeJsonParse(visualSpecRow.function_2d_json, undefined),
+          mermaidCode: visualSpecRow.mermaid_code || "",
+          stepsMarkdown: visualSpecRow.steps_markdown,
+          mermaidImageUrl: visualSpecRow.mermaid_r2_key
+            ? `/api/files/${visualSpecRow.mermaid_r2_key}`
+            : undefined,
+        });
+        return jsonResponse(
+          {
+            reply: sanitizeAiMarkdownOutput(cachedVisual.stepsMarkdown),
+            cached: true,
+            visual: cachedVisual,
+          },
+          200,
+          cors,
+        );
+      }
+    }
 
     if (isPublicCacheable) {
       const kvCached = await c.env.KV.get(tutorKvKey);
       if (kvCached) {
-        c.executionCtx.waitUntil(
-          Promise.all([
-            c.env.DB.prepare(
-              "UPDATE ai_response_cache SET hit_count = hit_count + 1, estimated_tokens_saved = estimated_tokens_saved + 650, last_hit_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE cache_key = ?",
-            )
-              .bind(dbCacheKey)
-              .run(),
-            c.env.KV.delete("cache:snapshot"),
-          ]).catch(() => undefined),
-        );
-        return jsonResponse({ reply: sanitizeAiMarkdownOutput(kvCached), cached: true }, 200, cors);
+        if (wantsVisual) {
+          const parsedCached = safeJsonParse<{ reply?: string; visual?: VisualSolverPayload }>(
+            kvCached,
+            {},
+          );
+          if (parsedCached.reply && parsedCached.visual) {
+            return jsonResponse(
+              {
+                reply: sanitizeAiMarkdownOutput(parsedCached.reply),
+                cached: true,
+                visual: parsedCached.visual,
+              },
+              200,
+              cors,
+            );
+          }
+        } else {
+          c.executionCtx.waitUntil(
+            Promise.all([
+              c.env.DB.prepare(
+                "UPDATE ai_response_cache SET hit_count = hit_count + 1, estimated_tokens_saved = estimated_tokens_saved + 650, last_hit_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE cache_key = ?",
+              )
+                .bind(dbCacheKey)
+                .run(),
+              c.env.KV.delete("cache:snapshot"),
+            ]).catch(() => undefined),
+          );
+          return jsonResponse({ reply: sanitizeAiMarkdownOutput(kvCached), cached: true }, 200, cors);
+        }
       }
     }
 
     const contents: Array<{ role: "user" | "model"; parts: Array<{ text: string }> }> = [];
     if (basePrompt) {
-      contents.push({ role: "user", parts: [{ text: wrapUntrustedBlock("student_prompt", basePrompt, 4000) }] });
+      const visualPromptSuffix = wantsVisual
+        ? "\n\nYÊU CẦU ĐẶC BIỆT (LIVE VISUAL SOLVER): Trả về JSON đúng schema gồm: visualType ('3d_geometry' nếu bài toán hình không gian 3D, '2d_function' nếu khảo sát/đồ thị hàm số 2D, 'mermaid_diagram' nếu cần sơ đồ tư duy giải bài, hoặc 'none'), geometry3D (nếu 3D, tọa độ 3D y là trục đứng), function2D (nếu 2D, biểu thức JS hợp lệ như 'x^3 - 3*x + 1'), mermaidCode (sơ đồ tư duy 3-5 bước ngắn gọn bằng Mermaid graph TD), và stepsMarkdown (3 nấc Socratic giải thích rõ ràng)."
+        : "";
+      contents.push({
+        role: "user",
+        parts: [{ text: `${wrapUntrustedBlock("student_prompt", basePrompt, 4000)}${visualPromptSuffix}` }],
+      });
     }
     if (Array.isArray(body.conversationHistory)) {
       for (const turn of body.conversationHistory.slice(-10)) {
@@ -132,6 +202,86 @@ export function createAiGatewayRouter() {
     };
 
     try {
+      if (wantsVisual) {
+        const rawVisualJson = await callGeminiGenerateContent({
+          apiKey: c.env.GEMINI_API_KEY,
+          model: modelName,
+          prompt: basePrompt,
+          systemInstruction: `${SOCRATIC_TUTOR_SYSTEM_PROMPT}\nLuôn xuất JSON chuẩn schema VisualSolverPayload bằng tiếng Việt sư phạm, biểu thức hàm số viết rõ dạng x^3 - 3*x + 1.`,
+          contents,
+          responseMimeType: "application/json",
+          responseSchema: VISUAL_SOLVER_RESPONSE_SCHEMA,
+        });
+        const parsedRaw = sanitizeAiStructuredValue(safeJsonParse<Record<string, unknown>>(rawVisualJson, {}));
+        const normalizedVisual = validateAndNormalizeVisualSpec(parsedRaw);
+        let mermaidR2Key: string | null = null;
+
+        if (normalizedVisual.mermaidCode && c.env.MERMAID_SERVICE) {
+          try {
+            const rendered = await c.env.MERMAID_SERVICE.renderDiagram({
+              mermaidCode: normalizedVisual.mermaidCode,
+              format: "png",
+              theme: "neutral",
+            });
+            const renderedByteLength =
+              rendered?.bytes instanceof Uint8Array
+                ? rendered.bytes.byteLength
+                : rendered?.bytes instanceof ArrayBuffer
+                  ? rendered.bytes.byteLength
+                  : 0;
+            if (rendered && rendered.bytes && renderedByteLength > 0 && c.env.R2) {
+              mermaidR2Key = `diagrams/tutor/${(safeQuestionId || dbCacheKey.slice(0, 16)).replace(/[^a-zA-Z0-9_-]/g, "_")}.png`;
+              await c.env.R2.put(mermaidR2Key, rendered.bytes, {
+                httpMetadata: { contentType: rendered.contentType || "image/png" },
+              });
+              normalizedVisual.mermaidImageUrl = `/api/files/${mermaidR2Key}`;
+            }
+          } catch {
+            // Optional Mermaid worker binding fallback to client SVG diagram
+          }
+        }
+
+        const cleanSteps = sanitizeAiMarkdownOutput(normalizedVisual.stepsMarkdown);
+        normalizedVisual.stepsMarkdown = cleanSteps;
+
+        if (isPublicCacheable && safeQuestionId) {
+          c.executionCtx.waitUntil(
+            Promise.all([
+              c.env.KV.put(
+                tutorKvKey,
+                JSON.stringify({ reply: cleanSteps, visual: normalizedVisual }),
+                { expirationTtl: 604800 },
+              ),
+              c.env.DB.prepare(
+                "INSERT INTO question_visual_specs (question_id, visual_type, geometry_3d_json, function_2d_json, mermaid_code, mermaid_r2_key, steps_markdown, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) ON CONFLICT(question_id) DO UPDATE SET visual_type = excluded.visual_type, geometry_3d_json = excluded.geometry_3d_json, function_2d_json = excluded.function_2d_json, mermaid_code = excluded.mermaid_code, mermaid_r2_key = excluded.mermaid_r2_key, steps_markdown = excluded.steps_markdown, updated_at = excluded.updated_at",
+              )
+                .bind(
+                  safeQuestionId,
+                  normalizedVisual.visualType,
+                  normalizedVisual.geometry3D ? JSON.stringify(normalizedVisual.geometry3D) : null,
+                  normalizedVisual.function2D ? JSON.stringify(normalizedVisual.function2D) : null,
+                  normalizedVisual.mermaidCode || null,
+                  mermaidR2Key,
+                  cleanSteps,
+                )
+                .run(),
+              c.env.KV.delete("cache:snapshot"),
+            ]).catch(() => undefined),
+          );
+        }
+
+        return jsonResponse(
+          {
+            reply: cleanSteps,
+            cached: false,
+            model: modelName,
+            visual: normalizedVisual,
+          },
+          200,
+          cors,
+        );
+      }
+
       if (wantsStream) {
         return await callGeminiStreamResponse({
           apiKey: c.env.GEMINI_API_KEY,

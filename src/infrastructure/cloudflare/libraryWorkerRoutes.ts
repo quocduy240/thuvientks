@@ -32,6 +32,10 @@ import {
   slugifyVietnamese,
 } from "../../core/library-normalizer";
 import type { DifficultyLevel, QuestionKind } from "../../modules/vinatest/vinatest-types";
+import {
+  canAccessTenantScopedRecord,
+  resolveTenantIsolationScope,
+} from "../../worker/middleware/tenantResolver";
 
 export interface LibraryWorkerBindings {
   DB: {
@@ -224,10 +228,46 @@ function mapRowToCanonicalQuestion(row: Record<string, unknown>): CanonicalQuest
     originSource: (row.origin_source as CanonicalQuestionRecord["originSource"]) || "vinatest",
     version: Number(row.version || 1),
     usageCount: Number(row.usage_count || 0),
+    r2VideoKey: row.r2_video_key ? String(row.r2_video_key) : undefined,
     createdAt: String(row.created_at || new Date().toISOString()),
     updatedAt: String(row.updated_at || row.created_at || new Date().toISOString()),
     deletedAt: row.deleted_at ? String(row.deleted_at) : null,
   };
+}
+
+async function attachReadyVideoKeys(
+  db: LibraryWorkerBindings["DB"],
+  questions: CanonicalQuestionRecord[],
+): Promise<void> {
+  if (questions.length === 0) return;
+  const ids = Array.from(new Set(questions.map((q) => q.id).filter(Boolean)));
+  const videoMap = new Map<string, string>();
+  for (let i = 0; i < ids.length; i += 40) {
+    const chunk = ids.slice(i, i + 40);
+    if (chunk.length === 0) continue;
+    const placeholders = chunk.map(() => "?").join(",");
+    try {
+      const res = await db
+        .prepare(
+          `SELECT question_id, r2_video_key FROM microvideo_jobs WHERE status = 'ready' AND r2_video_key IS NOT NULL AND question_id IN (${placeholders})`,
+        )
+        .bind(...chunk)
+        .all<{ question_id: string; r2_video_key: string }>();
+      for (const r of res.results || []) {
+        if (r.question_id && r.r2_video_key) {
+          videoMap.set(r.question_id, r.r2_video_key);
+        }
+      }
+    } catch {
+      return;
+    }
+  }
+  if (videoMap.size > 0) {
+    for (const q of questions) {
+      const k = videoMap.get(q.id);
+      if (k) q.r2VideoKey = k;
+    }
+  }
 }
 
 function mapRowToCanonicalExam(
@@ -288,6 +328,7 @@ export async function handleWorkerLibraryRoutes(params: {
   cors: Record<string, string>;
   user: { uid: string; email: string; name: string } | null;
   isAdmin: boolean;
+  tenantId?: string;
   jsonResponse: (
     data: unknown,
     status: number,
@@ -301,12 +342,14 @@ export async function handleWorkerLibraryRoutes(params: {
 
   await ensureCanonicalLibrarySchema(env.DB);
   const viewerUid = user?.uid || "__anon__";
+  const currentTenantId = (params.tenantId || "tks-national").trim() || "tks-national";
+  const tenantScope = resolveTenantIsolationScope(currentTenantId);
   const isPublicCacheable = !isAdmin && !user;
   const cacheVer = isPublicCacheable ? await getLibraryCacheVersion(env.KV) : "priv";
 
   // 1. GET /api/cf/library/stats
   if (request.method === "GET" && pathname === "/api/cf/library/stats") {
-    const cacheKey = `cache:library:stats:v${cacheVer}`;
+    const cacheKey = `cache:library:stats:v${cacheVer}:${currentTenantId}`;
     if (isPublicCacheable) {
       const cached = await env.KV.get<LibraryStatsSummary>(cacheKey, "json");
       if (cached) {
@@ -315,9 +358,11 @@ export async function handleWorkerLibraryRoutes(params: {
     }
 
     const visFilter = isAdmin
-      ? "deleted_at IS NULL"
-      : "deleted_at IS NULL AND ((visibility_scope = 'federated_global' AND approval_status = 'approved') OR author_uid = ?)";
-    const bindArgs = isAdmin ? [] : [viewerUid];
+      ? `deleted_at IS NULL AND ${tenantScope.sqlFilter}`
+      : `deleted_at IS NULL AND ${tenantScope.sqlFilter} AND ((visibility_scope = 'federated_global' AND approval_status = 'approved') OR author_uid = ?)`;
+    const bindArgs: unknown[] = isAdmin
+      ? [...tenantScope.params]
+      : [...tenantScope.params, viewerUid];
 
     const [examsTot, qTot, linkTot, batchTot, byGrade, bySub, byFmt, byDiff, byStatus, batches] =
       await Promise.all([
@@ -400,7 +445,7 @@ export async function handleWorkerLibraryRoutes(params: {
     const limit = Math.min(100, Math.max(1, Number.parseInt(url.searchParams.get("limit") || "12", 10) || 12));
     const offset = (page - 1) * limit;
 
-    const examsCacheKey = `cache:library:exams:v${cacheVer}:${url.searchParams.toString()}`;
+    const examsCacheKey = `cache:library:exams:v${cacheVer}:${currentTenantId}:${url.searchParams.toString()}`;
     if (isPublicCacheable && !mineOnly) {
       const cached = await env.KV.get<Record<string, unknown>>(examsCacheKey, "json");
       if (cached) {
@@ -408,8 +453,8 @@ export async function handleWorkerLibraryRoutes(params: {
       }
     }
 
-    const baseWhere: string[] = ["deleted_at IS NULL"];
-    const baseBinds: unknown[] = [];
+    const baseWhere: string[] = ["deleted_at IS NULL", tenantScope.sqlFilter];
+    const baseBinds: unknown[] = [...tenantScope.params];
 
     if (mineOnly && user) {
       baseWhere.push("author_uid = ?");
@@ -530,7 +575,7 @@ export async function handleWorkerLibraryRoutes(params: {
   // 3. GET /api/cf/library/exams/:id
   if (request.method === "GET" && /^\/api\/cf\/library\/exams\/[^/]+$/.test(pathname)) {
     const examId = decodeURIComponent(pathname.slice("/api/cf/library/exams/".length));
-    const examDetailCacheKey = `cache:library:exam:v${cacheVer}:${examId}`;
+    const examDetailCacheKey = `cache:library:exam:v${cacheVer}:${currentTenantId}:${examId}`;
     if (isPublicCacheable) {
       const cached = await env.KV.get<Record<string, unknown>>(examDetailCacheKey, "json");
       if (cached) {
@@ -543,32 +588,35 @@ export async function handleWorkerLibraryRoutes(params: {
       .first<Record<string, unknown>>();
 
     if (!examRow) return jsonResponse({ error: "Không tìm thấy đề thi." }, 404, cors);
+    const tenantAllowed = canAccessTenantScopedRecord(examRow, currentTenantId);
     const canView =
-      isAdmin ||
-      (examRow.visibility_scope === "federated_global" && examRow.approval_status === "approved") ||
-      examRow.author_uid === viewerUid;
+      tenantAllowed &&
+      (isAdmin ||
+        (examRow.visibility_scope === "federated_global" && examRow.approval_status === "approved") ||
+        examRow.author_uid === viewerUid);
     if (!canView) return jsonResponse({ error: "Không có quyền truy cập đề thi này." }, 403, cors);
 
     const linkedRows = await env.DB.prepare(
       `SELECT q.* FROM questions q
        INNER JOIN exam_question_links l ON l.question_id = q.id
-       WHERE l.exam_id = ? AND q.deleted_at IS NULL
+       WHERE l.exam_id = ? AND q.deleted_at IS NULL AND ${tenantScope.sqlFilter}
        ORDER BY l.sort_order ASC`,
     )
-      .bind(examId)
+      .bind(examId, ...tenantScope.params)
       .all<Record<string, unknown>>();
 
     let questionRows = linkedRows.results || [];
     if (questionRows.length === 0) {
       const fallbackRows = await env.DB.prepare(
-        "SELECT * FROM questions WHERE exam_id = ? AND deleted_at IS NULL ORDER BY created_at ASC",
+        `SELECT * FROM questions WHERE exam_id = ? AND deleted_at IS NULL AND ${tenantScope.sqlFilter} ORDER BY created_at ASC`,
       )
-        .bind(examId)
+        .bind(examId, ...tenantScope.params)
         .all<Record<string, unknown>>();
       questionRows = fallbackRows.results || [];
     }
 
     const questions = questionRows.map(mapRowToCanonicalQuestion);
+    await attachReadyVideoKeys(env.DB, questions);
     const exam = mapRowToCanonicalExam(
       examRow,
       questions.map((q) => q.id),
@@ -593,7 +641,7 @@ export async function handleWorkerLibraryRoutes(params: {
     const limit = Math.min(100, Math.max(1, Number.parseInt(url.searchParams.get("limit") || "15", 10) || 15));
     const offset = (page - 1) * limit;
 
-    const qCacheKey = `cache:library:questions:v${cacheVer}:${url.searchParams.toString()}`;
+    const qCacheKey = `cache:library:questions:v${cacheVer}:${currentTenantId}:${url.searchParams.toString()}`;
     if (isPublicCacheable && !mineOnly) {
       const cached = await env.KV.get<Record<string, unknown>>(qCacheKey, "json");
       if (cached) {
@@ -601,8 +649,8 @@ export async function handleWorkerLibraryRoutes(params: {
       }
     }
 
-    const where: string[] = ["deleted_at IS NULL"];
-    const binds: unknown[] = [];
+    const where: string[] = ["deleted_at IS NULL", tenantScope.sqlFilter];
+    const binds: unknown[] = [...tenantScope.params];
 
     if (mineOnly && user) {
       where.push("author_uid = ?");
@@ -650,12 +698,14 @@ export async function handleWorkerLibraryRoutes(params: {
         .all<Record<string, unknown>>(),
     ]);
 
+    const mappedQuestions = (rows.results || []).map(mapRowToCanonicalQuestion);
+    await attachReadyVideoKeys(env.DB, mappedQuestions);
     const qPayload = {
       ok: true,
       total: countRow?.cnt || 0,
       page,
       limit,
-      questions: (rows.results || []).map(mapRowToCanonicalQuestion),
+      questions: mappedQuestions,
     };
     if (isPublicCacheable && !mineOnly) {
       ctx.waitUntil(env.KV.put(qCacheKey, JSON.stringify(qPayload), { expirationTtl: 120 }).catch(() => undefined));
@@ -668,8 +718,8 @@ export async function handleWorkerLibraryRoutes(params: {
     const subjectId = url.searchParams.get("subjectId") || "all";
     const grade = url.searchParams.get("grade") || "all";
 
-    const where: string[] = ["deleted_at IS NULL"];
-    const binds: unknown[] = [];
+    const where: string[] = ["deleted_at IS NULL", tenantScope.sqlFilter];
+    const binds: unknown[] = [...tenantScope.params];
     if (!isAdmin) {
       where.push("((visibility_scope = 'federated_global' AND approval_status = 'approved') OR author_uid = ?)");
       binds.push(viewerUid);
@@ -742,16 +792,18 @@ export async function handleWorkerLibraryRoutes(params: {
 
     const defaults: LegacyImportDefaults = {
       ...(body.defaults || {}),
-      tenantId: body.defaults?.tenantId || "tks-national",
+      tenantId: body.defaults?.tenantId || currentTenantId,
       authorUid: user?.uid || (isAdmin ? "admin" : "teacher"),
       authorName: body.defaults?.authorName || user?.name || "Giáo viên Khai Sáng",
       approvalStatus: isAdmin ? body.defaults?.approvalStatus || "approved" : "draft",
       visibilityScope:
         isAdmin
-          ? body.defaults?.visibilityScope || "federated_global"
+          ? body.defaults?.visibilityScope || (currentTenantId === "tks-national" ? "federated_global" : "tenant_only")
           : body.defaults?.visibilityScope === "private_draft"
             ? "private_draft"
-            : "federated_global",
+            : currentTenantId === "tks-national"
+              ? "federated_global"
+              : "tenant_only",
     };
 
     const preview = normalizeLegacyLibraryPayload(
@@ -1062,8 +1114,8 @@ export async function handleWorkerLibraryRoutes(params: {
       .bind(
         id,
         contentHash,
-        body.tenantId || "tks-national",
-        body.visibilityScope || "federated_global",
+        body.tenantId || currentTenantId,
+        body.visibilityScope || (currentTenantId === "tks-national" ? "federated_global" : "tenant_only"),
         approvalStatus,
         authorUid,
         authorName,
@@ -1212,8 +1264,8 @@ export async function handleWorkerLibraryRoutes(params: {
         id,
         slugifyVietnamese(title) || id,
         contentHash,
-        body.tenantId || "tks-national",
-        body.visibilityScope || "federated_global",
+        body.tenantId || currentTenantId,
+        body.visibilityScope || (currentTenantId === "tks-national" ? "federated_global" : "tenant_only"),
         isAdmin ? body.approvalStatus || "approved" : "draft",
         user?.uid || "admin",
         body.authorName || user?.name || "Giáo viên Khai Sáng",

@@ -1193,6 +1193,7 @@ export function toMultipleChoiceQuestion(q: CanonicalQuestionRecord): MultipleCh
     topic: q.taxonomy.topicTitle,
     questionCategory: q.taxonomy.microSkill,
     imageUrl: q.mediaUrls[0],
+    r2VideoKey: q.r2VideoKey,
     content: q.content,
     options: q.options,
     correctOptionId: q.correctOptionId,

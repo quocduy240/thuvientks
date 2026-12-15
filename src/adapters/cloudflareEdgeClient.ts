@@ -1429,3 +1429,94 @@ export async function fetchMatrixAnalyticsEdge(
     return null;
   }
 }
+
+export interface ZpdWeaknessEntry {
+  subjectCode: string;
+  topicCode: string;
+  cognitiveLevel: string;
+  masteryScore: number;
+  attemptsCount: number;
+  wrongCount: number;
+  lastAttemptedAt: string;
+}
+
+export async function recordZpdAttemptEdge(input: {
+  clientSessionId?: string;
+  attempts: Array<{
+    questionId?: string;
+    subjectCode?: string;
+    topicCode?: string;
+    cognitiveLevel?: string;
+    isCorrect: boolean;
+  }>;
+}): Promise<void> {
+  if (!input.attempts || input.attempts.length === 0) return;
+  try {
+    await fetch(apiUrl("/api/cf/zpd/record-attempt"), {
+      method: "POST",
+      credentials: "same-origin",
+      headers: await authHeaders(),
+      body: JSON.stringify(input),
+    });
+  } catch {
+    // Non-blocking telemetry
+  }
+}
+
+export async function fetchZpdWeaknessesEdge(
+  clientSessionId?: string,
+): Promise<{ targetMastery: number; weaknesses: ZpdWeaknessEntry[] } | null> {
+  try {
+    const q = clientSessionId ? `?clientSessionId=${encodeURIComponent(clientSessionId)}` : "";
+    const res = await fetch(apiUrl(`/api/cf/zpd/weaknesses${q}`), {
+      credentials: "same-origin",
+      headers: await authHeaders(false),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      targetMastery?: number;
+      weaknesses?: ZpdWeaknessEntry[];
+    };
+    return {
+      targetMastery: Number(data.targetMastery || 0.75),
+      weaknesses: Array.isArray(data.weaknesses) ? data.weaknesses : [],
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function generateZpd15mDrillEdge(input?: {
+  clientSessionId?: string;
+  weakTopics?: string[];
+  subjectCode?: string;
+}): Promise<{
+  title: string;
+  durationMinutes: number;
+  weakTopics: string[];
+  questions: import("../modules/vinatest/vinatest-types").MultipleChoiceQuestion[];
+}> {
+  const res = await fetch(apiUrl("/api/cf/zpd/generate-15m-drill"), {
+    method: "POST",
+    credentials: "same-origin",
+    headers: await authHeaders(),
+    body: JSON.stringify(input || {}),
+  });
+  const data = (await res.json().catch(() => ({}))) as {
+    title?: string;
+    durationMinutes?: number;
+    weakTopics?: string[];
+    questions?: import("../modules/vinatest/vinatest-types").MultipleChoiceQuestion[];
+    error?: string;
+  };
+  if (!res.ok) {
+    throw new Error(data.error || "Không thể khởi tạo đề chữa hổng 15 phút.");
+  }
+  return {
+    title: data.title || "Đề Chữa Hổng Kiến Thức 15 Phút (Vùng ZPD)",
+    durationMinutes: data.durationMinutes || 15,
+    weakTopics: Array.isArray(data.weakTopics) ? data.weakTopics : [],
+    questions: Array.isArray(data.questions) ? data.questions : [],
+  };
+}
+

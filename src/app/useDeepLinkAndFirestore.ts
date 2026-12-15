@@ -121,6 +121,19 @@ export function useDeepLinkAndAuth(setTheme: (next: ThemeMode) => void) {
     DEFAULT_FEATURE_ENTITLEMENTS,
   );
   const [showRegistrationModal, setShowRegistrationModal] = useState(false);
+  const [tenantTheme, setTenantTheme] = useState<{
+    tenantId: string;
+    brandName: string;
+    primaryColor: string;
+    logoUrl: string | null;
+    isCustomDomain: boolean;
+  }>({
+    tenantId: "tks-national",
+    brandName: "Toán Khai Sáng",
+    primaryColor: "#1d4ed8",
+    logoUrl: null,
+    isCustomDomain: false,
+  });
 
   const activeUid = firebaseUser?.uid || "guest-ks-student";
   const displayName =
@@ -174,6 +187,26 @@ export function useDeepLinkAndAuth(setTheme: (next: ThemeMode) => void) {
     void fetchFeatureEntitlementConfigEdge().then((edgeCfg) => {
       if (edgeCfg) setFeatureConfig(edgeCfg);
     });
+    void fetch("/api/cf/tenant-theme")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { tenant?: { tenantId?: string; brandName?: string; primaryColor?: string; logoUrl?: string | null; isCustomDomain?: boolean } } | null) => {
+        if (!data?.tenant) return;
+        const nextTheme = {
+          tenantId: data.tenant.tenantId || "tks-national",
+          brandName: data.tenant.brandName || "Toán Khai Sáng",
+          primaryColor: data.tenant.primaryColor || "#1d4ed8",
+          logoUrl: data.tenant.logoUrl || null,
+          isCustomDomain: Boolean(data.tenant.isCustomDomain),
+        };
+        setTenantTheme(nextTheme);
+        if (typeof document !== "undefined") {
+          document.documentElement.style.setProperty("--tks-primary", nextTheme.primaryColor);
+          if (nextTheme.isCustomDomain && nextTheme.brandName) {
+            document.title = `${nextTheme.brandName} · Nền tảng Khảo thí & Học liệu`;
+          }
+        }
+      })
+      .catch(() => undefined);
     const onHashChange = () => {
       setExamStudioRouteActive(isExamStudioHashRoute(window.location.hash));
     };
@@ -348,7 +381,7 @@ export function useDeepLinkAndAuth(setTheme: (next: ThemeMode) => void) {
     guestPersona, setGuestPersona,
     canonicalQuestions, teacherClassrooms, enrolledClassRefs,
     submissions, vaultItems, helpTickets, communityHelpers,
-    featureConfig, showRegistrationModal, setShowRegistrationModal,
+    featureConfig, showRegistrationModal, setShowRegistrationModal, tenantTheme,
     seedLibrary, userDb, setUserDb,
   };
 }

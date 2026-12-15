@@ -140,7 +140,7 @@ export function useAppHandlers({
         history: Array<{ role: "user" | "assistant"; text: string }>;
       },
       onChunk?: (partialText: string) => void,
-    ): Promise<string> => {
+    ) => {
       const res = await geminiEdgeAiGateway.askSocraticHint({
         prompt,
         question: {
@@ -154,9 +154,10 @@ export function useAppHandlers({
         },
         followUpMessage: followUp?.message,
         conversationHistory: followUp?.history,
+        includeVisual: !followUp?.message,
         onChunk,
       });
-      return res.reply;
+      return { reply: res.reply, visual: res.visual };
     },
     [],
   );

@@ -62,11 +62,57 @@ export interface Fetcher {
   fetch(input: Request | string, init?: RequestInit): Promise<Response>;
 }
 
+export interface MermaidServiceBinding {
+  renderDiagram(input: {
+    mermaidCode: string;
+    format: "png" | "svg";
+    theme?: string;
+  }): Promise<{ bytes: ArrayBuffer | Uint8Array; contentType?: string }>;
+}
+
+export interface VectorizeIndexBinding {
+  query(
+    vector: number[],
+    options?: {
+      topK?: number;
+      filter?: Record<string, unknown>;
+      returnMetadata?: boolean | "all" | "indexed";
+    },
+  ): Promise<{ matches: Array<{ id: string; score: number; metadata?: Record<string, unknown> }> }>;
+}
+
+export interface DurableObjectStubBinding {
+  fetch(input: Request | string, init?: RequestInit): Promise<Response>;
+}
+
+export interface DurableObjectNamespaceBinding {
+  idFromName(name: string): unknown;
+  get(id: unknown): DurableObjectStubBinding;
+}
+
+export interface QueueProducerBinding {
+  send(body: unknown, options?: unknown): Promise<void>;
+}
+
+export interface TenantThemeContext {
+  tenantId: string;
+  hostname: string;
+  brandName: string;
+  primaryColor: string;
+  logoUrl: string | null;
+  isCustomDomain: boolean;
+}
+
 export interface Env {
   DB: D1Database;
   KV: KVNamespace;
   R2: R2Bucket;
   ASSETS?: Fetcher;
+  MERMAID_SERVICE?: MermaidServiceBinding;
+  QUESTION_INDEX?: VectorizeIndexBinding;
+  ARENA_ROOM?: DurableObjectNamespaceBinding;
+  VIDEO_RENDER_QUEUE?: QueueProducerBinding;
+  TENANT_HOST_MAP?: KVNamespace;
   ADMIN_TOKEN?: string;
   GEMINI_API_KEY?: string;
   PAYMENT_WEBHOOK_SECRET?: string;
@@ -94,4 +140,6 @@ export interface AuthContext {
 export interface WorkerHonoVariables {
   cors: Record<string, string>;
   authCtx: AuthContext;
+  tenant: TenantThemeContext;
 }
+

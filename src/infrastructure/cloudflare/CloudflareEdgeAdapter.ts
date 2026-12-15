@@ -86,7 +86,8 @@ export const geminiEdgeAiGateway: IAiTutorGateway = {
         question: params.question,
         followUpMessage: params.followUpMessage,
         conversationHistory: params.conversationHistory,
-        stream: Boolean(params.onChunk),
+        includeVisual: Boolean(params.includeVisual),
+        stream: Boolean(params.onChunk) && !params.includeVisual,
       }),
     });
 
@@ -147,6 +148,7 @@ export const geminiEdgeAiGateway: IAiTutorGateway = {
       reply?: string;
       cached?: boolean;
       model?: string;
+      visual?: import("../../core/visual-solver-schema").VisualSolverPayload;
       error?: string;
     };
     if (!response.ok || !payload.reply) {
@@ -156,6 +158,7 @@ export const geminiEdgeAiGateway: IAiTutorGateway = {
       reply: payload.reply,
       cached: payload.cached,
       model: payload.model,
+      visual: payload.visual,
     };
   },
 };

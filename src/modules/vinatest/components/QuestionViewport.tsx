@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   BookmarkPlus,
   Bot,
@@ -6,6 +6,7 @@ import {
   HandHelping,
   ShieldAlert,
   Sparkles,
+  Video,
 } from "lucide-react";
 import type { AiQuestionSolutionRecord } from "../../../adapters/cloudflareEdgeClient";
 import { MathRenderer, QuestionImage } from "../MathRenderer";
@@ -80,6 +81,7 @@ export const QuestionViewport: React.FC<QuestionViewportProps> = ({
   onRequestPeerHelp,
 }) => {
   const fmt = q.format || "mcq";
+  const [showVideo, setShowVideo] = useState(false);
   const showExplanationNow =
     isSubmitted || (executionMode === "chill_step" && isChecked);
 
@@ -243,7 +245,35 @@ export const QuestionViewport: React.FC<QuestionViewportProps> = ({
             {isChecked ? "Ẩn lời giải câu này" : "Check đáp án & Xem giải thích 4 bước"}
           </button>
         )}
+        {q.r2VideoKey && (
+          <button
+            type="button"
+            onClick={() => setShowVideo((v) => !v)}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-1.5 text-xs font-extrabold text-rose-800 dark:text-rose-200 hover:bg-rose-100 cursor-pointer"
+          >
+            <Video className="h-3.5 w-3.5" />
+            <span>{showVideo ? "Ẩn Video Giải Nhanh 60s" : "Xem Video Giải Nhanh 60s"}</span>
+          </button>
+        )}
       </div>
+
+      {showVideo && q.r2VideoKey && (
+        <div className="rounded-xl border border-rose-200 dark:border-rose-800 bg-slate-950 p-2 space-y-1.5">
+          <div className="flex items-center justify-between px-1 text-[11px] font-bold text-rose-200">
+            <span>Video Giải Nhanh 60s (Cloudflare R2 Edge)</span>
+            <span className="font-mono text-[10px] text-slate-400">
+              {q.r2VideoKey.replace(/^\/+/, "")}
+            </span>
+          </div>
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            src={`/api/files/${q.r2VideoKey.replace(/^\/+/, "")}`}
+            className="w-full max-h-[340px] rounded-lg bg-black"
+          />
+        </div>
+      )}
 
       {solveNowError && (
         <div className="text-xs font-semibold text-red-700 dark:text-red-400">{solveNowError}</div>

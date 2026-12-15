@@ -34,6 +34,8 @@ import type {
   PersonalVaultItemDoc,
   UserProfileDoc,
 } from "../modules/vinatest/vinatest-types";
+import type { MultipleChoiceQuestion } from "../modules/vinatest/vinatest-types";
+import { ZpdWeaknessRadarCard } from "../modules/ecosystem/ZpdWeaknessRadarCard";
 
 export interface PersonalizedProgressDashboardProps {
   uid: string | null;
@@ -49,6 +51,7 @@ export interface PersonalizedProgressDashboardProps {
   canonicalQuestions: CanonicalQuestionDoc[];
   teacherClassrooms: ClassroomDoc[];
   onLaunchPractice5: () => void;
+  onStartZpd15mDrill?: (title: string, questions: MultipleChoiceQuestion[]) => void;
   onNavigateTab: (
     tab: "arena" | "studio" | "classrooms" | "vault_help" | "eureka_lms" | "vnedu_parent" | "admin",
   ) => void;
@@ -76,6 +79,7 @@ export const PersonalizedProgressDashboard: React.FC<PersonalizedProgressDashboa
   canonicalQuestions,
   teacherClassrooms,
   onLaunchPractice5,
+  onStartZpd15mDrill,
   onNavigateTab,
   onOpenRegistration,
 }) => {
@@ -674,6 +678,10 @@ export const PersonalizedProgressDashboard: React.FC<PersonalizedProgressDashboa
           </div>
         </div>
       </div>
+
+      {!isTeacherView && (
+        <ZpdWeaknessRadarCard uid={uid} onStart15mDrill={onStartZpd15mDrill} />
+      )}
     </section>
   );
 };

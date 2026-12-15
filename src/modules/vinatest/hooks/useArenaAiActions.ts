@@ -5,6 +5,7 @@ import {
   type AiQuestionSolutionRecord,
 } from "../../../adapters/cloudflareEdgeClient";
 import type { FeatureAccessEvaluation, FeatureKey } from "../../../core/feature-entitlements";
+import type { VisualSolverPayload } from "../../../core/visual-solver-schema";
 import { buildSocraticRagTutorPrompt } from "../vinatest-importer";
 import type {
   ExamAttemptRecord,
@@ -25,7 +26,7 @@ interface UseArenaAiActionsOptions {
       history: Array<{ role: "user" | "assistant"; text: string }>;
     },
     onChunk?: (partialText: string) => void,
-  ) => Promise<string>;
+  ) => Promise<string | { reply: string; visual?: VisualSolverPayload }>;
   getStudentAnswerText: (q: MultipleChoiceQuestion) => string | undefined;
   setHistory: React.Dispatch<React.SetStateAction<ExamAttemptRecord[]>>;
 }
@@ -170,7 +171,7 @@ export function useArenaAiActions({
       setAiLoadingIds((prev) => ({ ...prev, [q.id]: true }));
       let hasStreamedBubble = false;
       try {
-        const reply = await onAskAiTutor(
+        const result = await onAskAiTutor(
           ragPrompt,
           q,
           followUpMsg ? { message: followUpMsg, history: prevHistory } : undefined,
@@ -191,6 +192,8 @@ export function useArenaAiActions({
             });
           },
         );
+        const reply = typeof result === "string" ? result : result.reply;
+        const visual = typeof result === "string" ? undefined : result.visual;
         setAiChats((prev) => {
           const list = [...(prev[q.id] || [])];
           if (
@@ -198,9 +201,9 @@ export function useArenaAiActions({
             list.length > 0 &&
             list[list.length - 1].role === "assistant"
           ) {
-            list[list.length - 1] = { role: "assistant", text: reply };
+            list[list.length - 1] = { role: "assistant", text: reply, visual };
           } else {
-            list.push({ role: "assistant", text: reply });
+            list.push({ role: "assistant", text: reply, visual });
           }
           return { ...prev, [q.id]: list };
         });

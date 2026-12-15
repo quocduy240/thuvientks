@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   fetchAiQuestionSolutionEdge,
+  recordZpdAttemptEdge,
   trackLibraryAttemptEdge,
   type AiQuestionSolutionRecord,
 } from "../../../adapters/cloudflareEdgeClient";
 import type { FeatureAccessEvaluation, FeatureKey } from "../../../core/feature-entitlements";
+import type { VisualSolverPayload } from "../../../core/visual-solver-schema";
 import {
   idbDelete,
   idbPut,
@@ -57,7 +59,7 @@ export interface UseExamSessionProps {
       history: Array<{ role: "user" | "assistant"; text: string }>;
     },
     onChunk?: (partialText: string) => void,
-  ) => Promise<string>;
+  ) => Promise<string | { reply: string; visual?: VisualSolverPayload }>;
   externalCustomExam?: {
     title: string;
     questions: MultipleChoiceQuestion[];
@@ -258,6 +260,7 @@ export function useExamSession(props: UseExamSessionProps) {
     title: string,
     mode: "topic" | "mock_exam" | "pvp_battle" = "mock_exam",
     execMode: PracticeExecutionMode = "chill_step",
+    customSeconds?: number,
   ) {
     setActiveQuestions(qs);
     setFocusedQuestionIdx(0);
@@ -272,7 +275,15 @@ export function useExamSession(props: UseExamSessionProps) {
     setExecutionMode(execMode);
     setSelectedMode(mode);
     setSessionTitle(title);
-    setRemainingSeconds(execMode === "serious_timed" ? 5400 : execMode === "pvp_5q" ? 300 : 0);
+    setRemainingSeconds(
+      typeof customSeconds === "number" && customSeconds > 0
+        ? customSeconds
+        : execMode === "serious_timed"
+          ? 5400
+          : execMode === "pvp_5q"
+            ? 300
+            : 0,
+    );
   }
 
   const matrixImport = useArenaMatrixImport({
@@ -378,6 +389,19 @@ export function useExamSession(props: UseExamSessionProps) {
 
     const activeQIds = activeQuestions.map((q) => q.id).filter(Boolean);
     void trackLibraryAttemptEdge({ questionIds: activeQIds });
+    void recordZpdAttemptEdge({
+      clientSessionId: currentUser?.uid,
+      attempts: snapshot.questionsSummary.map((qSum) => {
+        const srcQ = activeQuestions[qSum.index - 1];
+        return {
+          questionId: srcQ?.id,
+          subjectCode: srcQ?.subjectId || currentSubject.id,
+          topicCode: qSum.topic || srcQ?.topic || srcQ?.chapter || "Tổng hợp",
+          cognitiveLevel: srcQ?.difficulty || "thong_hieu",
+          isCorrect: qSum.teacherPoints > 0,
+        };
+      }),
+    });
     Promise.all(activeQIds.slice(0, 12).map(async (qid) => { const sol = await fetchAiQuestionSolutionEdge(qid); return sol ? ([qid, sol] as const) : null; }))
       .then((entries) => {
         const nextMap: Record<string, AiQuestionSolutionRecord> = {};
@@ -423,7 +447,7 @@ export function useExamSession(props: UseExamSessionProps) {
     streakNotice, setStreakNotice, sessionNotice, setSessionNotice,
     inExamView, referralCode, displayName, daysUntilExam,
     currentTrack, trackSubjects, currentSubject, microSkillStats, avgMyScore,
-    activateStreakFreeze, startSession, submitSession, handleReportQuestionError,
+    activateStreakFreeze, launchQuestionsSession, startSession, submitSession, handleReportQuestionError,
     isQuestionAnswered, scrollToQuestion,
     ...matrixImport,
     ...aiActions,

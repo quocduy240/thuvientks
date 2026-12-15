@@ -5,7 +5,7 @@
 import { Hono } from "hono";
 import { sanitizePromptText } from "../../core/ai-security";
 import { isAdminAuthorized } from "../middleware/corsAndAuth";
-import type { Env, WorkerHonoVariables } from "../types";
+import type { D1PreparedStatement, Env, WorkerHonoVariables } from "../types";
 import {
   checkRateLimit,
   invalidateKvKeys,
@@ -34,22 +34,87 @@ export function createMemberAndVneduRouter() {
     if (!validSig && !authCtx.isAdminToken) {
       return jsonResponse({ error: "Chữ ký webhook thanh toán không hợp lệ." }, 403, cors);
     }
-    const payload = safeJsonParse<{ invoiceId?: string; transactionRef?: string; amountVnd?: number }>(rawBody, {});
-    if (!payload.invoiceId || !payload.transactionRef) {
-      return jsonResponse({ error: "Thiếu invoiceId hoặc transactionRef." }, 400, cors);
+    const payload = safeJsonParse<{
+      invoiceId?: string;
+      transactionRef?: string;
+      amountVnd?: number;
+      transferContent?: string;
+      description?: string;
+      memberUid?: string;
+      memberEmail?: string;
+    }>(rawBody, {});
+
+    const transactionRef = sanitizePromptText(payload.transactionRef, 120);
+    const invoiceId = sanitizePromptText(payload.invoiceId, 120);
+    const transferText = sanitizePromptText(payload.transferContent || payload.description, 300);
+
+    if (!transactionRef || (!invoiceId && !transferText && !payload.memberUid && !payload.memberEmail)) {
+      return jsonResponse({ error: "Thiếu transactionRef hoặc định danh hóa đơn / học viên." }, 400, cors);
     }
+
     const amountVnd = Number(payload.amountVnd || 0);
     const paidAt = new Date().toISOString();
-    await c.env.DB.batch([
+    const statements: D1PreparedStatement[] = [
       c.env.DB.prepare(
         "INSERT OR IGNORE INTO payment_webhook_logs (id, invoice_id, transaction_ref, amount_vnd, signature_verified, raw_payload) VALUES (?, ?, ?, ?, 1, ?)",
-      ).bind(`wh-${crypto.randomUUID().slice(0, 10)}`, payload.invoiceId, payload.transactionRef, amountVnd, rawBody),
-      c.env.DB.prepare(
-        "UPDATE tuition_invoices SET status = 'paid', payment_method = 'VietQR Napas 247', transaction_ref = ?, paid_at = ? WHERE id = ? AND total_amount_vnd <= ?",
-      ).bind(payload.transactionRef, paidAt, payload.invoiceId, amountVnd),
-    ]);
-    invalidateKvKeys(c.executionCtx, c.env.KV, ["cache:snapshot", `cache:invoice:${payload.invoiceId}`]);
-    return jsonResponse({ ok: true, settledAt: paidAt }, 200, cors);
+      ).bind(
+        `wh-${crypto.randomUUID().slice(0, 10)}`,
+        invoiceId || "AUTO-PRO-UNLOCK",
+        transactionRef,
+        amountVnd,
+        rawBody,
+      ),
+    ];
+
+    if (invoiceId) {
+      statements.push(
+        c.env.DB.prepare(
+          "UPDATE tuition_invoices SET status = 'paid', payment_method = 'VietQR Napas 247', transaction_ref = ?, paid_at = ? WHERE id = ? AND total_amount_vnd <= ?",
+        ).bind(transactionRef, paidAt, invoiceId, amountVnd),
+      );
+    }
+
+    const emailMatch = transferText.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/i);
+    const uidPrefixMatch = transferText.match(/TKS[-_ ]?PRO[-_ ]([A-Za-z0-9_-]{4,64})/i);
+    const targetEmail = sanitizePromptText(payload.memberEmail || (emailMatch ? emailMatch[0] : ""), 180).toLowerCase();
+    const targetUid = sanitizePromptText(payload.memberUid || (uidPrefixMatch ? uidPrefixMatch[1] : ""), 120);
+
+    let unlockedUid: string | null = null;
+    if (targetUid || targetEmail) {
+      const userRow = await c.env.DB.prepare(
+        "SELECT uid FROM users WHERE uid = ? OR LOWER(email) = ? LIMIT 1",
+      )
+        .bind(targetUid || "__none__", targetEmail || "__none__")
+        .first<{ uid: string }>()
+        .catch(() => null);
+
+      if (userRow?.uid) {
+        unlockedUid = userRow.uid;
+        statements.push(
+          c.env.DB.prepare(
+            "UPDATE users SET plan_tier = 'paid', access_status = 'approved', updated_at = ? WHERE uid = ?",
+          ).bind(paidAt, userRow.uid),
+        );
+      }
+    }
+
+    await c.env.DB.batch(statements);
+
+    const keysToInvalidate = ["cache:snapshot"];
+    if (invoiceId) keysToInvalidate.push(`cache:invoice:${invoiceId}`);
+    if (unlockedUid) keysToInvalidate.push(`user:${unlockedUid}`);
+    invalidateKvKeys(c.executionCtx, c.env.KV, keysToInvalidate);
+
+    return jsonResponse(
+      {
+        ok: true,
+        settledAt: paidAt,
+        unlockedUid,
+        planTier: unlockedUid ? "paid" : undefined,
+      },
+      200,
+      cors,
+    );
   });
 
   app.post("/api/cf/vnedu/qr-invite", async (c) => {

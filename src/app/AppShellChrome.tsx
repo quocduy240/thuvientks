@@ -30,6 +30,13 @@ interface AppShellChromeProps {
   inArenaExam: boolean;
   showHandbookModal: boolean;
   toastNotice: string | null;
+  tenantTheme?: {
+    tenantId: string;
+    brandName: string;
+    primaryColor: string;
+    logoUrl: string | null;
+    isCustomDomain: boolean;
+  };
   onDismissToast: () => void;
   onOpenHandbook: () => void;
   onOpenEdgeAdmin: () => void;
@@ -51,6 +58,7 @@ export const AppShellChrome: React.FC<AppShellChromeProps> = ({
   inArenaExam,
   showHandbookModal,
   toastNotice,
+  tenantTheme,
   onDismissToast,
   onOpenHandbook,
   onOpenEdgeAdmin,
@@ -65,15 +73,26 @@ export const AppShellChrome: React.FC<AppShellChromeProps> = ({
           onClick={() => onSetActiveTab("overview")}
           className="flex shrink-0 items-center gap-2 text-left cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-blue-600"
         >
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-blue-700 text-white">
-            <GraduationCap className="h-4.5 w-4.5" />
-          </div>
+          {tenantTheme?.logoUrl ? (
+            <img
+              src={tenantTheme.logoUrl}
+              alt={tenantTheme.brandName}
+              className="h-8 w-8 shrink-0 rounded-xl object-contain bg-white border border-slate-200"
+            />
+          ) : (
+            <div
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-blue-700 text-white"
+              style={tenantTheme?.isCustomDomain ? { backgroundColor: tenantTheme.primaryColor } : undefined}
+            >
+              <GraduationCap className="h-4.5 w-4.5" />
+            </div>
+          )}
           <div className="leading-tight whitespace-nowrap">
             <div className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
-              Toán Khai Sáng
+              {tenantTheme?.brandName || "Toán Khai Sáng"}
             </div>
             <div className="hidden sm:block text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-              thuvien.toankhaisang.app
+              {tenantTheme?.isCustomDomain ? tenantTheme.tenantId : "thuvien.toankhaisang.app"}
             </div>
           </div>
         </button>

@@ -1,5 +1,6 @@
 import React from "react";
 import { Bot, Send } from "lucide-react";
+import { VisualSolverStage } from "../../../components/VisualSolverStage";
 import { MathRenderer } from "../MathRenderer";
 import type { MultipleChoiceQuestion } from "../vinatest-types";
 import type { AiChatMessage } from "../types/arenaUiTypes";
@@ -30,11 +31,11 @@ export const AiTutorDrawer: React.FC<AiTutorDrawerProps> = ({
       <div className="flex items-center justify-between gap-2 font-extrabold text-indigo-950 dark:text-indigo-200">
         <span className="inline-flex items-center gap-1.5">
           <Bot className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-          <span>Gia sư AI Socratic (Gợi mở tư duy 3 nấc)</span>
+          <span>Gia sư AI Socratic &amp; Giải Trực Quan 3D/2D</span>
         </span>
         {isAiLoading && (
           <span className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
-            Đang truyền trực tiếp...
+            Đang dựng mô hình &amp; gợi mở...
           </span>
         )}
       </div>
@@ -52,6 +53,9 @@ export const AiTutorDrawer: React.FC<AiTutorDrawerProps> = ({
               {msg.role === "user" ? "Bạn:" : "Gia sư AI:"}
             </span>
             <MathRenderer text={msg.text} />
+            {msg.role === "assistant" && msg.visual && (
+              <VisualSolverStage visual={msg.visual} />
+            )}
           </div>
         ))}
         {isAiLoading &&

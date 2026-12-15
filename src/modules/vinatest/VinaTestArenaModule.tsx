@@ -1,13 +1,16 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { FeatureAccessEvaluation, FeatureKey } from "../../core/feature-entitlements";
+import type { VisualSolverPayload } from "../../core/visual-solver-schema";
 import { ToanKhaiSangCatalogBrowser } from "../toankhaisang/ToanKhaiSangCatalogBrowser";
+import { useArenaWebSocket } from "../toankhaisang/useArenaWebSocket";
 import { MultimediaWhiteboard } from "./MultimediaWhiteboard";
 import { ScientificCalculator } from "./ScientificCalculator";
 import { AnswerSheetSidebar } from "./components/AnswerSheetSidebar";
 import { ArenaAnalyticsTab } from "./components/ArenaAnalyticsTab";
 import { ArenaHistoryTab } from "./components/ArenaHistoryTab";
+import { ArenaLiveRoomBar } from "./components/ArenaLiveRoomBar";
 import { ArenaMatrixAndImportTab } from "./components/ArenaMatrixAndImportTab";
 import { ArenaTracksOverview } from "./components/ArenaTracksOverview";
 import { ArenaTopHeader } from "./components/ArenaTopHeader";
@@ -43,7 +46,7 @@ export interface ToanKhaiSangArenaProps {
       history: Array<{ role: "user" | "assistant"; text: string }>;
     },
     onChunk?: (partialText: string) => void,
-  ) => Promise<string>;
+  ) => Promise<string | { reply: string; visual?: VisualSolverPayload }>;
   /** Bộ đề tự luyện từ Thư viện riêng (Trụ cột 5) */
   externalCustomExam?: {
     title: string;
@@ -75,6 +78,35 @@ export default function ToanKhaiSangArenaModule(props: ToanKhaiSangArenaProps) {
   } = props;
 
   const s = useExamSession(props);
+
+  const [liveMatchId, setLiveMatchId] = useState<string>(() => {
+    if (typeof window === "undefined") return "tks-live-lobby";
+    const param = new URLSearchParams(window.location.search).get("match");
+    return param && /^[a-zA-Z0-9_-]{2,48}$/.test(param) ? param : "tks-live-lobby";
+  });
+  const isPvpLive = s.inExamView && (s.selectedMode === "pvp_battle" || s.activeNav === "pvp");
+  const arenaUid = props.currentUser?.uid || "guest";
+  const arenaWs = useArenaWebSocket({
+    enabled: isPvpLive,
+    matchId: liveMatchId,
+    uid: arenaUid,
+    displayName: s.displayName,
+  });
+
+  const sentArenaQuestionIdsRef = useRef<Set<string>>(new Set());
+  const sentArenaEndRef = useRef<boolean>(false);
+
+  useEffect(() => {
+    sentArenaQuestionIdsRef.current.clear();
+    sentArenaEndRef.current = false;
+  }, [s.activeQuestions, liveMatchId]);
+
+  useEffect(() => {
+    if (isPvpLive && s.isSubmitted && !sentArenaEndRef.current) {
+      sentArenaEndRef.current = true;
+      arenaWs.sendEndMatch();
+    }
+  }, [isPvpLive, s.isSubmitted, arenaWs]);
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 p-4 text-slate-900 dark:text-slate-100">
@@ -214,6 +246,19 @@ export default function ToanKhaiSangArenaModule(props: ToanKhaiSangArenaProps) {
             }}
           />
 
+          {isPvpLive && (
+            <ArenaLiveRoomBar
+              matchId={liveMatchId}
+              onChangeMatchId={setLiveMatchId}
+              connectionState={arenaWs.connectionState}
+              roomStatus={arenaWs.roomStatus}
+              leaderboard={arenaWs.leaderboard}
+              proctorAlerts={arenaWs.proctorAlerts}
+              localTabSwitches={arenaWs.localTabSwitches}
+              currentUid={arenaUid}
+            />
+          )}
+
           {s.showCalculator && (
             <ScientificCalculator onClose={() => s.setShowCalculator(false)} />
           )}
@@ -223,11 +268,15 @@ export default function ToanKhaiSangArenaModule(props: ToanKhaiSangArenaProps) {
 
           {s.isSubmitted && s.submissionReport && (
             <ExamResultSummary
+              uid={props.currentUser?.uid}
               submissionReport={s.submissionReport}
               practiceAiGrade={s.practiceAiGrade}
               activeQuestions={s.activeQuestions}
               aiSolutionMap={s.aiSolutionMap}
               onRetryAiGrading={(snap) => void s.runAiPracticeGrading(snap)}
+              onLaunch15mDrill={(title, qs) =>
+                s.launchQuestionsSession(qs, title, "mock_exam", "serious_timed", 900)
+              }
             />
           )}
 
@@ -261,9 +310,13 @@ export default function ToanKhaiSangArenaModule(props: ToanKhaiSangArenaProps) {
                     s.setFlaggedQuestionIds((prev) => ({ ...prev, [q.id]: !prev[q.id] }))
                   }
                   onReportError={() => s.handleReportQuestionError(q.id)}
-                  onSelectMcq={(optId) =>
-                    s.setUserAnswers((prev) => ({ ...prev, [q.id]: optId }))
-                  }
+                  onSelectMcq={(optId) => {
+                    s.setUserAnswers((prev) => ({ ...prev, [q.id]: optId }));
+                    if (isPvpLive && !sentArenaQuestionIdsRef.current.has(q.id)) {
+                      sentArenaQuestionIdsRef.current.add(q.id);
+                      arenaWs.sendAnswerSubmit(optId === q.correctOptionId, 10);
+                    }
+                  }}
                   onSelectTf={(stmtId, val) =>
                     s.setTfAnswers((prev) => ({
                       ...prev,

@@ -1,6 +1,7 @@
 import React, { Suspense } from "react";
 import type { User as FirebaseUser } from "firebase/auth";
 import type { FeatureAccessEvaluation, FeatureKey } from "../core/feature-entitlements";
+import type { VisualSolverPayload } from "../core/visual-solver-schema";
 import type { LessonPlan5512 } from "../domain/ports";
 import type {
   CanonicalQuestionDoc,
@@ -63,7 +64,7 @@ interface AppTabWorkspaceProps {
     question: MultipleChoiceQuestion,
     followUp?: { message: string; history: Array<{ role: "user" | "assistant"; text: string }> },
     onChunk?: (partialText: string) => void,
-  ) => Promise<string>;
+  ) => Promise<string | { reply: string; visual?: VisualSolverPayload }>;
   onSaveQuestionToVault: (q: MultipleChoiceQuestion) => Promise<void>;
   onRequestPeerHelp: (q: MultipleChoiceQuestion) => Promise<void>;
   onExamStateChange: (inExam: boolean) => void;

@@ -317,6 +317,7 @@ export default function App() {
       inArenaExam={inArenaExam}
       showHandbookModal={showHandbookModal}
       toastNotice={toastNotice}
+      tenantTheme={state.tenantTheme}
       onDismissToast={() => setToastNotice(null)}
       onOpenHandbook={() => setShowHandbookModal(true)}
       onOpenEdgeAdmin={() => setShowEdgeAdminModal(true)}
@@ -363,6 +364,10 @@ export default function App() {
               teacherQuickSearchRef={teacherQuickSearchRef}
               onLaunchPractice5={launchQuick5Questions}
               onLaunchDueSpacedRepetition={launchDueSpacedRepetition}
+              onStartZpd15mDrill={(title, questions) => {
+                setExternalCustomExam({ title, questions, nonce: Date.now() });
+                state.setActiveTab("arena");
+              }}
               onSetActiveTab={state.setActiveTab}
               onOpenRegistration={() => state.setShowRegistrationModal(true)}
               onOpenStudioMode={(mode) => { setStudioInitialMode(mode); state.setActiveTab("studio"); }}

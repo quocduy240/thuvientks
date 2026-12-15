@@ -45,4 +45,10 @@
   "triggers": {
     "crons": ["*/15 * * * *"]
   }
+  // Optional Cloudflare Breakthrough Bindings (uncomment as resources are provisioned):
+  // "durable_objects": { "bindings": [{ "name": "ARENA_ROOM", "class_name": "ArenaRoomDurableObject" }] },
+  // "migrations": [{ "tag": "v1_arena_room", "new_sqlite_classes": ["ArenaRoomDurableObject"] }],
+  // "queues": { "producers": [{ "queue": "tks-microvideo-render", "binding": "VIDEO_RENDER_QUEUE" }] },
+  // "vectorize": [{ "binding": "QUESTION_INDEX", "index_name": "tks-question-embeddings" }],
+  // "services": [{ "binding": "MERMAID_SERVICE", "service": "tks-mermaid-renderer" }]
 }

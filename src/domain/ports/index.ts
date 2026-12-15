@@ -10,6 +10,7 @@ import type {
   LiveSessionProvider,
   QrInviteTokenPayload,
 } from "../../core/edu-types";
+import type { VisualSolverPayload } from "../../core/visual-solver-schema";
 
 export interface GoogleClassroomCourse {
   id: string;
@@ -196,8 +197,9 @@ export interface IAiTutorGateway {
     };
     followUpMessage?: string;
     conversationHistory?: Array<{ role: "user" | "assistant"; text: string }>;
+    includeVisual?: boolean;
     onChunk?: (partialText: string) => void;
-  }): Promise<{ reply: string; cached?: boolean; model?: string }>;
+  }): Promise<{ reply: string; cached?: boolean; model?: string; visual?: VisualSolverPayload }>;
 }
 
 export interface LessonPlanActivityStage {

@@ -1,3 +1,4 @@
+import type { VisualSolverPayload } from "../../../core/visual-solver-schema";
 import type {
   MultipleChoiceQuestion,
   StreakDayRecord,
@@ -16,6 +17,7 @@ export type ArenaNavTab =
 export interface AiChatMessage {
   role: "user" | "assistant";
   text: string;
+  visual?: VisualSolverPayload;
 }
 
 export interface SubmissionDualGradeSnapshot {

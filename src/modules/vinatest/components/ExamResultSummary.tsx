@@ -9,6 +9,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { AiQuestionSolutionRecord } from "../../../adapters/cloudflareEdgeClient";
+import { ZpdWeaknessRadarCard } from "../../ecosystem/ZpdWeaknessRadarCard";
 import { MathRenderer } from "../MathRenderer";
 import type { MultipleChoiceQuestion, PracticeAiGradeResult } from "../vinatest-types";
 import {
@@ -17,20 +18,32 @@ import {
 } from "../types/arenaUiTypes";
 
 interface ExamResultSummaryProps {
+  uid?: string | null;
   submissionReport: SubmissionDualGradeSnapshot;
   practiceAiGrade: PracticeAiGradeResult;
   activeQuestions: MultipleChoiceQuestion[];
   aiSolutionMap: Record<string, AiQuestionSolutionRecord>;
   onRetryAiGrading: (snapshot: SubmissionDualGradeSnapshot) => void;
+  onLaunch15mDrill?: (title: string, questions: MultipleChoiceQuestion[]) => void;
 }
 
 export const ExamResultSummary: React.FC<ExamResultSummaryProps> = ({
+  uid,
   submissionReport,
   practiceAiGrade,
   activeQuestions,
   aiSolutionMap,
   onRetryAiGrading,
+  onLaunch15mDrill,
 }) => {
+  const localWeakTopics = Array.from(
+    new Set(
+      submissionReport.questionsSummary
+        .filter((s) => s.teacherPoints <= 0)
+        .map((s) => s.topic)
+        .filter(Boolean),
+    ),
+  );
   return (
     <section
       aria-live="polite"
@@ -283,6 +296,13 @@ export const ExamResultSummary: React.FC<ExamResultSummaryProps> = ({
           </div>
         </div>
       )}
+
+      <ZpdWeaknessRadarCard
+        uid={uid}
+        localWeakTopics={localWeakTopics}
+        localQuestionPool={activeQuestions}
+        onStart15mDrill={onLaunch15mDrill}
+      />
     </section>
   );
 };

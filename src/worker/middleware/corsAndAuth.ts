@@ -208,6 +208,9 @@ export function requireMutationAuth(
 
   if (
     pathname === "/api/cf/webhooks/vietqr" ||
+    pathname === "/api/cf/webhooks/microvideo-ready" ||
+    pathname === "/api/cf/zpd/record-attempt" ||
+    pathname === "/api/cf/zpd/generate-15m-drill" ||
     pathname === "/api/auth/verify" ||
     pathname === "/api/auth/logout" ||
     pathname === "/api/cf/library/track-attempt" ||

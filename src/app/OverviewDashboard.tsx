@@ -17,6 +17,7 @@ import type {
   ClassroomDoc,
   EnrolledClassRefDoc,
   ExamSubmissionDoc,
+  MultipleChoiceQuestion,
   PeerHelpTicketDoc,
   PersistedUserDatabase,
   PersonaMode,
@@ -54,6 +55,7 @@ interface OverviewDashboardProps {
   teacherQuickSearchRef: React.RefObject<HTMLInputElement | null>;
   onLaunchPractice5: () => void;
   onLaunchDueSpacedRepetition: () => void;
+  onStartZpd15mDrill?: (title: string, questions: MultipleChoiceQuestion[]) => void;
   onSetActiveTab: (tab: MainTab) => void;
   onOpenRegistration: () => void;
   onOpenStudioMode: (mode: "exam_bank" | "lesson_5512" | "standard_library") => void;
@@ -90,6 +92,7 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
   teacherQuickSearchRef,
   onLaunchPractice5,
   onLaunchDueSpacedRepetition,
+  onStartZpd15mDrill,
   onSetActiveTab,
   onOpenRegistration,
   onOpenStudioMode,
@@ -401,6 +404,7 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
         canonicalQuestions={canonicalQuestions}
         teacherClassrooms={teacherClassrooms}
         onLaunchPractice5={onLaunchPractice5}
+        onStartZpd15mDrill={onStartZpd15mDrill}
         onNavigateTab={(tab) => onSetActiveTab(tab)}
         onOpenRegistration={onOpenRegistration}
       />

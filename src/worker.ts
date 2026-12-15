@@ -24,13 +24,21 @@ import {
   isAdminAuthorized,
   requireMutationAuth,
 } from "./worker/middleware/corsAndAuth";
+import {
+  createTenantThemeRouter,
+  resolveTenantFromRequest,
+} from "./worker/middleware/tenantResolver";
 import { createAiGatewayRouter } from "./worker/routes/aiGateway";
 import { createHealthAndAssetsRouter } from "./worker/routes/healthAndAssets";
 import { createMemberAndVneduRouter } from "./worker/routes/memberAndVnedu";
+import { createMicroVideoJobsRouter } from "./worker/routes/microVideoJobs";
 import { createUploadAndR2Router } from "./worker/routes/uploadAndR2";
 import { createWorkspaceAndShareRouter } from "./worker/routes/workspaceAndShare";
+import { createZpdRadarRouter } from "./worker/routes/zpdRadar";
 import type { Env, ExecutionContext, WorkerHonoVariables } from "./worker/types";
 import { invalidateKvKeys, jsonResponse } from "./worker/utils/edgeUtils";
+
+export { ArenaRoomDurableObject } from "./worker/durable-objects/ArenaRoomDurableObject";
 
 export type {
   AuthContext,
@@ -57,7 +65,11 @@ function isPublicReadWithoutAuthCtx(method: string, pathname: string): boolean {
     pathname === "/api/cf/snapshot" ||
     pathname === "/api/cf/live-sessions" ||
     /^\/api\/cf\/share\/[^/]+$/.test(pathname) ||
-    pathname === "/api/cf/feature-config"
+    pathname === "/api/cf/feature-config" ||
+    pathname === "/api/cf/tenant-theme" ||
+    pathname === "/api/cf/zpd/weaknesses" ||
+    pathname === "/api/cf/zpd/remedial-questions" ||
+    /^\/api\/cf\/arena\/[^/]+\/ws$/.test(pathname)
   );
 }
 
@@ -93,6 +105,8 @@ const apiApp = new Hono<{ Bindings: Env; Variables: WorkerHonoVariables }>();
 apiApp.use("/api/*", async (c, next) => {
   const cors = buildCorsHeaders(c.req.raw, c.env);
   c.set("cors", cors);
+  const tenant = await resolveTenantFromRequest(c.req.raw, c.env);
+  c.set("tenant", tenant);
   const pathname = new URL(c.req.raw.url).pathname;
 
   if (!isPublicReadWithoutAuthCtx(c.req.method, pathname)) {
@@ -106,10 +120,34 @@ apiApp.use("/api/*", async (c, next) => {
 });
 
 apiApp.route("/", createHealthAndAssetsRouter());
+apiApp.route("/", createTenantThemeRouter());
 apiApp.route("/", createUploadAndR2Router());
 apiApp.route("/", createMemberAndVneduRouter());
 apiApp.route("/", createWorkspaceAndShareRouter());
 apiApp.route("/", createAiGatewayRouter());
+apiApp.route("/", createZpdRadarRouter());
+apiApp.route("/", createMicroVideoJobsRouter());
+
+apiApp.get("/api/cf/arena/:matchId/ws", async (c) => {
+  const cors = c.get("cors");
+  if (!c.env.ARENA_ROOM) {
+    return jsonResponse(
+      { error: "Phòng thi Live WebSocket chưa kích hoạt binding ARENA_ROOM Durable Object." },
+      503,
+      cors,
+    );
+  }
+  const matchId = c.req.param("matchId");
+  const tenant = c.get("tenant");
+  const scopedKey = `${tenant?.tenantId || "tks-national"}:${matchId}`;
+  const id = c.env.ARENA_ROOM.idFromName(scopedKey);
+  const stub = c.env.ARENA_ROOM.get(id);
+  const upstreamUrl = new URL(c.req.raw.url);
+  if (tenant?.tenantId && !upstreamUrl.searchParams.has("tenantId")) {
+    upstreamUrl.searchParams.set("tenantId", tenant.tenantId);
+  }
+  return stub.fetch(new Request(upstreamUrl.toString(), c.req.raw));
+});
 
 apiApp.all("/api/*", async (c) => {
   const cors = c.get("cors");
@@ -168,6 +206,7 @@ apiApp.all("/api/*", async (c) => {
 
   if (pathname.startsWith("/api/cf/library")) {
     const adminOk = await isAdminAuthorized(c.env, authCtx);
+    const tenant = c.get("tenant");
     const libResp = await handleWorkerLibraryRoutes({
       request: c.req.raw,
       pathname,
@@ -177,6 +216,7 @@ apiApp.all("/api/*", async (c) => {
       cors,
       user: user ? { uid: user.uid, email: user.email, name: user.name } : null,
       isAdmin: adminOk,
+      tenantId: tenant?.tenantId || "tks-national",
       jsonResponse,
       invalidateKvKeys: (execCtx, kv, keys) =>
         invalidateKvKeys(execCtx as ExecutionContext, kv as unknown as Env["KV"], keys),

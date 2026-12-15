@@ -134,6 +134,7 @@ export interface MultipleChoiceQuestion {
   topic?: string;                       // Tên bài học chuẩn
   questionCategory?: string;            // Dạng toán vi mô (Micro-skill) phục vụ phân tích chuyên sâu
   imageUrl?: string;                    // Ảnh đồ thị / hình vẽ minh họa
+  r2VideoKey?: string;                  // Video giải nhanh 60s lưu trên R2
   content: string;                      // Hỗ trợ LaTeX $...$
   options?: QuestionOption[];           // Cho format === 'mcq'
   correctOptionId?: "A" | "B" | "C" | "D";
