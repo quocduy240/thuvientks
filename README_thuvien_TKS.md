@@ -73,7 +73,6 @@
 ├── scripts/
 │   └── cloudflare-migrate.mjs        # Script sinh `cloudflare/d1/generated-seed.sql` & manifest media từ JSON seed
 ├── cloudflare/d1/
-│   ├── schema.sql                    # Bản sao đồng bộ schema D1
 │   ├── generated-seed.sql            # Dữ liệu SQL đã chuẩn hóa để nạp D1
 │   └── media-mirror-manifest.json    # Danh sách URL media cần mirror sang R2
 └── src/

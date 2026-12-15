@@ -10,6 +10,33 @@ export function isUnresolvedRscPointer(text?: string): boolean {
   return RSC_POINTER_FULL_RE.test(text.trim());
 }
 
+function stripUnsafeRawHtml(raw: string): string {
+  return raw
+    .replace(/<\s*(script|iframe|object|embed|style|svg|img|link|meta|base|form)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+    .replace(/<\/?[a-zA-Z!/?][^>]*>/g, "")
+    .replace(/\son[a-z]+\s*=\s*(['"]).*?\1/gi, "")
+    .replace(/\son[a-z]+\s*=\s*[^\s>]+/gi, "")
+    .replace(/\b(javascript|vbscript)\s*:/gi, "");
+}
+
+function escapeHtmlFallback(raw: string): string {
+  return raw
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function sanitizeKatexOutput(html: string): string {
+  return html
+    .replace(/<\s*(script|iframe|object|embed|style|link|meta|base|form)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+    .replace(/<\s*(script|iframe|object|embed|style|link|meta|base|form)[^>]*\/?>/gi, "")
+    .replace(/\son[a-z]+\s*=\s*(['"]).*?\1/gi, "")
+    .replace(/\son[a-z]+\s*=\s*[^\s>]+/gi, "")
+    .replace(/\b(javascript|vbscript)\s*:/gi, "");
+}
+
 export function cleanMathAndRscText(raw?: string, fallbackText = ""): string {
   if (!raw) return fallbackText;
   const trimmed = raw.trim();
@@ -17,7 +44,7 @@ export function cleanMathAndRscText(raw?: string, fallbackText = ""): string {
     return fallbackText;
   }
 
-  let cleaned = raw
+  let cleaned = stripUnsafeRawHtml(raw)
     // Strip unresolved RSC inline hex tokens such as ": $75"
     .replace(RSC_POINTER_INLINE_RE, "")
     // Normalize double-braced LaTeX macros from AST extraction: \vec{{v_1}} -> \vec{v_1}
@@ -129,11 +156,22 @@ export const MathRenderer: React.FC<MathRendererProps> = ({
         }
 
         const isDisplay = seg.type === "display-math";
-        const html = katex.renderToString(seg.value, {
-          displayMode: isDisplay,
-          throwOnError: false,
-          strict: false,
-        });
+        const safeLatex = stripUnsafeRawHtml(seg.value).slice(0, 1500);
+        let html = "";
+        try {
+          html = sanitizeKatexOutput(
+            katex.renderToString(safeLatex, {
+              displayMode: isDisplay,
+              throwOnError: false,
+              strict: false,
+              trust: false,
+              maxExpand: 500,
+              maxSize: 50,
+            }),
+          );
+        } catch {
+          html = escapeHtmlFallback(safeLatex);
+        }
 
         if (isDisplay) {
           return (

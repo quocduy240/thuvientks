@@ -75,6 +75,7 @@ export const DEFAULT_AI_SOLVER_CONFIG: AiSolverConfig = {
 
 const AI_SOLVER_CONFIG_KV_KEY = "kv:ai_solver:config_v1";
 const AI_SOLVER_COOLDOWN_KV_KEY = "kv:ai_solver:cooldown";
+const AI_SOLVER_CRON_LOCK_KV_KEY = "cron:ai_solver:lock";
 
 function todayDateKey(): string {
   return new Date().toISOString().slice(0, 10);
@@ -483,104 +484,132 @@ export async function runAutonomousAiSolverBatch(
   const triggerSource = options?.triggerSource || "cron";
   const batchLimit = Math.max(
     1,
-    Math.min(20, Number(options?.maxItems) || cfg.batchSizePerRun || 5),
+    Math.min(5, Number(options?.maxItems) || cfg.batchSizePerRun || 5),
   );
 
-  const usedRaw = await env.KV.get<number>(aiQuotaKvKey(dateKey), "json").catch(() => null);
-  let quotaUsedToday = typeof usedRaw === "number" ? usedRaw : 0;
-
-  const cooldownUntil = await env.KV.get<string>(AI_SOLVER_COOLDOWN_KV_KEY, "json").catch(
-    () => null,
-  );
-
-  const recordRun = async (params: {
-    phase: string;
-    processed: number;
-    aligned: number;
-    mismatch: number;
-    status: string;
-    summary: string;
-    modelUsed: string;
-  }): Promise<AiSolverRunRecord> => {
+  const existingLock = env.KV
+    ? await env.KV.get(AI_SOLVER_CRON_LOCK_KV_KEY).catch(() => null)
+    : null;
+  if (existingLock) {
     const run: AiSolverRunRecord = {
       id: `aisrun-${crypto.randomUUID().slice(0, 12)}`,
       triggerSource,
-      runPhase: params.phase,
-      processedCount: params.processed,
-      alignedCount: params.aligned,
-      mismatchCount: params.mismatch,
-      quotaUsedToday,
+      runPhase: "locked",
+      processedCount: 0,
+      alignedCount: 0,
+      mismatchCount: 0,
+      quotaUsedToday: 0,
       quotaLimitToday: cfg.dailyFreeQuotaCap,
-      modelUsed: params.modelUsed,
-      status: params.status,
-      summary: params.summary,
+      modelUsed: cfg.primaryModel,
+      status: "skipped_locked",
+      summary: `Bỏ qua lượt chạy do khóa phân tán ${AI_SOLVER_CRON_LOCK_KV_KEY} đang hoạt động.`,
       createdAt: new Date().toISOString(),
     };
-    await env.DB.prepare(
-      `INSERT INTO ai_solver_runs (id, trigger_source, run_phase, processed_count, aligned_count, mismatch_count, quota_used_today, quota_limit_today, model_used, status, summary, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    )
-      .bind(
-        run.id,
-        run.triggerSource,
-        run.runPhase,
-        run.processedCount,
-        run.alignedCount,
-        run.mismatchCount,
-        run.quotaUsedToday,
-        run.quotaLimitToday,
-        run.modelUsed,
-        run.status,
-        run.summary,
-        run.createdAt,
+    return { ok: true, run, message: run.summary };
+  }
+
+  if (env.KV) {
+    await env.KV.put(AI_SOLVER_CRON_LOCK_KV_KEY, new Date().toISOString(), {
+      expirationTtl: 600,
+    }).catch(() => undefined);
+  }
+
+  try {
+    const usedRaw = await env.KV.get<number>(aiQuotaKvKey(dateKey), "json").catch(() => null);
+    let quotaUsedToday = typeof usedRaw === "number" ? usedRaw : 0;
+
+    const cooldownUntil = await env.KV.get<string>(AI_SOLVER_COOLDOWN_KV_KEY, "json").catch(
+      () => null,
+    );
+
+    const recordRun = async (params: {
+      phase: string;
+      processed: number;
+      aligned: number;
+      mismatch: number;
+      status: string;
+      summary: string;
+      modelUsed: string;
+    }): Promise<AiSolverRunRecord> => {
+      const run: AiSolverRunRecord = {
+        id: `aisrun-${crypto.randomUUID().slice(0, 12)}`,
+        triggerSource,
+        runPhase: params.phase,
+        processedCount: params.processed,
+        alignedCount: params.aligned,
+        mismatchCount: params.mismatch,
+        quotaUsedToday,
+        quotaLimitToday: cfg.dailyFreeQuotaCap,
+        modelUsed: params.modelUsed,
+        status: params.status,
+        summary: params.summary,
+        createdAt: new Date().toISOString(),
+      };
+      await env.DB.prepare(
+        `INSERT INTO ai_solver_runs (id, trigger_source, run_phase, processed_count, aligned_count, mismatch_count, quota_used_today, quota_limit_today, model_used, status, summary, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
-      .run()
-      .catch(() => undefined);
-    return run;
-  };
+        .bind(
+          run.id,
+          run.triggerSource,
+          run.runPhase,
+          run.processedCount,
+          run.alignedCount,
+          run.mismatchCount,
+          run.quotaUsedToday,
+          run.quotaLimitToday,
+          run.modelUsed,
+          run.status,
+          run.summary,
+          run.createdAt,
+        )
+        .run()
+        .catch(() => undefined);
+      return run;
+    };
 
-  if (!cfg.enabled && triggerSource === "cron") {
-    const run = await recordRun({
-      phase: "paused",
-      processed: 0,
-      aligned: 0,
-      mismatch: 0,
-      status: "skipped",
-      summary: "AI chạy ngầm đang tạm tắt theo cấu hình Quản trị.",
-      modelUsed: cfg.primaryModel,
-    });
-    return { ok: true, run, message: run.summary };
-  }
+    if (!cfg.enabled && triggerSource === "cron") {
+      const run = await recordRun({
+        phase: "paused",
+        processed: 0,
+        aligned: 0,
+        mismatch: 0,
+        status: "skipped",
+        summary: "AI chạy ngầm đang tạm tắt theo cấu hình Quản trị.",
+        modelUsed: cfg.primaryModel,
+      });
+      return { ok: true, run, message: run.summary };
+    }
 
-  if (cooldownUntil && Date.parse(cooldownUntil) > Date.now()) {
-    const run = await recordRun({
-      phase: "quota_cooldown",
-      processed: 0,
-      aligned: 0,
-      mismatch: 0,
-      status: "cooldown",
-      summary: `AI Free API đang tạm nghỉ (429 Cooldown) đến ${cooldownUntil} để bảo toàn hạn mức.`,
-      modelUsed: cfg.primaryModel,
-    });
-    return { ok: true, run, message: run.summary };
-  }
+    if (cooldownUntil && Date.parse(cooldownUntil) > Date.now()) {
+      const run = await recordRun({
+        phase: "quota_cooldown",
+        processed: 0,
+        aligned: 0,
+        mismatch: 0,
+        status: "cooldown",
+        summary: `AI Free API đang tạm nghỉ (429 Cooldown) đến ${cooldownUntil} để bảo toàn hạn mức.`,
+        modelUsed: cfg.primaryModel,
+      });
+      return { ok: true, run, message: run.summary };
+    }
 
-  if (quotaUsedToday >= cfg.dailyFreeQuotaCap) {
-    const run = await recordRun({
-      phase: "daily_quota_cap",
-      processed: 0,
-      aligned: 0,
-      mismatch: 0,
-      status: "quota_reached",
-      summary: `Đã đạt trần Free Quota hôm nay (${quotaUsedToday}/${cfg.dailyFreeQuotaCap} lượt). Tự động mở lại vào 00:00 UTC.`,
-      modelUsed: cfg.primaryModel,
-    });
-    return { ok: true, run, message: run.summary };
-  }
+    if (quotaUsedToday >= cfg.dailyFreeQuotaCap) {
+      const run = await recordRun({
+        phase: "daily_quota_cap",
+        processed: 0,
+        aligned: 0,
+        mismatch: 0,
+        status: "quota_reached",
+        summary: `Đã đạt trần Free Quota hôm nay (${quotaUsedToday}/${cfg.dailyFreeQuotaCap} lượt). Tự động mở lại vào 00:00 UTC.`,
+        modelUsed: cfg.primaryModel,
+      });
+      return { ok: true, run, message: run.summary };
+    }
 
-  const remainingQuota = Math.max(0, cfg.dailyFreeQuotaCap - quotaUsedToday);
-  const takeCount = Math.min(batchLimit, remainingQuota);
-  const mode = options?.mode || "auto";
+    const remainingQuota = Math.max(0, cfg.dailyFreeQuotaCap - quotaUsedToday);
+    const takeCount = Math.min(5, batchLimit, remainingQuota);
+    const mode = options?.mode || "auto";
 
   // Pass 1: Unsolved questions prioritized by popularity (exam attempts * 3 + question usage * 2)
   let candidates: CandidateQuestionRow[] = [];
@@ -714,7 +743,24 @@ Trả về JSON chính xác theo cấu trúc:
       systemInstruction,
     });
 
-    if (callRes.status === 429 || callRes.status >= 500) {
+    if (callRes.status === 429) {
+      const nextCooldown = new Date(Date.now() + 20 * 60 * 1000).toISOString();
+      await env.KV.put(AI_SOLVER_COOLDOWN_KV_KEY, JSON.stringify(nextCooldown), {
+        expirationTtl: 1200,
+      }).catch(() => undefined);
+      const run = await recordRun({
+        phase: activePhase,
+        processed,
+        aligned,
+        mismatch,
+        status: "cooldown",
+        summary: `Gặp giới hạn Free API (HTTP 429). Dừng sớm và lưu ${processed} lời giải trước khi kích hoạt nghỉ 20 phút.`,
+        modelUsed,
+      });
+      return { ok: true, run, message: run.summary };
+    }
+
+    if (callRes.status >= 500) {
       modelUsed = cfg.fallbackModel;
       callRes = await callGeminiSolverJson({
         apiKey,
@@ -735,7 +781,7 @@ Trả về JSON chính xác theo cấu trúc:
         aligned,
         mismatch,
         status: "cooldown",
-        summary: `Gặp giới hạn Free API (HTTP 429). Đã lưu ${processed} lời giải trước khi kích hoạt nghỉ 20 phút.`,
+        summary: `Gặp giới hạn Free API (HTTP 429). Dừng sớm và lưu ${processed} lời giải trước khi kích hoạt nghỉ 20 phút.`,
         modelUsed,
       });
       return { ok: true, run, message: run.summary };
@@ -861,17 +907,22 @@ Trả về JSON chính xác theo cấu trúc:
     processed += 1;
   }
 
-  const run = await recordRun({
-    phase: activePhase,
-    processed,
-    aligned,
-    mismatch,
-    status: "completed",
-    summary: `Hoàn tất giải ${processed} câu (${activePhase === "popular_refresh" ? "Cập nhật phương pháp mới đề phổ biến" : "Phủ kho theo độ phổ biến"}): khớp ${aligned}, lệch ${mismatch}.`,
-    modelUsed: lastModelUsed,
-  });
+    const run = await recordRun({
+      phase: activePhase,
+      processed,
+      aligned,
+      mismatch,
+      status: "completed",
+      summary: `Hoàn tất giải ${processed} câu (${activePhase === "popular_refresh" ? "Cập nhật phương pháp mới đề phổ biến" : "Phủ kho theo độ phổ biến"}): khớp ${aligned}, lệch ${mismatch}.`,
+      modelUsed: lastModelUsed,
+    });
 
-  return { ok: true, run, message: run.summary };
+    return { ok: true, run, message: run.summary };
+  } finally {
+    if (env.KV) {
+      await env.KV.delete(AI_SOLVER_CRON_LOCK_KV_KEY).catch(() => undefined);
+    }
+  }
 }
 
 export async function handleAiSolutionAndStudioWorkerRoutes(params: {

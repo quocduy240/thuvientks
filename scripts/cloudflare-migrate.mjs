@@ -28,7 +28,7 @@ const CATALOG_2067_PATH = path.join(ROOT, "src/modules/vinatest/exam-catalog-206
 const VNEDU_PRIMARY_SEED = path.join(ROOT, "src/modules/vnedu-parent/vnedu-parent-seed-data.json");
 const VNEDU_FALLBACK_SEED = path.join(
   ROOT,
-  "public/assets/aistudio/vnedu-parent-seed-data_97889ddf.json",
+  "docs/aistudio-archive/vnedu-parent-seed-data_97889ddf.json",
 );
 const VNEDU_SEED_PATH = fs.existsSync(VNEDU_PRIMARY_SEED)
   ? VNEDU_PRIMARY_SEED

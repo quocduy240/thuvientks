@@ -534,11 +534,18 @@ function renderMathHtmlForDocument(rawText: string, renderKatexHtml: boolean): s
     const token = match[0];
     const isDisplay = token.startsWith("$$") && token.endsWith("$$");
     const expr = isDisplay ? token.slice(2, -2).trim() : token.slice(1, -1).trim();
-    out += katex.renderToString(expr, {
-      displayMode: isDisplay,
-      throwOnError: false,
-      strict: false,
-    });
+    try {
+      out += katex.renderToString(expr.slice(0, 1500), {
+        displayMode: isDisplay,
+        throwOnError: false,
+        strict: false,
+        trust: false,
+        maxExpand: 500,
+        maxSize: 50,
+      });
+    } catch {
+      out += escapeHtml(expr);
+    }
     lastIndex = match.index + token.length;
   }
 
