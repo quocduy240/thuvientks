@@ -1,19 +1,49 @@
-import React, { useState } from "react";
+import React, { Suspense, useMemo, useState } from "react";
 import {
   BookmarkPlus,
   Bot,
+  Box,
   Flag,
   HandHelping,
+  LineChart,
   ShieldAlert,
   Sparkles,
   Video,
 } from "lucide-react";
 import type { AiQuestionSolutionRecord } from "../../../adapters/cloudflareEdgeClient";
+import {
+  DEFAULT_SPATIAL_GEOMETRY_STATE,
+  type SpatialSolidKind,
+} from "../../../types/spatialGeometry";
 import { MathRenderer, QuestionImage } from "../MathRenderer";
 import type { MultipleChoiceQuestion, PracticeExecutionMode } from "../vinatest-types";
 import type { AiChatMessage } from "../types/arenaUiTypes";
 import { AiTutorDrawer } from "./AiTutorDrawer";
 import { QuestionFormatInputs } from "./QuestionFormatInputs";
+
+const LazyInteractiveGraphLab = React.lazy(() =>
+  import("../../../components/exam/InteractiveGraphLab").then((m) => ({
+    default: m.InteractiveGraphLab,
+  })),
+);
+
+const LazySpatialGeometry3DCanvas = React.lazy(() =>
+  import("../../../components/SpatialGeometry3DCanvas").then((m) => ({
+    default: m.SpatialGeometry3DCanvas,
+  })),
+);
+
+function inferSolidKind(text: string): SpatialSolidKind {
+  const low = text.toLowerCase();
+  if (/hình nón|khối nón/.test(low)) return "cone";
+  if (/hình trụ|khối trụ/.test(low)) return "cylinder";
+  if (/mặt cầu|khối cầu/.test(low)) return "sphere";
+  if (/lăng trụ/.test(low)) return "prism_tri";
+  if (/tứ diện/.test(low)) return "tetrahedron";
+  if (/lập phương/.test(low)) return "cube";
+  if (/chóp đều|s\.abcd/.test(low)) return "pyramid_square";
+  return "pyramid_perp";
+}
 
 interface QuestionViewportProps {
   q: MultipleChoiceQuestion;
@@ -82,8 +112,30 @@ export const QuestionViewport: React.FC<QuestionViewportProps> = ({
 }) => {
   const fmt = q.format || "mcq";
   const [showVideo, setShowVideo] = useState(false);
+  const [showGraphLab, setShowGraphLab] = useState(false);
+  const [showSpatial3D, setShowSpatial3D] = useState(false);
   const showExplanationNow =
     isSubmitted || (executionMode === "chill_step" && isChecked);
+
+  const combinedText = `${q.content} ${q.chapter || ""} ${q.topic || ""} ${q.questionCategory || ""}`;
+  const supportsGraphLab =
+    q.subjectId === "math" &&
+    /hàm số|cực trị|đồ thị|tiệm cận|parabol|f\(x\)|y\s*=|x\^3|x\^2|đồng biến|nghịch biến/i.test(
+      combinedText,
+    );
+  const supportsSpatial3D =
+    q.subjectId === "math" &&
+    /hình chóp|lăng trụ|hình nón|hình trụ|mặt cầu|thiết diện|không gian|oxyz|tứ diện|lập phương/i.test(
+      combinedText,
+    );
+  const spatialPreviewState = useMemo(
+    () => ({
+      ...DEFAULT_SPATIAL_GEOMETRY_STATE,
+      solidKind: inferSolidKind(combinedText),
+      sectionEnabled: /thiết diện|mặt cắt|cắt/.test(combinedText.toLowerCase()),
+    }),
+    [combinedText],
+  );
 
   return (
     <div
@@ -143,7 +195,7 @@ export const QuestionViewport: React.FC<QuestionViewportProps> = ({
         </div>
       </div>
 
-      <div className="tks-math-scroll text-sm font-semibold text-slate-900 leading-relaxed">
+      <div className="tks-math-prose tks-math-scroll text-sm font-semibold text-[var(--tks-text)] leading-relaxed">
         <MathRenderer text={q.content} />
       </div>
 
@@ -245,6 +297,34 @@ export const QuestionViewport: React.FC<QuestionViewportProps> = ({
             {isChecked ? "Ẩn lời giải câu này" : "Check đáp án & Xem giải thích 4 bước"}
           </button>
         )}
+        {supportsGraphLab && (
+          <button
+            type="button"
+            onClick={() => setShowGraphLab((v) => !v)}
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold cursor-pointer ${
+              showGraphLab
+                ? "border-blue-600 bg-blue-700 text-white"
+                : "border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/30 text-blue-800 dark:text-blue-200 hover:bg-blue-100"
+            }`}
+          >
+            <LineChart className="h-3.5 w-3.5" />
+            <span>{showGraphLab ? "Ẩn Đồ thị tham số" : "Đồ thị tham số động"}</span>
+          </button>
+        )}
+        {supportsSpatial3D && (
+          <button
+            type="button"
+            onClick={() => setShowSpatial3D((v) => !v)}
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold cursor-pointer ${
+              showSpatial3D
+                ? "border-sky-600 bg-sky-700 text-white"
+                : "border-sky-200 dark:border-sky-800 bg-sky-50/70 dark:bg-sky-950/30 text-sky-800 dark:text-sky-200 hover:bg-sky-100"
+            }`}
+          >
+            <Box className="h-3.5 w-3.5" />
+            <span>{showSpatial3D ? "Ẩn Mô phỏng 3D" : "Mô phỏng 3D & Mặt cắt"}</span>
+          </button>
+        )}
         {q.r2VideoKey && (
           <button
             type="button"
@@ -256,6 +336,39 @@ export const QuestionViewport: React.FC<QuestionViewportProps> = ({
           </button>
         )}
       </div>
+
+      {showGraphLab && (
+        <Suspense
+          fallback={
+            <div className="rounded-xl border border-[var(--tks-border)] p-4 text-xs text-[var(--tks-text-muted)]">
+              Đang tải phòng thí nghiệm đồ thị Mafs...
+            </div>
+          }
+        >
+          <LazyInteractiveGraphLab
+            defaultFamily={
+              /tiệm cận|phân thức|\//.test(combinedText.toLowerCase())
+                ? "rational"
+                : /parabol|bậc hai/.test(combinedText.toLowerCase())
+                  ? "quadratic"
+                  : "cubic"
+            }
+            caption={q.topic || q.chapter || "Khảo sát đồ thị hàm số"}
+          />
+        </Suspense>
+      )}
+
+      {showSpatial3D && (
+        <Suspense
+          fallback={
+            <div className="rounded-xl border border-[var(--tks-border)] p-4 text-xs text-[var(--tks-text-muted)]">
+              Đang khởi tạo mô hình 3D WebGL...
+            </div>
+          }
+        >
+          <LazySpatialGeometry3DCanvas state={spatialPreviewState} height={320} />
+        </Suspense>
+      )}
 
       {showVideo && q.r2VideoKey && (
         <div className="rounded-xl border border-rose-200 dark:border-rose-800 bg-slate-950 p-2 space-y-1.5">

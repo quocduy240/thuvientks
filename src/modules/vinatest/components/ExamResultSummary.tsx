@@ -9,6 +9,10 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { AiQuestionSolutionRecord } from "../../../adapters/cloudflareEdgeClient";
+import {
+  ZpdRemedialCard,
+  type ZpdWrongSignal,
+} from "../../../components/exam/ZpdRemedialCard";
 import { ZpdWeaknessRadarCard } from "../../ecosystem/ZpdWeaknessRadarCard";
 import { MathRenderer } from "../MathRenderer";
 import type { MultipleChoiceQuestion, PracticeAiGradeResult } from "../vinatest-types";
@@ -22,6 +26,7 @@ interface ExamResultSummaryProps {
   submissionReport: SubmissionDualGradeSnapshot;
   practiceAiGrade: PracticeAiGradeResult;
   activeQuestions: MultipleChoiceQuestion[];
+  localPool?: MultipleChoiceQuestion[];
   aiSolutionMap: Record<string, AiQuestionSolutionRecord>;
   onRetryAiGrading: (snapshot: SubmissionDualGradeSnapshot) => void;
   onLaunch15mDrill?: (title: string, questions: MultipleChoiceQuestion[]) => void;
@@ -32,6 +37,7 @@ export const ExamResultSummary: React.FC<ExamResultSummaryProps> = ({
   submissionReport,
   practiceAiGrade,
   activeQuestions,
+  localPool,
   aiSolutionMap,
   onRetryAiGrading,
   onLaunch15mDrill,
@@ -44,6 +50,19 @@ export const ExamResultSummary: React.FC<ExamResultSummaryProps> = ({
         .filter(Boolean),
     ),
   );
+  const wrongSignals: ZpdWrongSignal[] = submissionReport.questionsSummary
+    .filter((s) => s.teacherPoints <= 0)
+    .map((s) => {
+      const matched = activeQuestions[s.index - 1];
+      return {
+        questionId: matched?.id || `q-${s.index}`,
+        subjectId: matched?.subjectId || "math",
+        topic: s.topic || matched?.topic || matched?.chapter || "Toán",
+        difficulty: matched?.difficulty || "thong_hieu",
+      };
+    });
+  const candidatePool =
+    localPool && localPool.length > 0 ? localPool : activeQuestions;
   return (
     <section
       aria-live="polite"
@@ -296,6 +315,12 @@ export const ExamResultSummary: React.FC<ExamResultSummaryProps> = ({
           </div>
         </div>
       )}
+
+      <ZpdRemedialCard
+        wrongSignals={wrongSignals}
+        candidatePool={candidatePool}
+        onLaunchRemedialDrill={onLaunch15mDrill}
+      />
 
       <ZpdWeaknessRadarCard
         uid={uid}

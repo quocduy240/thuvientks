@@ -3,6 +3,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { FeatureAccessEvaluation, FeatureKey } from "../../core/feature-entitlements";
 import type { VisualSolverPayload } from "../../core/visual-solver-schema";
+import type { ThemeMode } from "../../components/ThemeAndPwaControls";
+import { ExamFocusToolbar } from "../../components/exam/ExamFocusToolbar";
+import { MathScratchpadDrawer } from "../../components/exam/MathScratchpadDrawer";
 import { ToanKhaiSangCatalogBrowser } from "../toankhaisang/ToanKhaiSangCatalogBrowser";
 import { useArenaWebSocket } from "../toankhaisang/useArenaWebSocket";
 import { MultimediaWhiteboard } from "./MultimediaWhiteboard";
@@ -63,6 +66,14 @@ export interface ToanKhaiSangArenaProps {
   onOpenClassrooms?: () => void;
   /** Báo cho App shell biết khi học sinh đang vào phòng thi CBT Zen */
   onExamStateChange?: (inExam: boolean) => void;
+  /** Giao diện Sáng / Giấy ô ly / Tối từ shell */
+  theme?: ThemeMode;
+  /** Trạng thái Zen Focus ẩn header điều hướng */
+  zenFocusMode?: boolean;
+  /** Bật/tắt nhanh chế độ Giấy ô ly */
+  onTogglePaperMode?: () => void;
+  /** Bật/tắt chế độ Tập trung Zen */
+  onToggleZenFocusMode?: () => void;
   /** Kiểm tra quyền sử dụng tính năng theo gói Miễn phí / Đóng phí */
   checkFeature?: (key: FeatureKey) => FeatureAccessEvaluation;
 }
@@ -78,6 +89,7 @@ export default function ToanKhaiSangArenaModule(props: ToanKhaiSangArenaProps) {
   } = props;
 
   const s = useExamSession(props);
+  const [showScratchpadDrawer, setShowScratchpadDrawer] = useState(false);
 
   const [liveMatchId, setLiveMatchId] = useState<string>(() => {
     if (typeof window === "undefined") return "tks-live-lobby";
@@ -227,7 +239,19 @@ export default function ToanKhaiSangArenaModule(props: ToanKhaiSangArenaProps) {
       )}
 
       {s.inExamView && (
-        <div className="rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 md:p-5 space-y-5">
+        <div className="rounded-2xl border border-[var(--tks-border)] bg-[var(--tks-surface)] p-4 md:p-5 space-y-5">
+          <ExamFocusToolbar
+            isZenMode={Boolean(props.zenFocusMode)}
+            onToggleZenMode={() => props.onToggleZenFocusMode?.()}
+            isScratchpadOpen={showScratchpadDrawer}
+            onToggleScratchpad={() => setShowScratchpadDrawer((v) => !v)}
+            remainingSeconds={s.remainingSeconds}
+            showTimer={s.remainingSeconds > 0}
+            isPaperTheme={props.theme === "paper"}
+            onTogglePaperTheme={props.onTogglePaperMode}
+            statusNote={`${s.activeQuestions.length} câu`}
+          />
+
           <ExamHeaderBar
             currentTrack={s.currentTrack}
             currentSubject={s.currentSubject}
@@ -245,6 +269,10 @@ export default function ToanKhaiSangArenaModule(props: ToanKhaiSangArenaProps) {
               s.setActiveNav("tracks");
             }}
           />
+
+          {showScratchpadDrawer && (
+            <MathScratchpadDrawer onClose={() => setShowScratchpadDrawer(false)} />
+          )}
 
           {isPvpLive && (
             <ArenaLiveRoomBar
@@ -272,6 +300,7 @@ export default function ToanKhaiSangArenaModule(props: ToanKhaiSangArenaProps) {
               submissionReport={s.submissionReport}
               practiceAiGrade={s.practiceAiGrade}
               activeQuestions={s.activeQuestions}
+              localPool={s.library.questions}
               aiSolutionMap={s.aiSolutionMap}
               onRetryAiGrading={(snap) => void s.runAiPracticeGrading(snap)}
               onLaunch15mDrill={(title, qs) =>

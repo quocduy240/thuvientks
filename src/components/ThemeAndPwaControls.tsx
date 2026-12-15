@@ -4,6 +4,39 @@ import { BookOpen, Download, Moon, Share, Sun, Wifi, WifiOff, X } from "lucide-r
 export type ThemeMode = "daylight" | "paper" | "dark";
 
 const THEME_STORAGE_KEY = "tks_theme_mode";
+const MATH_SCALE_STORAGE_KEY = "tks_math_scale";
+
+export function useMathScale() {
+  const [mathScale, setMathScale] = useState<number>(() => {
+    try {
+      const saved = Number(localStorage.getItem(MATH_SCALE_STORAGE_KEY));
+      if (Number.isFinite(saved) && saved >= 0.85 && saved <= 1.25) {
+        return Number(saved.toFixed(2));
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return 1;
+  });
+
+  useEffect(() => {
+    const clamped = Math.max(0.85, Math.min(1.25, Number(mathScale.toFixed(2))));
+    document.documentElement.style.setProperty("--tks-math-scale", String(clamped));
+    try {
+      localStorage.setItem(MATH_SCALE_STORAGE_KEY, String(clamped));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [mathScale]);
+
+  const decreaseMathScale = () =>
+    setMathScale((prev) => Math.max(0.85, Number((prev - 0.05).toFixed(2))));
+  const increaseMathScale = () =>
+    setMathScale((prev) => Math.min(1.25, Number((prev + 0.05).toFixed(2))));
+  const resetMathScale = () => setMathScale(1);
+
+  return { mathScale, setMathScale, decreaseMathScale, increaseMathScale, resetMathScale };
+}
 
 export function useThemeMode() {
   const [theme, setTheme] = useState<ThemeMode>(() => {
@@ -31,7 +64,7 @@ export function useThemeMode() {
     if (metaTheme) {
       metaTheme.setAttribute(
         "content",
-        theme === "dark" ? "#0f172a" : theme === "paper" ? "#faf6ee" : "#1d4ed8",
+        theme === "dark" ? "#0b1120" : theme === "paper" ? "#faf6ee" : "#1d4ed8",
       );
     }
 
@@ -58,9 +91,9 @@ export const ThemeSwitcher: React.FC<{
     },
     {
       id: "paper",
-      label: "Giấy ấm",
+      label: "Giấy ô ly",
       icon: <BookOpen className="h-3.5 w-3.5" />,
-      title: "Giấy ấm dịu mắt khi luyện đề lâu",
+      title: "Nền giấy ô ly dịu mắt khi giải Toán lâu",
     },
     {
       id: "dark",

@@ -3,6 +3,7 @@ import {
   useEffect,
   useImperativeHandle,
   useRef,
+  useState,
 } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -40,6 +41,7 @@ export interface SpatialGeometry3DCanvasHandle {
 interface SpatialGeometry3DCanvasProps {
   state: SpatialGeometrySyncState;
   height?: number;
+  showSectionToggle?: boolean;
   interactivePickMode?: 'none' | 'vertex' | 'point_on_edge' | 'segment';
   selectedSegmentStart?: { label: string; pos: Vec3Tuple } | null;
   highlightVertexLabel?: string | null;
@@ -341,6 +343,7 @@ export const SpatialGeometry3DCanvas = forwardRef<
   {
     state,
     height = 420,
+    showSectionToggle = true,
     interactivePickMode = 'none',
     selectedSegmentStart = null,
     highlightVertexLabel = null,
@@ -352,7 +355,23 @@ export const SpatialGeometry3DCanvas = forwardRef<
   ref
 ) {
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const stateRef = useRef<SpatialGeometrySyncState>(state);
+  const [localSection, setLocalSection] = useState<{
+    enabled: boolean;
+    ratio: number;
+  } | null>(null);
+
+  const effectiveSectionEnabled = localSection ? localSection.enabled : state.sectionEnabled;
+  const effectiveSectionRatio = localSection ? localSection.ratio : state.sectionHeightRatio;
+  const effectiveState: SpatialGeometrySyncState = localSection
+    ? {
+        ...state,
+        sectionEnabled: localSection.enabled,
+        sectionMode: 'horizontal_slice',
+        sectionHeightRatio: localSection.ratio,
+      }
+    : state;
+
+  const stateRef = useRef<SpatialGeometrySyncState>(effectiveState);
   const callbacksRef = useRef({
     onVertexClick,
     onEdgeClick,
@@ -363,7 +382,7 @@ export const SpatialGeometry3DCanvas = forwardRef<
     highlightVertexLabel,
   });
 
-  stateRef.current = state;
+  stateRef.current = effectiveState;
   callbacksRef.current = {
     onVertexClick,
     onEdgeClick,
@@ -1602,6 +1621,8 @@ export const SpatialGeometry3DCanvas = forwardRef<
     state.customPoints,
     state.customSegments,
     state.oxyz,
+    effectiveSectionEnabled,
+    effectiveSectionRatio,
     interactivePickMode,
     selectedSegmentStart,
     highlightVertexLabel,
@@ -1620,12 +1641,60 @@ export const SpatialGeometry3DCanvas = forwardRef<
     }
   }, [state.cameraPosition, state.cameraTarget]);
 
+  const canShowSectionDock =
+    showSectionToggle && state.activeTab !== 'oxyz' && state.unfoldProgress < 0.05;
+
   return (
     <div
-      ref={containerRef}
       style={{ height: `${height}px` }}
-      className="tks-interactive-canvas w-full relative select-none overflow-hidden bg-[#F4F7FB]"
-      aria-label="Không gian mô phỏng hình học 3D WebGL"
-    />
+      className="relative w-full overflow-hidden bg-[#F4F7FB]"
+    >
+      <div
+        ref={containerRef}
+        className="tks-interactive-canvas h-full w-full select-none"
+        aria-label="Không gian mô phỏng hình học 3D WebGL"
+      />
+      {canShowSectionDock && (
+        <div className="pointer-events-auto absolute bottom-2.5 left-1/2 -translate-x-1/2 flex items-center gap-2 rounded-xl border border-slate-300 bg-white/95 px-2.5 py-1.5 text-[11px] font-bold text-slate-800 shadow-sm">
+          <button
+            type="button"
+            onClick={() =>
+              setLocalSection({
+                enabled: !effectiveSectionEnabled,
+                ratio: effectiveSectionRatio || 0.5,
+              })
+            }
+            aria-pressed={effectiveSectionEnabled}
+            className={`min-h-[30px] rounded-lg px-2.5 py-1 whitespace-nowrap cursor-pointer transition ${
+              effectiveSectionEnabled
+                ? "bg-amber-600 text-white"
+                : "bg-slate-100 text-slate-800 hover:bg-slate-200"
+            }`}
+          >
+            {effectiveSectionEnabled ? "Mặt phẳng cắt: Đang bật" : "Bật mặt phẳng cắt"}
+          </button>
+          {effectiveSectionEnabled && (
+            <label className="flex items-center gap-1.5 font-mono text-[10px] text-slate-700 whitespace-nowrap">
+              <span>Cao {(effectiveSectionRatio * 100).toFixed(0)}%</span>
+              <input
+                type="range"
+                min={0.15}
+                max={0.85}
+                step={0.05}
+                value={effectiveSectionRatio}
+                onChange={(e) =>
+                  setLocalSection({
+                    enabled: true,
+                    ratio: Number(e.target.value),
+                  })
+                }
+                aria-label="Độ cao mặt phẳng cắt thiết diện"
+                className="w-20 accent-amber-600 cursor-pointer"
+              />
+            </label>
+          )}
+        </div>
+      )}
+    </div>
   );
 });

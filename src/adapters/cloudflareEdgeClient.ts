@@ -1487,9 +1487,11 @@ export async function fetchZpdWeaknessesEdge(
 }
 
 export async function generateZpd15mDrillEdge(input?: {
+  uid?: string;
   clientSessionId?: string;
   weakTopics?: string[];
   subjectCode?: string;
+  targetCount?: number;
 }): Promise<{
   title: string;
   durationMinutes: number;

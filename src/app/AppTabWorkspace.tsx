@@ -1,5 +1,6 @@
 import React, { Suspense } from "react";
 import type { User as FirebaseUser } from "firebase/auth";
+import type { ThemeMode } from "../components/ThemeAndPwaControls";
 import type { FeatureAccessEvaluation, FeatureKey } from "../core/feature-entitlements";
 import type { VisualSolverPayload } from "../core/visual-solver-schema";
 import type { LessonPlan5512 } from "../domain/ports";
@@ -55,6 +56,10 @@ interface AppTabWorkspaceProps {
     | "gradebook_reports";
   classroomSubTabNonce: number;
   allQuestionPool: MultipleChoiceQuestion[];
+  theme?: ThemeMode;
+  zenFocusMode?: boolean;
+  onTogglePaperMode?: () => void;
+  onToggleZenFocusMode?: () => void;
   checkFeature: (key: FeatureKey) => FeatureAccessEvaluation;
   onSetActiveTab: (tab: MainTab) => void;
   onShowToast: (msg: string) => void;
@@ -97,6 +102,10 @@ export const AppTabWorkspace: React.FC<AppTabWorkspaceProps> = ({
   classroomInitialSubTab,
   classroomSubTabNonce,
   allQuestionPool,
+  theme,
+  zenFocusMode,
+  onTogglePaperMode,
+  onToggleZenFocusMode,
   checkFeature,
   onSetActiveTab,
   onShowToast,
@@ -158,6 +167,10 @@ export const AppTabWorkspace: React.FC<AppTabWorkspaceProps> = ({
             onOpenTeacherStudio={() => onSetActiveTab("studio")}
             onOpenClassrooms={() => onSetActiveTab("classrooms")}
             onExamStateChange={onExamStateChange}
+            theme={theme}
+            zenFocusMode={zenFocusMode}
+            onTogglePaperMode={onTogglePaperMode}
+            onToggleZenFocusMode={onToggleZenFocusMode}
             checkFeature={checkFeature}
           />
         </div>

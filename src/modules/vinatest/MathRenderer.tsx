@@ -110,7 +110,7 @@ function renderBoldAndLineBreaks(text: string, keyPrefix: string): React.ReactNo
     boldParts.forEach((part, partIdx) => {
       if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
         nodes.push(
-          <strong key={`${keyPrefix}-${lineIdx}-${partIdx}`} className="font-bold text-slate-900">
+          <strong key={`${keyPrefix}-${lineIdx}-${partIdx}`} className="font-bold text-slate-900 dark:text-slate-100">
             {part.slice(2, -2)}
           </strong>,
         );

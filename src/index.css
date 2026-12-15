@@ -4,32 +4,39 @@
 @import "mafs/core.css";
 
 :root {
-  --tks-bg: #f8fafc;
+  --tks-bg: #f6f8fc;
   --tks-surface: #ffffff;
-  --tks-surface-muted: #f1f5f9;
+  --tks-surface-muted: #eef2f8;
   --tks-border: #e2e8f0;
   --tks-text: #0f172a;
   --tks-text-muted: #475569;
+  --tks-accent: #1d4ed8;
+  --tks-grid-dot: rgba(29, 78, 216, 0.08);
+  --tks-math-scale: 1;
   color-scheme: light;
 }
 
 html.paper {
   --tks-bg: #faf6ee;
-  --tks-surface: #fffdf9;
-  --tks-surface-muted: #f3ecdf;
-  --tks-border: #e5dccb;
+  --tks-surface: #fffdf8;
+  --tks-surface-muted: #f2eadc;
+  --tks-border: #e4d9c5;
   --tks-text: #1c1917;
   --tks-text-muted: #57534e;
+  --tks-accent: #b45309;
+  --tks-grid-dot: rgba(180, 83, 9, 0.11);
   color-scheme: light;
 }
 
 html.dark {
-  --tks-bg: #0f172a;
-  --tks-surface: #1e293b;
-  --tks-surface-muted: #334155;
-  --tks-border: #334155;
+  --tks-bg: #0b1120;
+  --tks-surface: #131c31;
+  --tks-surface-muted: #1e293b;
+  --tks-border: #26344d;
   --tks-text: #f1f5f9;
   --tks-text-muted: #94a3b8;
+  --tks-accent: #60a5fa;
+  --tks-grid-dot: rgba(96, 165, 250, 0.1);
   color-scheme: dark;
 }
 
@@ -43,11 +50,32 @@ html.dark {
 
   h1, h2, h3, .font-display {
     font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+    text-wrap: balance;
   }
 
   code, pre, .font-mono {
     font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
   }
+}
+
+/* Nền giấy vở ô ly Toán học & kiểu chữ công thức */
+.math-notebook-bg {
+  background-color: var(--tks-bg);
+  background-image: radial-gradient(var(--tks-grid-dot) 1.15px, transparent 1.15px);
+  background-size: 22px 22px;
+}
+
+.tks-math-prose {
+  font-size: calc(1rem * var(--tks-math-scale));
+  line-height: 1.9;
+}
+
+.tks-math-prose .katex-display {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background-color: var(--tks-surface-muted);
+  overflow-x: auto;
 }
 
 /* Warm Paper subtle surface tone without !important overrides */
@@ -57,7 +85,18 @@ html.paper .bg-white {
 html.paper .bg-slate-50 {
   background-color: var(--tks-bg);
 }
-html.paper .border-slate-200 {
+html.paper .bg-slate-100 {
+  background-color: var(--tks-surface-muted);
+}
+html.paper .border-slate-200,
+html.paper .border-slate-300 {
+  border-color: var(--tks-border);
+}
+html.paper input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.paper textarea,
+html.paper select {
+  background-color: var(--tks-surface);
+  color: var(--tks-text);
   border-color: var(--tks-border);
 }
 
@@ -66,10 +105,10 @@ html.dark .bg-white {
   background-color: var(--tks-surface);
 }
 html.dark .bg-slate-50 {
-  background-color: #162032;
+  background-color: #0e1628;
 }
 html.dark .bg-slate-100 {
-  background-color: #243247;
+  background-color: #1c283e;
 }
 html.dark .border-slate-200,
 html.dark .border-slate-300 {
@@ -90,12 +129,12 @@ html.dark .text-slate-600 {
 html.dark .text-slate-500 {
   color: #94a3b8;
 }
-html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
 html.dark textarea,
 html.dark select {
-  background-color: #0f172a;
+  background-color: #0b1120;
   color: #f1f5f9;
-  border-color: #334155;
+  border-color: #26344d;
 }
 
 .katex {
@@ -110,7 +149,6 @@ html.dark select {
   padding: 0.25rem 0;
 }
 
-/* Quy tắc chuẩn hóa hiển thị toán & cảm ứng cho mọi thiết bị */
 .tks-math-scroll {
   max-width: 100%;
   overflow-x: auto;

@@ -852,48 +852,74 @@ export const ToanKhaiSangCatalogBrowser: React.FC<ToanKhaiSangCatalogBrowserProp
             const readyCount = item.linkedQuestionCount > 0 ? item.linkedQuestionCount : exportPool.length;
             const isCopied = copiedSlug === item.slug;
             const isBusy = busyExamId === item.id;
+            const isDgnl = item.system === "dgnl";
             return (
               <div
                 key={item.id}
-                className="flex flex-col justify-between rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-3.5 hover:border-blue-400 transition space-y-2.5"
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 hover:border-blue-500 transition space-y-3"
               >
-                <div className="space-y-1">
-                  <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                    <span
-                      className={
-                        item.system === "thpt"
-                          ? "text-blue-700 dark:text-blue-400"
-                          : "text-indigo-700 dark:text-indigo-400"
-                      }
-                    >
-                      {item.system === "thpt" ? "THPT Quốc Gia" : "ĐGNL / ĐGTD"}
-                    </span>
-                    {" · "}
-                    <span className="text-slate-800 dark:text-slate-200 font-bold">
-                      {SUBJECT_LABELS[item.subjectId] || item.subjectId}
-                    </span>
-                    {item.year ? (
-                      <>
-                        {" · "}
-                        <span className="font-mono tabular-nums">Năm {item.year}</span>
-                      </>
-                    ) : null}
-                    {" · "}
-                    <span className="text-emerald-700 dark:text-emerald-400 font-mono tabular-nums">
-                      {readyCount} câu sẵn sàng
-                    </span>
+                <div className="flex items-start gap-3">
+                  <div
+                    aria-hidden="true"
+                    className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl border ${
+                      isDgnl
+                        ? "border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300"
+                        : "border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300"
+                    }`}
+                  >
+                    {item.subjectId === "math" ? (
+                      <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="1.8">
+                        <polygon points="12 3 21 19 3 19" />
+                        <line x1="12" y1="3" x2="12" y2="19" strokeDasharray="2 2" />
+                      </svg>
+                    ) : item.subjectId === "physics" ? (
+                      <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="1.8">
+                        <path d="M2 12c2.5-6 5.5-6 8 0s5.5 6 8 0 2.5-4 4-4" />
+                      </svg>
+                    ) : (
+                      <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="1.8">
+                        <polygon points="12 2 20 7 20 17 12 22 4 17 4 7" />
+                      </svg>
+                    )}
                   </div>
-                  <div className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2">
-                    {item.title}
+                  <div className="min-w-0 space-y-1">
+                    <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      <span
+                        className={
+                          isDgnl
+                            ? "text-indigo-700 dark:text-indigo-400 font-bold"
+                            : "text-blue-700 dark:text-blue-400 font-bold"
+                        }
+                      >
+                        {isDgnl ? "ĐGNL / ĐGTD" : "THPT Quốc Gia"}
+                      </span>
+                      {" · "}
+                      <span className="text-slate-800 dark:text-slate-200 font-bold">
+                        {SUBJECT_LABELS[item.subjectId] || item.subjectId}
+                      </span>
+                      {item.year ? (
+                        <>
+                          {" · "}
+                          <span className="font-mono tabular-nums">Năm {item.year}</span>
+                        </>
+                      ) : null}
+                      {" · "}
+                      <span className="text-emerald-700 dark:text-emerald-400 font-mono tabular-nums">
+                        {readyCount} câu
+                      </span>
+                    </div>
+                    <div className="text-sm font-bold text-slate-900 dark:text-slate-100 leading-snug line-clamp-2">
+                      {item.title}
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
                   <button
                     type="button"
                     disabled={isBusy}
                     onClick={() => void handleLaunchItem(item)}
-                    className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
+                    className="inline-flex min-h-[36px] items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-blue-700 disabled:opacity-60 whitespace-nowrap cursor-pointer"
                   >
                     {isBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Play className="h-3 w-3" />}
                     <span>Luyện đề chuẩn</span>

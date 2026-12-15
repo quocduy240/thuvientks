@@ -29,6 +29,7 @@ export default function App() {
   const state = useDeepLinkAndAuth(setTheme);
 
   const [inArenaExam, setInArenaExam] = useState<boolean>(false);
+  const [zenFocusMode, setZenFocusMode] = useState<boolean>(false);
   const [showAccountModal, setShowAccountModal] = useState(false);
   const [showHandbookModal, setShowHandbookModal] = useState(false);
   const [showEdgeAdminModal, setShowEdgeAdminModal] = useState(false);
@@ -175,6 +176,28 @@ export default function App() {
     state.setActiveTab("arena");
   };
 
+  const launchDemoMathExam = () => {
+    const mathQs = allQuestionPool.filter(
+      (q) => q.subjectId === "math" && q.content && q.content.length > 15,
+    );
+    const chosen = (mathQs.length >= 5 ? mathQs : allQuestionPool.filter((q) => q.content && q.content.length > 15)).slice(0, 10);
+    if (chosen.length === 0) {
+      state.setActiveTab("arena");
+      return;
+    }
+    setExternalCustomExam({
+      title: "Đề Minh Họa Toán Trọng Tâm",
+      questions: chosen,
+      nonce: Date.now(),
+    });
+    state.setActiveTab("arena");
+  };
+
+  const handleTogglePaperMode = () => {
+    const nextTheme = theme === "paper" ? "daylight" : "paper";
+    handlers.handleThemeChange(nextTheme);
+  };
+
   const launchDueSpacedRepetition = () => {
     const ids = new Set(dueVaultItems.map((i) => i.questionId).filter(Boolean));
     const qs = allQuestionPool.filter((q) => ids.has(q.id));
@@ -233,6 +256,7 @@ export default function App() {
           accessCode={state.examCodeParam}
           uid={state.firebaseUser?.uid || null}
           displayName={state.displayName}
+          fallbackQuestionPool={allQuestionPool}
           onExitToHome={clearExamUrl}
           onFallbackToCatalog={() => { clearExamUrl(); state.setActiveTab("arena"); }}
         />
@@ -315,6 +339,7 @@ export default function App() {
       displayName={state.displayName}
       activePersona={state.activePersona}
       inArenaExam={inArenaExam}
+      zenFocusMode={inArenaExam && zenFocusMode}
       showHandbookModal={showHandbookModal}
       toastNotice={toastNotice}
       tenantTheme={state.tenantTheme}
@@ -362,6 +387,10 @@ export default function App() {
               teacherQuickQuery={teacherQuickQuery}
               setTeacherQuickQuery={setTeacherQuickQuery}
               teacherQuickSearchRef={teacherQuickSearchRef}
+              theme={theme}
+              localQuestionPool={allQuestionPool}
+              onTogglePaperMode={handleTogglePaperMode}
+              onLaunchDemoExam={launchDemoMathExam}
               onLaunchPractice5={launchQuick5Questions}
               onLaunchDueSpacedRepetition={launchDueSpacedRepetition}
               onStartZpd15mDrill={(title, questions) => {
@@ -402,6 +431,10 @@ export default function App() {
             classroomInitialSubTab={classroomInitialSubTab}
             classroomSubTabNonce={classroomSubTabNonce}
             allQuestionPool={allQuestionPool}
+            theme={theme}
+            zenFocusMode={zenFocusMode}
+            onTogglePaperMode={handleTogglePaperMode}
+            onToggleZenFocusMode={() => setZenFocusMode((z) => !z)}
             checkFeature={checkFeature}
             onSetActiveTab={state.setActiveTab}
             onShowToast={showToast}
@@ -409,7 +442,10 @@ export default function App() {
             onAskAiTutor={handlers.handleAskAiTutor}
             onSaveQuestionToVault={handlers.handleQuickSaveToVault}
             onRequestPeerHelp={handlers.handleQuickRequestPeerHelp}
-            onExamStateChange={setInArenaExam}
+            onExamStateChange={(active) => {
+              setInArenaExam(active);
+              if (!active) setZenFocusMode(false);
+            }}
             onRequireSignIn={handlers.handleGoogleSignIn}
             onOpenHandbook={() => setShowHandbookModal(true)}
             onPreviewReport={(id) => state.setReportIdParam(id)}

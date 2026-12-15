@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   Bot,
@@ -7,6 +7,7 @@ import {
   Clock,
   EyeOff,
   LayoutGrid,
+  LineChart,
   Loader2,
   Play,
   Send,
@@ -23,11 +24,23 @@ import {
 } from "../adapters/cloudflareEdgeClient";
 import type { MoetQuestionGradeDetail } from "../core/moet-matrix-engine";
 import { MathRenderer } from "../modules/vinatest/MathRenderer";
+import type { MultipleChoiceQuestion } from "../modules/vinatest/vinatest-types";
+import { useThemeMode } from "./ThemeAndPwaControls";
+import { ExamFocusToolbar } from "./exam/ExamFocusToolbar";
+import { MathScratchpadDrawer } from "./exam/MathScratchpadDrawer";
+import { ZpdRemedialCard, type ZpdWrongSignal } from "./exam/ZpdRemedialCard";
+
+const LazyInteractiveGraphLab = React.lazy(() =>
+  import("./exam/InteractiveGraphLab").then((m) => ({
+    default: m.InteractiveGraphLab,
+  })),
+);
 
 export interface OnlineExamRoomViewProps {
   accessCode: string;
   uid: string | null;
   displayName: string;
+  fallbackQuestionPool?: MultipleChoiceQuestion[];
   onExitToHome: () => void;
   onFallbackToCatalog?: (codeOrSlug: string) => void;
 }
@@ -65,9 +78,11 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
   accessCode,
   uid,
   displayName,
+  fallbackQuestionPool = [],
   onExitToHome,
   onFallbackToCatalog,
 }) => {
+  const { theme, setTheme } = useThemeMode();
   const [loading, setLoading] = useState(true);
   const [room, setRoom] = useState<PublicOnlineExamRoom | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<string>("");
@@ -76,6 +91,9 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
   );
   const [studentClass, setStudentClass] = useState<string>("12A1");
   const [phase, setPhase] = useState<"gate" | "taking" | "submitted">("gate");
+  const [isZenMode, setIsZenMode] = useState<boolean>(false);
+  const [showScratchpad, setShowScratchpad] = useState<boolean>(false);
+  const [openGraphUid, setOpenGraphUid] = useState<string | null>(null);
 
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const [restoredDraftCount, setRestoredDraftCount] = useState<number>(0);
@@ -384,10 +402,13 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
           e.preventDefault();
         }
       }}
-      className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+      className={`min-h-screen bg-[var(--tks-bg)] text-[var(--tks-text)] ${
+        theme === "paper" ? "math-notebook-bg" : ""
+      }`}
     >
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs">
+      {!(phase === "taking" && isZenMode) && (
+        <header className="sticky top-0 z-30 border-b border-[var(--tks-border)] bg-[var(--tks-surface)]/95 backdrop-blur-xs">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-3 sm:px-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
@@ -439,6 +460,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
           )}
         </div>
       </header>
+      )}
 
       <main
         className={`mx-auto max-w-6xl px-3 sm:px-4 pt-5 ${
@@ -564,35 +586,97 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
 
         {/* PHASE 2: TAKING EXAM */}
         {phase === "taking" && (
-          <div className="grid gap-5 lg:grid-cols-12 items-start">
-            <div className="lg:col-span-9 space-y-4 min-w-0">
-              {questions.map((q, idx) => {
-                const picked = answers[q.uid];
-                return (
-                  <div
-                    key={q.uid}
-                    id={`room-q-${idx + 1}`}
-                    className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3 min-w-0"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span className="font-mono font-extrabold text-blue-800 dark:text-blue-300">
-                        Câu {idx + 1} ·{" "}
-                        {q.questionType === "true_false"
-                          ? "Phần II (Đúng/Sai 4 ý)"
-                          : q.questionType === "short_answer"
-                            ? "Phần III (Trả lời ngắn)"
-                            : q.questionType === "essay"
-                              ? "Phần IV (Tự luận)"
-                              : "Phần I (Trắc nghiệm 4 chọn 1)"}
-                      </span>
-                      <span className="font-mono text-[11px] text-slate-500 tabular-nums">
-                        {q.points}đ · {q.cognitiveLevel}
-                      </span>
-                    </div>
+          <div className="space-y-4">
+            <ExamFocusToolbar
+              isZenMode={isZenMode}
+              onToggleZenMode={() => setIsZenMode((v) => !v)}
+              isScratchpadOpen={showScratchpad}
+              onToggleScratchpad={() => setShowScratchpad((v) => !v)}
+              remainingSeconds={remainingSeconds}
+              showTimer={true}
+              isPaperTheme={theme === "paper"}
+              onTogglePaperTheme={() =>
+                setTheme(theme === "paper" ? "daylight" : "paper")
+              }
+              statusNote={`${answeredCount}/${questions.length} câu`}
+            />
 
-                    <div className="tks-math-scroll text-sm font-semibold text-slate-900 dark:text-slate-100 leading-relaxed">
-                      <MathRenderer text={q.stem} />
-                    </div>
+            {showScratchpad && (
+              <MathScratchpadDrawer onClose={() => setShowScratchpad(false)} />
+            )}
+
+            <div className="grid gap-5 lg:grid-cols-12 items-start">
+              <div className="lg:col-span-9 space-y-4 min-w-0">
+                {questions.map((q, idx) => {
+                  const picked = answers[q.uid];
+                  const supportsGraph = /hàm số|cực trị|đồ thị|tiệm cận|parabol|f\(x\)|y\s*=|x\^3|x\^2/i.test(
+                    `${q.stem} ${q.topic || ""} ${q.chapter || ""}`,
+                  );
+                  const isGraphOpen = openGraphUid === q.uid;
+                  return (
+                    <div
+                      key={q.uid}
+                      id={`room-q-${idx + 1}`}
+                      className="rounded-2xl border border-[var(--tks-border)] bg-[var(--tks-surface)] p-4 space-y-3 min-w-0"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-mono font-extrabold text-blue-800 dark:text-blue-300">
+                          Câu {idx + 1} ·{" "}
+                          {q.questionType === "true_false"
+                            ? "Phần II (Đúng/Sai 4 ý)"
+                            : q.questionType === "short_answer"
+                              ? "Phần III (Trả lời ngắn)"
+                              : q.questionType === "essay"
+                                ? "Phần IV (Tự luận)"
+                                : "Phần I (Trắc nghiệm 4 chọn 1)"}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          {supportsGraph && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setOpenGraphUid((prev) => (prev === q.uid ? null : q.uid))
+                              }
+                              className={`inline-flex min-h-[34px] items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold cursor-pointer ${
+                                isGraphOpen
+                                  ? "border-blue-600 bg-blue-700 text-white"
+                                  : "border-[var(--tks-border)] bg-[var(--tks-surface-muted)] text-[var(--tks-text)] hover:border-blue-500"
+                              }`}
+                            >
+                              <LineChart className="h-3.5 w-3.5" />
+                              <span>{isGraphOpen ? "Ẩn Đồ thị" : "Đồ thị tham số"}</span>
+                            </button>
+                          )}
+                          <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+                            {q.points}đ · {q.cognitiveLevel}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="tks-math-prose tks-math-scroll text-sm font-semibold text-[var(--tks-text)] leading-relaxed">
+                        <MathRenderer text={q.stem} />
+                      </div>
+
+                      {isGraphOpen && (
+                        <Suspense
+                          fallback={
+                            <div className="rounded-xl border border-[var(--tks-border)] p-4 text-xs text-[var(--tks-text-muted)]">
+                              Đang tải đồ thị Mafs...
+                            </div>
+                          }
+                        >
+                          <LazyInteractiveGraphLab
+                            defaultFamily={
+                              /tiệm cận|phân thức|\//.test(q.stem.toLowerCase())
+                                ? "rational"
+                                : /parabol|bậc hai/.test(q.stem.toLowerCase())
+                                  ? "quadratic"
+                                  : "cubic"
+                            }
+                            caption={q.topic || q.chapter || `Câu ${idx + 1}`}
+                          />
+                        </Suspense>
+                      )}
 
                     {/* Part I: MCQ */}
                     {q.questionType === "mcq" && Array.isArray(q.options) && (
@@ -851,6 +935,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                 <span>Nộp bài &amp; Chấm điểm</span>
               </button>
             </aside>
+            </div>
           </div>
         )}
 
@@ -881,6 +966,52 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
               </div>
             </section>
 
+            {(() => {
+              const wrongSignals: ZpdWrongSignal[] = result.details
+                .filter((d) => !d.isFullCredit)
+                .map((d) => {
+                  const matched = questions.find((q) => q.uid === d.questionId);
+                  return {
+                    questionId: d.questionId,
+                    subjectId: "math",
+                    topic: matched?.topic || matched?.chapter || room.title,
+                    difficulty: matched?.cognitiveLevel || "thong_hieu",
+                  };
+                });
+              if (wrongSignals.length === 0) return null;
+              const mappedRoomPool: MultipleChoiceQuestion[] = questions.map((q) => ({
+                id: q.originalQuestionId || q.uid,
+                subjectId: "math",
+                topicId: q.topic || "math-topic",
+                trackIds: ["thpt-toan-12"],
+                grade: "Lớp 12",
+                chapter: q.chapter || "",
+                topic: q.topic || room.title,
+                questionType: "calculation",
+                difficulty:
+                  (q.cognitiveLevel as MultipleChoiceQuestion["difficulty"]) || "thong_hieu",
+                content: q.stem,
+                options: Array.isArray(q.options)
+                  ? q.options.map((o) => ({
+                      id: (o.id as "A" | "B" | "C" | "D") || "A",
+                      text: o.text,
+                    }))
+                  : [],
+                correctOptionId: "A",
+                explanation: "",
+              }));
+              const mergedCandidatePool =
+                fallbackQuestionPool.length > 0
+                  ? [...fallbackQuestionPool, ...mappedRoomPool]
+                  : mappedRoomPool;
+              return (
+                <ZpdRemedialCard
+                  wrongSignals={wrongSignals}
+                  candidatePool={mergedCandidatePool}
+                />
+              );
+            })()}
+
             <div className="space-y-4">
               {questions.map((q, idx) => {
                 const detail = result.details.find((d) => d.questionId === q.uid);
@@ -891,7 +1022,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                 return (
                   <div
                     key={q.uid}
-                    className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3 min-w-0"
+                    className="rounded-2xl border border-[var(--tks-border)] bg-[var(--tks-surface)] p-4 space-y-3 min-w-0"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2 text-xs">
                       <span className="font-mono font-extrabold text-slate-900 dark:text-slate-100">
@@ -912,7 +1043,7 @@ export const OnlineExamRoomView: React.FC<OnlineExamRoomViewProps> = ({
                       )}
                     </div>
 
-                    <div className="tks-math-scroll text-sm text-slate-900 dark:text-slate-100 leading-relaxed">
+                    <div className="tks-math-prose tks-math-scroll text-sm text-[var(--tks-text)] leading-relaxed">
                       <MathRenderer text={q.stem} />
                     </div>
 

@@ -56,7 +56,7 @@ export function MathFormula({ latex, block = false, className = "" }: MathFormul
   if (block) {
     return (
       <div
-        className={`overflow-x-auto py-1 text-[#0F2D52] ${className}`}
+        className={`tks-math-prose overflow-x-auto py-1 text-[var(--tks-text)] ${className}`}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );
@@ -64,7 +64,7 @@ export function MathFormula({ latex, block = false, className = "" }: MathFormul
 
   return (
     <span
-      className={`text-[#0F2D52] ${className}`}
+      className={`text-[var(--tks-text)] ${className}`}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

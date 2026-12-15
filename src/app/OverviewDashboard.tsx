@@ -5,12 +5,11 @@ import {
   BookOpen,
   CheckCircle2,
   HeartHandshake,
-  Repeat,
-  Trophy,
-  Users,
   Wand2,
 } from "lucide-react";
+import { MathHubHeroBento } from "../components/home/MathHubHeroBento";
 import { PersonalizedProgressDashboard } from "../components/PersonalizedProgressDashboard";
+import type { ThemeMode } from "../components/ThemeAndPwaControls";
 import type { FeatureEntitlementConfig } from "../core/feature-entitlements";
 import type {
   CanonicalQuestionDoc,
@@ -53,6 +52,10 @@ interface OverviewDashboardProps {
   teacherQuickQuery: string;
   setTeacherQuickQuery: (val: string) => void;
   teacherQuickSearchRef: React.RefObject<HTMLInputElement | null>;
+  theme: ThemeMode;
+  localQuestionPool: MultipleChoiceQuestion[];
+  onTogglePaperMode: () => void;
+  onLaunchDemoExam: () => void;
   onLaunchPractice5: () => void;
   onLaunchDueSpacedRepetition: () => void;
   onStartZpd15mDrill?: (title: string, questions: MultipleChoiceQuestion[]) => void;
@@ -90,8 +93,12 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
   teacherQuickQuery,
   setTeacherQuickQuery,
   teacherQuickSearchRef,
+  theme,
+  localQuestionPool,
+  onTogglePaperMode,
+  onLaunchDemoExam,
   onLaunchPractice5,
-  onLaunchDueSpacedRepetition,
+  onLaunchDueSpacedRepetition: _onLaunchDueSpacedRepetition,
   onStartZpd15mDrill,
   onSetActiveTab,
   onOpenRegistration,
@@ -110,124 +117,27 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
   return (
     <div className="mx-auto max-w-6xl space-y-6 p-4 pt-6">
       {activePersona === "student" && (
-        <section className="rounded-3xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 md:p-7">
-          <div className="grid gap-6 md:grid-cols-12 items-center">
-            <div className="md:col-span-7 space-y-3">
-              <div className="text-xs font-extrabold uppercase tracking-wide text-blue-700 dark:text-blue-400">
-                Hôm nay em làm gì? · Mục tiêu {summaryGoalScore}/10
-              </div>
-              <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-slate-100 leading-tight text-balance">
-                Chào {displayName}, chỉ 10 phút mỗi ngày để giữ nhịp học
-              </h1>
-              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Hoàn thành {dailyGoalTarget} câu trọng tâm hôm nay để giữ chuỗi{" "}
-                <strong>{summaryStreak} ngày</strong> và củng cố chắc các dạng toán thường gặp.
-              </p>
-
-              <div className="space-y-1.5 pt-1">
-                <div className="flex items-center justify-between text-xs font-bold">
-                  <span className="text-slate-700 dark:text-slate-300">Tiến độ hôm nay</span>
-                  <span className="font-mono tabular-nums text-blue-700 dark:text-blue-400">
-                    {todayQuestionsDone}/{dailyGoalTarget} câu ({dailyProgressPct}%)
-                  </span>
-                </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                  <div
-                    className="h-full rounded-full bg-blue-600 transition-all"
-                    style={{ width: `${Math.max(8, dailyProgressPct)}%` }}
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-2.5 pt-2">
-                <button
-                  type="button"
-                  onClick={onLaunchPractice5}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-blue-700 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-blue-800 cursor-pointer"
-                >
-                  <Trophy className="h-4 w-4" />
-                  <span>Luyện 5 câu ngay</span>
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSetActiveTab("arena")}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-4 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
-                >
-                  <BookOpen className="h-4 w-4 text-blue-600" />
-                  <span>Mở Kho 2.067 Đề</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSetActiveTab("classrooms")}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 px-4 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-700 cursor-pointer"
-                >
-                  <Users className="h-4 w-4 text-emerald-600" />
-                  <span>Lớp học ({enrolledClassRefs.length})</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="md:col-span-5 space-y-3">
-              <div className="rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/40 p-4 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-indigo-900 dark:text-indigo-200">
-                    <Repeat className="h-4 w-4 text-indigo-600" />
-                    <span>Ôn tập giãn cách đến hạn</span>
-                  </span>
-                  <span className="font-mono text-xs font-extrabold text-indigo-700 dark:text-indigo-300 tabular-nums">
-                    {dueVaultItems.length} câu
-                  </span>
-                </div>
-                {dueVaultItems.length === 0 ? (
-                  <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    Chưa có câu lỗi sai đến hạn hôm nay. Khi làm bài, bấm{" "}
-                    <strong>Lưu vào Thư viện</strong> để hệ thống nhắc ôn theo chu kỳ 1 · 3 · 7 · 14 · 30 ngày.
-                  </p>
-                ) : (
-                  <div className="space-y-1.5">
-                    {dueVaultItems.slice(0, 2).map((it) => (
-                      <div
-                        key={it.id}
-                        className="truncate rounded-lg bg-white dark:bg-slate-900 border border-indigo-100 dark:border-indigo-800 px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200"
-                      >
-                        • {it.title}
-                      </div>
-                    ))}
-                    <button
-                      type="button"
-                      onClick={onLaunchDueSpacedRepetition}
-                      className="w-full min-h-[40px] rounded-xl bg-indigo-700 py-2 text-xs font-extrabold text-white hover:bg-indigo-800 cursor-pointer"
-                    >
-                      Ôn ngay {dueVaultItems.length} câu đến hạn →
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3">
-                  <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Ví Sao</div>
-                  <div className="mt-0.5 text-lg font-extrabold text-amber-600 font-mono tabular-nums">
-                    {summaryStars}
-                  </div>
-                </div>
-                <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3">
-                  <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Kinh nghiệm</div>
-                  <div className="mt-0.5 text-lg font-extrabold text-indigo-700 dark:text-indigo-300 font-mono tabular-nums">
-                    {summaryXp}
-                  </div>
-                </div>
-                <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3">
-                  <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400">Chuỗi ngày</div>
-                  <div className="mt-0.5 text-lg font-extrabold text-orange-600 font-mono tabular-nums">
-                    {summaryStreak}d
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <MathHubHeroBento
+          uid={uid}
+          displayName={displayName}
+          theme={theme}
+          summaryStars={summaryStars}
+          summaryXp={summaryXp}
+          summaryStreak={summaryStreak}
+          summaryGoalScore={summaryGoalScore}
+          dailyGoalTarget={dailyGoalTarget}
+          todayQuestionsDone={todayQuestionsDone}
+          dailyProgressPct={dailyProgressPct}
+          enrolledClassCount={enrolledClassRefs.length}
+          history={Array.isArray(userDb?.history) ? userDb.history : []}
+          vaultItems={vaultItems}
+          localQuestionPool={localQuestionPool}
+          onTogglePaperMode={onTogglePaperMode}
+          onLaunchDemoExam={onLaunchDemoExam}
+          onStartZpd15mDrill={onStartZpd15mDrill}
+          onOpenCatalog={() => onSetActiveTab("arena")}
+          onOpenClassrooms={() => onSetActiveTab("classrooms")}
+        />
       )}
 
       {activePersona === "volunteer" && (

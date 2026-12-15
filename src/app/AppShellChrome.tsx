@@ -28,6 +28,7 @@ interface AppShellChromeProps {
   displayName: string;
   activePersona: PersonaMode;
   inArenaExam: boolean;
+  zenFocusMode?: boolean;
   showHandbookModal: boolean;
   toastNotice: string | null;
   tenantTheme?: {
@@ -56,6 +57,7 @@ export const AppShellChrome: React.FC<AppShellChromeProps> = ({
   displayName,
   activePersona,
   inArenaExam,
+  zenFocusMode = false,
   showHandbookModal,
   toastNotice,
   tenantTheme,
@@ -65,8 +67,13 @@ export const AppShellChrome: React.FC<AppShellChromeProps> = ({
   onOpenAccount,
   children,
 }) => (
-  <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors">
-    <header className="print:hidden sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs">
+  <div
+    className={`min-h-screen text-[var(--tks-text)] transition-colors ${
+      theme === "paper" ? "math-notebook-bg" : "bg-[var(--tks-bg)]"
+    }`}
+  >
+    {!zenFocusMode && (
+      <header className="print:hidden sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 md:px-5">
         <button
           type="button"
@@ -172,7 +179,8 @@ export const AppShellChrome: React.FC<AppShellChromeProps> = ({
           )}
         </div>
       </div>
-    </header>
+      </header>
+    )}
 
     <OfflineIndicator />
 
@@ -199,7 +207,7 @@ export const AppShellChrome: React.FC<AppShellChromeProps> = ({
       {children}
     </main>
 
-    {!inArenaExam && (
+    {!inArenaExam && !zenFocusMode && (
       <nav
         aria-label="Điều hướng di động"
         className="print:hidden md:hidden fixed bottom-0 inset-x-0 z-40 grid h-16 border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs"
